@@ -24,13 +24,15 @@
   /* ---------- scroll reveals and the bottom bar ---------- */
   const io = new IntersectionObserver(es => es.forEach(e => { if (e.isIntersecting) { e.target.classList.add('on'); io.unobserve(e.target); } }), { rootMargin: '0px 0px -8% 0px' });
   $$('.rv').forEach(n => io.observe(n));
-  // The bar shows once the first free week button has scrolled away, and steps aside while the second one is on screen.
-  const bar = $('#bar'), heroBtn = $('.hero-foot .btn'), weekBtn = $('.week-go .btn');
+  // The bar shows once the first free week button has scrolled away, and steps aside while another free week button
+  // (the week section's, the Front Desk plan's) is on screen, so the same button never shows twice.
+  const bar = $('#bar'), heroBtn = $('.hero-foot .btn'), others = $$('.week-go .btn, .price [data-free], .qa-go .btn');
   let ticking = false;
   function setBar() {
     ticking = false;
-    const vh = innerHeight, a = heroBtn.getBoundingClientRect(), b = weekBtn.getBoundingClientRect();
-    bar.classList.toggle('on', a.bottom < 0 && !(b.top < vh && b.bottom > 0));
+    const vh = innerHeight, a = heroBtn.getBoundingClientRect();
+    const near = others.some(n => { const b = n.getBoundingClientRect(); return b.top < vh && b.bottom > 0; });
+    bar.classList.toggle('on', a.bottom < 0 && !near);
   }
   addEventListener('scroll', () => { if (!ticking) { ticking = true; requestAnimationFrame(setBar); } }, { passive: true });
   addEventListener('resize', setBar);
