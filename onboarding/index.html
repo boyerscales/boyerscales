@@ -1,551 +1,229 @@
-<!DOCTYPE html>
+<!doctype html>
 <html lang="en">
 <head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>BoyerScales — Client Setup</title>
-    <link rel="icon" type="image/png" href="/logo.png">
-    <link rel="preconnect" href="https://fonts.googleapis.com">
-    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-    <link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,400;12..96,600;12..96,700;12..96,800&family=DM+Sans:ital,opsz,wght@0,9..40,400;0,9..40,500;0,9..40,600;1,9..40,400&display=swap" rel="stylesheet">
-    <style>
-        *{margin:0;padding:0;box-sizing:border-box}
-
-        :root{
-            --primary:#2563EB;
-            --primary-light:#3B82F6;
-            --accent:#0EA5E9;
-            --success:#10B981;
-            --dark:#060A16;
-            --dark-800:#0B1022;
-            --dark-700:#141C36;
-            --dark-600:#1E2A4A;
-            --text-primary:#F1F5F9;
-            --text-secondary:#94A3B8;
-            --text-tertiary:#64748B;
-            --bg-card:rgba(255,255,255,0.025);
-            --bg-card-hover:rgba(255,255,255,0.05);
-            --border:rgba(255,255,255,0.06);
-            --border-hover:rgba(59,130,246,0.3);
-            --radius-lg:20px;
-            --radius-md:14px;
-            --radius-sm:10px;
-        }
-
-        html{scroll-behavior:smooth}
-
-        body{
-            font-family:'DM Sans',-apple-system,BlinkMacSystemFont,sans-serif;
-            background:var(--dark);
-            color:var(--text-primary);
-            line-height:1.6;
-            min-height:100vh;
-            -webkit-font-smoothing:antialiased;
-            -moz-osx-font-smoothing:grayscale;
-            overflow-x:hidden;
-        }
-
-        .ambient{position:fixed;inset:0;pointer-events:none;z-index:0;overflow:hidden}
-        .ambient-orb{position:absolute;border-radius:50%;will-change:transform}
-        .ambient-orb-1{width:800px;height:800px;top:-300px;right:-200px;background:radial-gradient(circle,rgba(37,99,235,0.09) 0%,transparent 60%);animation:drift 20s ease-in-out infinite}
-        .ambient-orb-2{width:600px;height:600px;bottom:-200px;left:-150px;background:radial-gradient(circle,rgba(14,165,233,0.06) 0%,transparent 60%);animation:drift 25s ease-in-out infinite reverse}
-        @keyframes drift{0%,100%{transform:translate(0,0) scale(1)}33%{transform:translate(40px,-30px) scale(1.05)}66%{transform:translate(-20px,40px) scale(0.96)}}
-
-        .page{position:relative;z-index:1;max-width:680px;margin:0 auto;padding:3rem 1.5rem 4rem}
-
-        .header{text-align:center;margin-bottom:3rem;padding-top:1rem}
-        .logo{display:inline-flex;align-items:center;gap:0;font-family:'Bricolage Grotesque',sans-serif;font-weight:800;font-size:1.3rem;color:var(--text-primary);text-decoration:none;margin-bottom:1.75rem;letter-spacing:-0.02em}
-        .logo-row{display:block;text-align:center;margin-bottom:0.5rem}
-        .logo img{width:30px;height:30px;margin-right:0.6rem}
-        .logo .logo-text{color:var(--text-primary)}
-        .logo .logo-text span{color:var(--accent)}
-        .badge{display:inline-flex;align-items:center;gap:0.55rem;background:rgba(14,165,233,0.06);border:1px solid rgba(14,165,233,0.15);padding:0.4rem 1rem 0.4rem 0.55rem;border-radius:50px;font-size:0.78rem;color:var(--text-secondary);font-weight:600;letter-spacing:0.03em;margin-bottom:1.5rem}
-        .badge-dot{width:20px;height:20px;border-radius:50%;background:linear-gradient(135deg,var(--primary),var(--accent));display:flex;align-items:center;justify-content:center;flex-shrink:0}
-        .badge-dot svg{width:10px;height:10px}
-        .header h1{font-family:'Bricolage Grotesque',sans-serif;font-size:clamp(2rem,5vw,2.75rem);font-weight:800;line-height:1.1;letter-spacing:-0.035em;margin-bottom:0.75rem}
-        .header h1 .highlight{background:linear-gradient(135deg,var(--primary-light),var(--accent));-webkit-background-clip:text;-webkit-text-fill-color:transparent;background-clip:text}
-        .header p{font-size:1rem;color:var(--text-secondary);max-width:460px;margin:0 auto;line-height:1.7}
-        .header .time-hint{display:inline-flex;align-items:center;gap:0.45rem;margin-top:1rem;font-size:0.82rem;color:var(--text-tertiary);font-weight:500}
-        .header .time-hint svg{width:14px;height:14px;stroke:var(--accent);fill:none;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
-
-        .form-card{background:linear-gradient(160deg,rgba(255,255,255,0.03) 0%,rgba(255,255,255,0.01) 100%);border:1px solid rgba(255,255,255,0.06);border-radius:24px;padding:2.5rem 2.25rem;position:relative;overflow:hidden;backdrop-filter:blur(20px);-webkit-backdrop-filter:blur(20px)}
-        .form-card::before{content:'';position:absolute;inset:-1px;border-radius:24px;padding:1px;background:conic-gradient(from 220deg,transparent 55%,rgba(59,130,246,0.2) 70%,rgba(14,165,233,0.15) 85%,transparent 100%);-webkit-mask:linear-gradient(#fff 0 0) content-box,linear-gradient(#fff 0 0);mask:linear-gradient(#fff 0 0) content-box,linear-gradient(#fff 0 0);-webkit-mask-composite:xor;mask-composite:exclude;pointer-events:none}
-        .form-card::after{content:'';position:absolute;top:-120px;left:50%;transform:translateX(-50%);width:500px;height:300px;background:radial-gradient(ellipse,rgba(37,99,235,0.06) 0%,transparent 65%);pointer-events:none}
-
-        .section-label{display:flex;align-items:center;gap:0.75rem;margin-bottom:1.5rem;padding-bottom:0.75rem;border-bottom:1px solid rgba(255,255,255,0.04);position:relative;z-index:1}
-        .section-label:not(:first-child){margin-top:2.5rem}
-        .section-label-num{width:32px;height:32px;border-radius:50%;border:1.5px solid rgba(14,165,233,0.35);display:flex;align-items:center;justify-content:center;font-family:'Bricolage Grotesque',sans-serif;font-weight:800;font-size:0.82rem;color:var(--accent);flex-shrink:0}
-        .section-label-text{font-family:'Bricolage Grotesque',sans-serif;font-size:1.05rem;font-weight:700;color:var(--text-primary);letter-spacing:-0.01em}
-
-        .field{margin-bottom:1.125rem;position:relative;z-index:1}
-        .field-row{display:grid;grid-template-columns:1fr 1fr;gap:0.875rem}
-        .field label{display:block;font-size:0.82rem;font-weight:600;color:var(--text-secondary);margin-bottom:0.4rem;letter-spacing:0.01em}
-        .field label .req{color:#EF4444;margin-left:3px}
-        .field label .suggested{display:inline-flex;align-items:center;margin-left:0.5rem;padding:2px 7px;background:rgba(14,165,233,0.1);border:1px solid rgba(14,165,233,0.25);border-radius:20px;font-size:0.65rem;font-weight:700;color:var(--accent);letter-spacing:0.04em;text-transform:uppercase;vertical-align:middle}
-        .field input,.field select,.field textarea{width:100%;padding:0.8rem 1rem;background:rgba(255,255,255,0.03);border:1.5px solid rgba(255,255,255,0.07);border-radius:var(--radius-sm);color:var(--text-primary);font-size:0.9rem;font-family:'DM Sans',sans-serif;transition:border-color 0.25s,background 0.25s,box-shadow 0.25s}
-        .field input:focus,.field select:focus,.field textarea:focus{outline:none;border-color:rgba(37,99,235,0.5);background:rgba(255,255,255,0.04);box-shadow:0 0 0 3px rgba(37,99,235,0.08)}
-        .field input:hover:not(:focus),.field select:hover:not(:focus),.field textarea:hover:not(:focus){border-color:rgba(255,255,255,0.12)}
-        .field input::placeholder,.field textarea::placeholder{color:var(--text-tertiary);font-size:0.85rem}
-        .field select{cursor:pointer}
-        .field select option{background:#141C36}
-        .field textarea{min-height:80px;resize:vertical;line-height:1.6}
-        .field-hint{font-size:0.75rem;color:var(--text-tertiary);margin-top:0.35rem}
-
-        .radio-row{display:flex;gap:0.625rem;flex-wrap:wrap}
-        .radio-pill{flex:1;min-width:0;position:relative}
-        .radio-pill input{position:absolute;opacity:0;width:0;height:0}
-        .radio-pill label.pill{display:flex;align-items:center;justify-content:center;gap:0.4rem;padding:0.7rem 0.875rem;background:rgba(255,255,255,0.03);border:1.5px solid rgba(255,255,255,0.07);border-radius:var(--radius-sm);cursor:pointer;font-size:0.82rem;font-weight:500;color:var(--text-secondary);text-align:center;transition:all 0.25s;margin-bottom:0;white-space:nowrap;position:relative}
-        .radio-pill input:checked + label.pill{border-color:rgba(14,165,233,0.5);background:rgba(14,165,233,0.08);color:var(--accent);box-shadow:0 0 0 3px rgba(14,165,233,0.06)}
-        .radio-pill label.pill:hover{border-color:rgba(255,255,255,0.14);background:rgba(255,255,255,0.04)}
-        .radio-pill .rec-tag{position:absolute;top:-8px;right:10px;padding:2px 7px;background:linear-gradient(135deg,var(--primary),var(--accent));color:white;font-size:0.6rem;font-weight:700;border-radius:20px;letter-spacing:0.04em;text-transform:uppercase;box-shadow:0 2px 8px rgba(37,99,235,0.3);pointer-events:none}
-
-        .conditional{display:none;animation:slideIn 0.3s ease-out}
-        .conditional.visible{display:block}
-        @keyframes slideIn{from{opacity:0;transform:translateY(-6px)}to{opacity:1;transform:translateY(0)}}
-
-        .form-divider{height:1px;background:linear-gradient(90deg,transparent,rgba(59,130,246,0.12),transparent);margin:0;border:none}
-
-        /* ── CONSENT — updated ── */
-        .consent{
-            display:flex;align-items:flex-start;gap:0.75rem;
-            background:rgba(37,99,235,0.04);
-            border:1px solid rgba(59,130,246,0.12);
-            border-radius:var(--radius-sm);
-            padding:1.1rem 1.1rem;
-            margin-top:2rem;
-            position:relative;z-index:1;
-        }
-        .consent input[type="checkbox"]{
-            width:18px;height:18px;min-width:18px;
-            margin-top:3px;
-            accent-color:var(--primary);cursor:pointer;flex-shrink:0;
-        }
-        .consent-text{display:flex;flex-direction:column;gap:0.35rem}
-        .consent-main{
-            font-size:0.82rem;color:var(--text-secondary);
-            line-height:1.6;cursor:pointer;
-        }
-        .consent-main a{color:var(--accent);text-decoration:underline;transition:color 0.2s}
-        .consent-main a:hover{color:var(--primary-light)}
-        .consent-sub{
-            font-size:0.75rem;color:var(--text-tertiary);
-            line-height:1.55;
-        }
-
-        .submit-area{margin-top:2rem;position:relative;z-index:1}
-        .submit-btn{display:flex;align-items:center;justify-content:center;gap:0.5rem;width:100%;padding:1rem 2rem;background:linear-gradient(135deg,var(--primary),var(--accent));color:white;border:none;border-radius:var(--radius-md);font-size:1rem;font-weight:700;font-family:'DM Sans',sans-serif;cursor:pointer;position:relative;overflow:hidden;box-shadow:0 4px 24px rgba(37,99,235,0.3),inset 0 1px 0 rgba(255,255,255,0.1);transition:all 0.3s cubic-bezier(0.4,0,0.2,1);letter-spacing:0.01em}
-        .submit-btn:hover:not(:disabled){transform:translateY(-2px);box-shadow:0 12px 40px rgba(37,99,235,0.4),inset 0 1px 0 rgba(255,255,255,0.15)}
-        .submit-btn::after{content:'';position:absolute;top:0;left:-100%;width:100%;height:100%;background:linear-gradient(90deg,transparent,rgba(255,255,255,0.15),transparent)}
-        .submit-btn:hover:not(:disabled)::after{animation:shimmer 0.6s ease-out}
-        @keyframes shimmer{0%{left:-100%}100%{left:100%}}
-        .submit-btn:disabled{opacity:0.7;cursor:not-allowed;transform:none}
-        .submit-btn svg{width:16px;height:16px;flex-shrink:0}
-
-        .spinner{width:16px;height:16px;border:2px solid rgba(255,255,255,0.3);border-top-color:#fff;border-radius:50%;animation:spin 0.7s linear infinite;flex-shrink:0}
-        @keyframes spin{to{transform:rotate(360deg)}}
-
-        .next-steps{margin-top:1.5rem;text-align:center}
-        .next-steps p{font-size:0.82rem;color:var(--text-tertiary);line-height:1.7}
-        .next-steps strong{color:var(--text-secondary);font-weight:600}
-
-        .success-state{display:none;text-align:center;padding:2rem 1rem;animation:successIn 0.5s cubic-bezier(0.34,1.56,0.64,1)}
-        .success-state.visible{display:block}
-        @keyframes successIn{from{opacity:0;transform:translateY(12px) scale(0.96)}to{opacity:1;transform:translateY(0) scale(1)}}
-        .success-icon-wrap{width:84px;height:84px;margin:0 auto 1.75rem;border-radius:50%;background:radial-gradient(circle,rgba(16,185,129,0.2) 0%,rgba(16,185,129,0.05) 60%,transparent 100%);display:flex;align-items:center;justify-content:center;position:relative}
-        .success-icon-wrap::before{content:'';position:absolute;inset:0;border-radius:50%;background:radial-gradient(circle,rgba(16,185,129,0.15) 0%,transparent 70%);animation:pulse 2s ease-in-out infinite}
-        @keyframes pulse{0%,100%{transform:scale(1);opacity:1}50%{transform:scale(1.15);opacity:0.5}}
-        .success-icon{width:56px;height:56px;border-radius:50%;background:linear-gradient(135deg,var(--success),#059669);display:flex;align-items:center;justify-content:center;box-shadow:0 8px 30px rgba(16,185,129,0.3);position:relative;z-index:1}
-        .success-icon svg{width:28px;height:28px;stroke:white;fill:none;stroke-width:3;stroke-linecap:round;stroke-linejoin:round}
-        .success-state h2{font-family:'Bricolage Grotesque',sans-serif;font-size:1.75rem;font-weight:800;letter-spacing:-0.025em;margin-bottom:0.75rem;color:var(--text-primary)}
-        .success-state h2 .highlight{background:linear-gradient(135deg,var(--primary-light),var(--accent));-webkit-background-clip:text;-webkit-text-fill-color:transparent;background-clip:text}
-        .success-state > p{font-size:0.95rem;color:var(--text-secondary);max-width:420px;margin:0 auto 2rem;line-height:1.7}
-        .success-steps{max-width:420px;margin:0 auto 2rem;text-align:left;background:rgba(14,165,233,0.04);border:1px solid rgba(14,165,233,0.1);border-radius:var(--radius-md);padding:1.25rem 1.25rem 1.25rem 1.5rem}
-        .success-steps-title{font-size:0.78rem;font-weight:700;color:var(--accent);letter-spacing:0.05em;text-transform:uppercase;margin-bottom:0.85rem}
-        .success-steps ul{list-style:none;padding:0;margin:0}
-        .success-steps li{display:flex;align-items:flex-start;gap:0.65rem;padding:0.45rem 0;font-size:0.88rem;color:var(--text-secondary);line-height:1.55}
-        .success-steps li::before{content:'';width:5px;height:5px;min-width:5px;margin-top:0.55rem;border-radius:50%;background:var(--accent)}
-        .success-state .back-link{display:inline-block;padding:0.7rem 1.5rem;color:var(--text-secondary);text-decoration:none;font-size:0.88rem;font-weight:500;border-radius:var(--radius-sm);border:1px solid rgba(255,255,255,0.08);background:rgba(255,255,255,0.02);transition:all 0.25s}
-        .success-state .back-link:hover{color:var(--text-primary);background:rgba(255,255,255,0.05);border-color:rgba(255,255,255,0.15)}
-
-        .footer{text-align:center;margin-top:3rem;padding-top:1.5rem;border-top:1px solid rgba(255,255,255,0.04)}
-        .footer p{font-size:0.78rem;color:var(--text-tertiary)}
-        .footer a{color:var(--text-tertiary);text-decoration:none;transition:color 0.2s}
-        .footer a:hover{color:var(--text-secondary)}
-
-        .toast{position:fixed;top:1.25rem;left:50%;transform:translateX(-50%);background:#EF4444;color:white;padding:0.85rem 1.75rem;border-radius:12px;box-shadow:0 8px 30px rgba(239,68,68,0.3);font-weight:600;font-size:0.88rem;font-family:'DM Sans',sans-serif;z-index:9999;animation:toastIn 0.3s ease-out;max-width:90vw;text-align:center}
-        @keyframes toastIn{from{opacity:0;transform:translateX(-50%) translateY(-12px)}to{opacity:1;transform:translateX(-50%) translateY(0)}}
-
-        .field input.valid,.field select.valid,.field textarea.valid{border-color:rgba(16,185,129,0.35)}
-
-        @media(max-width:640px){
-            .page{padding:2rem 1rem 3rem}
-            .form-card{padding:1.75rem 1.25rem}
-            .field-row{grid-template-columns:1fr}
-            .radio-row{flex-direction:column}
-            .header h1{font-size:1.85rem}
-            .success-state h2{font-size:1.5rem}
-            .radio-pill .rec-tag{top:-7px;right:8px}
-        }
-
-        @media(prefers-reduced-motion:reduce){*,*::before,*::after{animation-duration:0.01ms!important;transition-duration:0.01ms!important}}
-    </style>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Set up your shop · BoyerScales</title>
+<meta name="robots" content="noindex">
+<meta name="theme-color" content="#f4f2ee">
+<link rel="icon" type="image/webp" href="../home/img/bs-logo.webp">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Geist:wght@400;500;600;700&family=Geist+Mono:wght@400;500&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="../home/tour.css?v=20261114a">
+<style>
+  .start{max-width:720px;margin:0 auto;padding:48px var(--gutter) 80px}
+  .start h1{font-size:clamp(32px,5.2vw,52px)}
+  .start .lede{margin-top:16px}
+  .panel{background:var(--card);border:1px solid var(--line);border-radius:var(--r-lg);padding:clamp(20px,4vw,34px);margin-top:22px}
+  .panel h2{font-size:clamp(21px,3vw,26px);margin-bottom:6px}
+  .panel .sub{color:var(--muted);font-size:15.5px;margin:0 0 20px}
+  .grid2{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:16px}
+  .f{display:flex;flex-direction:column;gap:7px;margin-bottom:16px}
+  .f label,.f .lab{font-size:14.5px;font-weight:600}
+  .f .opt{font-weight:400;color:var(--faint)}
+  .f input,.f select,.f textarea{font:inherit;font-size:16px;color:var(--ink);background:#fff;border:1px solid var(--line-2);border-radius:12px;padding:12px 14px;width:100%}
+  .f textarea{min-height:90px;resize:vertical;line-height:1.45}
+  .f input:focus,.f select:focus,.f textarea:focus{outline:2px solid var(--ink);outline-offset:1px;border-color:transparent}
+  .f .hint{font-size:13px;color:var(--faint)}
+  .chips{display:flex;flex-wrap:wrap;gap:8px}
+  .chips label{position:relative;cursor:pointer}
+  .chips input{position:absolute;opacity:0;width:1px;height:1px}
+  .chips span{display:inline-flex;align-items:center;height:42px;padding:0 16px;border:1px solid var(--line-2);border-radius:999px;background:#fff;font-weight:500;font-size:15px}
+  .chips input:checked + span{background:var(--ink);border-color:var(--ink);color:var(--paper)}
+  .chips input:focus-visible + span{outline:2px solid var(--ink);outline-offset:2px}
+  .svc-row{display:grid;grid-template-columns:minmax(0,1.5fr) minmax(0,1fr) 44px;gap:8px;margin-bottom:8px}
+  .svc-row input{font:inherit;font-size:16px;color:var(--ink);background:#fff;border:1px solid var(--line-2);border-radius:12px;padding:12px 14px;width:100%;min-width:0}
+  .svc-row button{border:1px solid var(--line-2);background:#fff;border-radius:12px;font-size:20px;color:var(--muted);cursor:pointer}
+  .linkbtn{background:none;border:0;padding:8px 0;font:inherit;font-size:15px;font-weight:600;color:var(--ink);text-decoration:underline;text-underline-offset:4px;cursor:pointer;align-self:flex-start}
+  .check-inline{display:flex;gap:10px;align-items:flex-start;font-size:14.5px;cursor:pointer;color:var(--muted)}
+  .check-inline input{margin-top:3px;accent-color:var(--ink);width:auto;flex:0 0 auto}
+  .submit{margin-top:18px;width:100%}
+  .err{color:#b42318;font-size:14.5px;margin:12px 0 0;min-height:1em}
+  .done{display:none}
+  .done.on{display:block}
+  .next{list-style:none;padding:0;margin:16px 0 0}
+  .next li{display:grid;grid-template-columns:110px 1fr;gap:16px;padding:14px 0;border-top:1px solid var(--line)}
+  .next li b{font-family:var(--mono);font-size:12.5px;letter-spacing:.04em;text-transform:uppercase;color:var(--muted);font-weight:500;padding-top:3px}
+  .next li p{margin:0}
+  .contact-line{margin-top:20px;font-size:15px;color:var(--muted)}
+  .contact-line a{color:var(--ink);white-space:nowrap}
+  [hidden]{display:none!important}
+  @media (max-width:640px){
+    .grid2{grid-template-columns:1fr;gap:0}
+    .next li{grid-template-columns:1fr;gap:4px}
+  }
+</style>
 </head>
 <body>
 
-<div class="ambient">
-    <div class="ambient-orb ambient-orb-1"></div>
-    <div class="ambient-orb ambient-orb-2"></div>
-</div>
+<header class="nav scrolled">
+  <div class="nav-in">
+    <a class="brand" href="/" aria-label="BoyerScales home">
+      <img src="../home/img/bs-logo.webp" alt="" width="28" height="28">
+      <span>BoyerScales</span>
+    </a>
+  </div>
+</header>
 
-<div class="page">
+<main class="start" id="main">
+  <section id="intro">
+    <p class="eyebrow">Set up your shop</p>
+    <h1>What I need to put your booking page live.</h1>
+    <p class="lede">About 3 minutes. Rough answers are fine, I'll fix anything with you before it goes live.</p>
+  </section>
 
-    <div class="header" id="pageHeader">
-        <div class="logo-row">
-            <a href="/" class="logo"><img src="/logo.png" alt="BoyerScales"><span class="logo-text">Boyer<span>Scales</span></span></a>
+  <form id="form" novalidate>
+    <section class="panel" aria-labelledby="h1a">
+      <h2 id="h1a">You and your shop</h2>
+      <div class="grid2">
+        <div class="f"><label for="name">Your name</label><input id="name" autocomplete="name"></div>
+        <div class="f"><label for="biz">Shop name</label><input id="biz" autocomplete="organization" required></div>
+        <div class="f"><label for="phone">Your cell</label><input id="phone" type="tel" inputmode="tel" autocomplete="tel" placeholder="(916) 555-0123" required><span class="hint">Where you get a text when someone books.</span></div>
+        <div class="f"><label for="ig">Instagram <span class="opt">(if any)</span></label><input id="ig" placeholder="@yourdetailing" autocapitalize="off"><span class="hint">I use your photos and logo from here.</span></div>
+        <div class="f"><label for="city">City you work out of</label><input id="city" autocomplete="address-level2" placeholder="Elk Grove, CA" required></div>
+        <div class="f"><label for="travel">How far do you travel?</label>
+          <select id="travel">
+            <option>Up to 10 miles</option><option selected>Up to 15 miles</option><option>Up to 25 miles</option><option>40+ miles</option><option>Shop only, customers come to me</option>
+          </select></div>
+      </div>
+    </section>
+
+    <section class="panel" aria-labelledby="h1b">
+      <h2 id="h1b">What you sell</h2>
+      <p class="sub">Price by car size if you do it, like "sedan 150, SUV 170, truck 190".</p>
+      <div class="f">
+        <div id="svcRows"></div>
+        <button type="button" class="linkbtn" id="addSvc">+ Add a service</button>
+      </div>
+      <div class="f"><label for="jobLen">A typical job takes about</label>
+        <select id="jobLen">
+          <option value="60">1 hour</option><option value="90">1.5 hours</option><option value="120" selected>2 hours</option><option value="180">3 hours</option><option value="240">Half a day or more</option>
+        </select></div>
+    </section>
+
+    <section class="panel" aria-labelledby="h1c">
+      <h2 id="h1c">When customers can book you</h2>
+      <div class="f">
+        <span class="lab" id="days-lab">Days you work</span>
+        <div class="chips" role="group" aria-labelledby="days-lab" id="workDays">
+          <label><input type="checkbox" value="1" checked><span>Mon</span></label>
+          <label><input type="checkbox" value="2" checked><span>Tue</span></label>
+          <label><input type="checkbox" value="3" checked><span>Wed</span></label>
+          <label><input type="checkbox" value="4" checked><span>Thu</span></label>
+          <label><input type="checkbox" value="5" checked><span>Fri</span></label>
+          <label><input type="checkbox" value="6" checked><span>Sat</span></label>
+          <label><input type="checkbox" value="0"><span>Sun</span></label>
         </div>
-        <div class="badge">
-            <div class="badge-dot"><svg viewBox="0 0 24 24" fill="none"><path d="M13 2L3 14h9l-1 8 10-12h-9l1-8z" stroke="white" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg></div>
-            Client Setup
-        </div>
-        <h1>Let's Get You <span class="highlight">Live</span></h1>
-        <p>A few details and we'll build out your system. Everything else gets finalized on your onboarding call.</p>
-        <div class="time-hint">
-            <svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="10"/><polyline points="12 6 12 12 16 14"/></svg>
-            Takes about 2 minutes
-        </div>
-    </div>
+      </div>
+      <div class="grid2">
+        <div class="f"><label for="open">First job can start at</label><select id="open"></select></div>
+        <div class="f"><label for="close">Done for the day by</label><select id="close"></select></div>
+      </div>
+    </section>
 
-    <div class="form-card">
+    <section class="panel" aria-labelledby="h1d">
+      <h2 id="h1d">Last two</h2>
+      <div class="f"><label for="google">Your shop's name on Google <span class="opt">(if you're on Google)</span></label><input id="google" placeholder="Same as above, or how it shows on Google Maps"><span class="hint">So the after-job text can send happy customers to your Google reviews.</span></div>
+      <div class="f"><label for="extra">Anything else I should know? <span class="opt">(optional)</span></label>
+        <textarea id="extra" placeholder="Deposits, a service you don't want online, a website you already have"></textarea></div>
+      <label class="check-inline"><input type="checkbox" id="consent"><span>BoyerScales can text me at this number about my setup and my bookings. Message and data rates may apply. Reply STOP to opt out.</span></label>
 
-        <div class="success-state" id="successState">
-            <div class="success-icon-wrap">
-                <div class="success-icon">
-                    <svg viewBox="0 0 24 24"><polyline points="4 12 10 18 20 6"/></svg>
-                </div>
-            </div>
-            <h2>You're <span class="highlight">All Set</span></h2>
-            <p>We got your info. Our team is already reviewing it and we'll be in touch shortly.</p>
-            <div class="success-steps">
-                <div class="success-steps-title">What happens next</div>
-                <ul>
-                    <li>We review your setup and reach out within 24 hours</li>
-                    <li>Quick onboarding call to finalize everything</li>
-                    <li>Most clients are live within 48 hours</li>
-                </ul>
-            </div>
-            <a href="/" class="back-link">← Back to Home</a>
-        </div>
+      <button class="btn btn-ink submit" id="submitBtn" type="submit">Send it, set up my page</button>
+      <p class="err" id="err" role="alert"></p>
+    </section>
+  </form>
 
-        <form id="onboardingForm" novalidate>
+  <section class="panel done" id="done" aria-live="polite">
+    <p class="eyebrow" style="margin-bottom:10px">Got it</p>
+    <h2>I'm building your page.</h2>
+    <p class="sub">I'll text you the link to your live booking page within 2 days.</p>
+    <a class="btn btn-ink" id="textMe" href="sms:+19167082759">Text Elijah that you're done</a>
+    <ol class="next">
+      <li><b>Within 2 days</b><p>You get the link to your booking page. It takes real bookings, and your 7 free days start then.</p></li>
+      <li><b>Every booking</b><p>Your customer gets a confirmation and reminders, and you get a text.</p></li>
+      <li><b>Day 7</b><p>Keep it for $250 setup plus $149 a month, or it switches off and you owe nothing.</p></li>
+    </ol>
+    <p class="contact-line">Need to change something? Text me at <a href="sms:+19167082759">(916) 708-2759</a>.</p>
+  </section>
+</main>
 
-            <div class="section-label">
-                <div class="section-label-num">1</div>
-                <div class="section-label-text">Your Business</div>
-            </div>
-
-            <div class="field">
-                <label>Business Name <span class="req">*</span></label>
-                <input type="text" name="business_name" required placeholder="The name customers know you by">
-            </div>
-
-            <div class="field-row">
-                <div class="field">
-                    <label>Your Name <span class="req">*</span></label>
-                    <input type="text" name="contact_name" required placeholder="First and last">
-                </div>
-                <div class="field">
-                    <label>Email <span class="req">*</span></label>
-                    <input type="email" name="email" required placeholder="you@business.com">
-                </div>
-            </div>
-
-            <div class="field-row">
-                <div class="field">
-                    <label>Mobile Phone <span class="req">*</span></label>
-                    <input type="tel" name="mobile_phone" required placeholder="Your direct number">
-                </div>
-                <div class="field">
-                    <label>Website</label>
-                    <input type="url" name="website" placeholder="https://...">
-                </div>
-            </div>
-
-            <div class="field">
-                <label>Industry <span class="req">*</span></label>
-                <select name="industry" required>
-                    <option value="">Select your industry</option>
-                    <option value="plumbing">Plumbing</option>
-                    <option value="hvac">HVAC</option>
-                    <option value="electrical">Electrical</option>
-                    <option value="roofing">Roofing</option>
-                    <option value="landscaping">Landscaping</option>
-                    <option value="cleaning">Cleaning Services</option>
-                    <option value="handyman">Handyman</option>
-                    <option value="pest-control">Pest Control</option>
-                    <option value="garage-door">Garage Door</option>
-                    <option value="painting">Painting</option>
-                    <option value="pool-service">Pool Service</option>
-                    <option value="auto-repair">Auto Repair</option>
-                    <option value="salon-spa">Salon / Spa</option>
-                    <option value="medical">Medical / Healthcare</option>
-                    <option value="dental">Dental</option>
-                    <option value="legal">Legal Services</option>
-                    <option value="real-estate">Real Estate</option>
-                    <option value="other">Other</option>
-                </select>
-            </div>
-
-            <div class="section-label">
-                <div class="section-label-num">2</div>
-                <div class="section-label-text">Phone & Operations</div>
-            </div>
-
-            <div class="field">
-                <label>Current Business Phone <span class="req">*</span></label>
-                <input type="tel" name="business_phone" required placeholder="The number customers call today">
-            </div>
-
-            <div class="field">
-                <label>What should we do with your number? <span class="req">*</span></label>
-                <div class="radio-row">
-                    <div class="radio-pill">
-                        <input type="radio" name="number_strategy" id="ns_forward" value="forward" required checked>
-                        <label for="ns_forward" class="pill">Forward to us<span class="rec-tag">Recommended</span></label>
-                    </div>
-                    <div class="radio-pill">
-                        <input type="radio" name="number_strategy" id="ns_port" value="port">
-                        <label for="ns_port" class="pill">Port to us</label>
-                    </div>
-                    <div class="radio-pill">
-                        <input type="radio" name="number_strategy" id="ns_new" value="new">
-                        <label for="ns_new" class="pill">New number</label>
-                    </div>
-                </div>
-                <div class="field-hint">Forwarding is the fastest — no downtime, no carrier paperwork.</div>
-            </div>
-
-            <div class="conditional" id="areaCodeField">
-                <div class="field">
-                    <label>Preferred Area Code</label>
-                    <input type="text" name="preferred_area_code" placeholder="e.g. 916" maxlength="3">
-                </div>
-            </div>
-
-            <div class="field">
-                <label>Human Fallback Number <span class="suggested">Suggested</span></label>
-                <input type="tel" name="human_fallback_phone" placeholder="Where to route calls when a human is needed">
-                <div class="field-hint">If the AI can't handle a call (emergency, complex issue, specific request), we'll route it here instead of dropping it.</div>
-            </div>
-
-            <div class="field">
-                <label>Service Area <span class="req">*</span></label>
-                <input type="text" name="service_area" required placeholder="e.g. Sacramento County, within 30 miles of downtown">
-            </div>
-
-            <div class="field">
-                <label>Business Hours <span class="req">*</span></label>
-                <textarea name="business_hours" required placeholder="Mon–Fri: 8 AM – 6 PM&#10;Sat: 9 AM – 3 PM&#10;Sun: Closed"></textarea>
-            </div>
-
-            <div class="field">
-                <label>Do you offer 24/7 emergency service?</label>
-                <div class="radio-row">
-                    <div class="radio-pill">
-                        <input type="radio" name="emergency_service" id="em_yes" value="yes">
-                        <label for="em_yes" class="pill">Yes</label>
-                    </div>
-                    <div class="radio-pill">
-                        <input type="radio" name="emergency_service" id="em_no" value="no">
-                        <label for="em_no" class="pill">No</label>
-                    </div>
-                </div>
-            </div>
-
-            <div class="conditional" id="oncallField">
-                <div class="field">
-                    <label>On-Call Phone</label>
-                    <input type="tel" name="oncall_phone" placeholder="After-hours emergency line">
-                </div>
-            </div>
-
-            <div class="section-label">
-                <div class="section-label-num">3</div>
-                <div class="section-label-text">Booking & Scheduling</div>
-            </div>
-
-            <div class="field">
-                <label>What do you use to book jobs? <span class="req">*</span></label>
-                <select name="booking_system" required>
-                    <option value="">Select your tool</option>
-                    <option value="google_calendar">Google Calendar</option>
-                    <option value="calendly">Calendly</option>
-                    <option value="jobber">Jobber</option>
-                    <option value="housecall_pro">Housecall Pro</option>
-                    <option value="servicetitan">ServiceTitan</option>
-                    <option value="acuity">Acuity Scheduling</option>
-                    <option value="other">Other software</option>
-                    <option value="none">No system yet</option>
-                </select>
-                <div class="field-hint">So we can sync new appointments straight into your workflow.</div>
-            </div>
-
-            <div class="field">
-                <label>Anything else we should know?</label>
-                <textarea name="additional_notes" placeholder="Optional — unique situations, booking tool details, questions, preferences"></textarea>
-            </div>
-
-            <!-- ── CONSENT — UPDATED ── -->
-            <div class="consent">
-                <input type="checkbox" id="consent_terms" name="consent_terms" required>
-                <div class="consent-text">
-                    <label class="consent-main" for="consent_terms">
-                        I agree to the <a href="https://boyerscales.com/termsconditions/" target="_blank" rel="noopener noreferrer">Terms &amp; Conditions</a> and <a href="https://boyerscales.com/privacypolicy/" target="_blank" rel="noopener noreferrer">Privacy Policy</a>, and consent to receive automated SMS messages from BoyerScales LLC regarding my setup and onboarding. Msg &amp; data rates may apply. Reply STOP to opt out.
-                    </label>
-                    <span class="consent-sub">Your mobile number may be used to follow up on this request via text.</span>
-                </div>
-            </div>
-
-            <div class="submit-area">
-                <button type="submit" class="submit-btn" id="submitBtn">
-                    <span id="submitText">Complete Setup</span>
-                    <svg id="submitArrow" viewBox="0 0 24 24" fill="none"><path stroke="white" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" d="M5 12h14m-7-7 7 7-7 7"/></svg>
-                </button>
-                <div class="next-steps">
-                    <p><strong>What happens next:</strong> We review your details and reach out within 24 hours to finalize setup. Most clients are live within 48 hours.</p>
-                </div>
-            </div>
-
-        </form>
-    </div>
-
-    <div class="footer">
-        <p>&copy; 2026 BoyerScales &middot; <a href="https://boyerscales.com/privacypolicy/" target="_blank">Privacy</a> &middot; <a href="https://boyerscales.com/termsconditions/" target="_blank">Terms</a></p>
-    </div>
-
-</div>
+<footer class="foot">
+  <div class="wrap foot-in">
+    <span>© BoyerScales</span>
+    <nav aria-label="Footer"><a href="/privacypolicy/">Privacy</a><a href="/termsconditions/">Terms</a></nav>
+  </div>
+</footer>
 
 <script>
 (function(){
-    'use strict';
+  var API = 'https://ouyymntxbwamvuzfdnkc.supabase.co/rest/v1/onboarding_intake';
+  var KEY = 'sb_publishable_2o7ADLSViYLiGUvuuLCZ7g_RrqZjB2e';
+  var $ = function(s){ return document.querySelector(s); };
+  var $$ = function(s){ return Array.prototype.slice.call(document.querySelectorAll(s)); };
 
-    const WEB_APP_URL = 'https://script.google.com/macros/s/AKfycbz469xRYPrfvG8o42Of3w-jTjwfTs1g6JG91bucmzKb9yeShQWn5YQZO7SS8G7sqwzT/exec';
-
-    document.querySelectorAll('input[name="number_strategy"]').forEach(r => {
-        r.addEventListener('change', function(){
-            document.getElementById('areaCodeField').classList.toggle('visible', this.value === 'new');
-        });
-    });
-
-    document.querySelectorAll('input[name="emergency_service"]').forEach(r => {
-        r.addEventListener('change', function(){
-            document.getElementById('oncallField').classList.toggle('visible', this.value === 'yes');
-        });
-    });
-
-    document.querySelectorAll('#onboardingForm input[required], #onboardingForm select[required], #onboardingForm textarea[required]').forEach(el => {
-        el.addEventListener('blur', function(){
-            if(this.value.trim()) this.classList.add('valid');
-            else this.classList.remove('valid');
-        });
-        el.addEventListener('focus', function(){
-            this.classList.remove('valid');
-            this.style.borderColor = '';
-        });
-    });
-
-    function showToast(msg){
-        const existing = document.querySelector('.toast');
-        if(existing) existing.remove();
-        const t = document.createElement('div');
-        t.className = 'toast';
-        t.textContent = msg;
-        document.body.appendChild(t);
-        setTimeout(() => {
-            t.style.opacity = '0';
-            t.style.transition = 'opacity 0.3s';
-            setTimeout(() => t.remove(), 300);
-        }, 3500);
+  // Start and end time pickers, every 30 minutes
+  function fill(sel, def){
+    for (var m = 5 * 60; m <= 22 * 60; m += 30){
+      var h = Math.floor(m / 60), mm = m % 60, v = (h < 10 ? '0' : '') + h + ':' + (mm ? '30' : '00');
+      var o = document.createElement('option'); o.value = v;
+      o.textContent = ((h + 11) % 12 + 1) + ':' + (mm ? '30' : '00') + (h < 12 ? ' AM' : ' PM');
+      if (v === def) o.selected = true; sel.appendChild(o);
     }
+  }
+  fill($('#open'), '08:00'); fill($('#close'), '18:00');
 
-    function setLoading(isLoading){
-        const btn = document.getElementById('submitBtn');
-        const txt = document.getElementById('submitText');
-        const arrow = document.getElementById('submitArrow');
-        btn.disabled = isLoading;
-        if(isLoading){
-            txt.textContent = 'Submitting...';
-            arrow.outerHTML = '<div class="spinner" id="submitArrow"></div>';
-        } else {
-            txt.textContent = 'Complete Setup';
-            const current = document.getElementById('submitArrow');
-            if(current && current.classList.contains('spinner')){
-                current.outerHTML = '<svg id="submitArrow" viewBox="0 0 24 24" fill="none"><path stroke="white" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" d="M5 12h14m-7-7 7 7-7 7"/></svg>';
-            }
-        }
+  function addRow(){
+    var row = document.createElement('div'); row.className = 'svc-row';
+    row.innerHTML = '<input class="name" placeholder="Service, e.g. Full detail" aria-label="Service"><input class="price" placeholder="Price" aria-label="Price"><button type="button" aria-label="Remove this service">&times;</button>';
+    row.querySelector('button').addEventListener('click', function(){ row.remove(); if (!$$('.svc-row').length) addRow(); });
+    $('#svcRows').appendChild(row);
+  }
+  addRow(); addRow(); addRow();
+  $('#addSvc').addEventListener('click', function(){ addRow(); $$('.svc-row .name').pop().focus(); });
+
+  function services(){
+    return $$('.svc-row').map(function(r){ return { name: r.querySelector('.name').value.trim(), price: r.querySelector('.price').value.trim() }; })
+      .filter(function(s){ return s.name; });
+  }
+  function days(){ return $$('#workDays input:checked').map(function(x){ return +x.value; }); }
+  var v = function(id){ return $('#' + id).value.trim(); };
+
+  $('#form').addEventListener('submit', function(e){
+    e.preventDefault();
+    var err = $('#err'); err.textContent = '';
+    var need = [['biz', 'your shop name'], ['phone', 'your cell'], ['city', 'the city you work out of']];
+    for (var i = 0; i < need.length; i++){
+      if (!v(need[i][0])){ err.textContent = 'Add ' + need[i][1] + ' first.'; $('#' + need[i][0]).focus(); return; }
     }
+    if (v('phone').replace(/\D/g, '').length < 10){ err.textContent = 'That cell number looks short.'; $('#phone').focus(); return; }
+    if (!services().length){ err.textContent = 'Add at least one service.'; $$('.svc-row .name')[0].focus(); return; }
+    if (!days().length){ err.textContent = 'Pick at least one day you work.'; return; }
+    if (!$('#consent').checked){ err.textContent = 'Check the box so I can text you your page.'; return; }
 
-    function showSuccess(){
-        document.getElementById('onboardingForm').style.display = 'none';
-        document.getElementById('successState').classList.add('visible');
-        const h = document.getElementById('pageHeader');
-        if(h) h.style.display = 'none';
-        window.scrollTo({top: 0, behavior: 'smooth'});
-    }
-
-    document.getElementById('onboardingForm').addEventListener('submit', async function(e){
-        e.preventDefault();
-
-        const form = this;
-        const required = form.querySelectorAll('[required]');
-        let valid = true;
-        let firstBad = null;
-
-        required.forEach(f => {
-            const isRadio = f.type === 'radio';
-            const isCheckbox = f.type === 'checkbox';
-            let ok;
-            if(isRadio) ok = !!form.querySelector(`input[name="${f.name}"]:checked`);
-            else if(isCheckbox) ok = f.checked;
-            else ok = f.value.trim() !== '';
-
-            if(!ok){
-                valid = false;
-                if(!isRadio && !isCheckbox) f.style.borderColor = 'rgba(239,68,68,0.5)';
-                if(!firstBad) firstBad = f;
-            }
-        });
-
-        if(!valid){
-            if(firstBad) firstBad.scrollIntoView({behavior:'smooth', block:'center'});
-            showToast('Please fill out all required fields');
-            return;
-        }
-
-        const formData = new FormData(form);
-        const payload = {};
-        formData.forEach((value, key) => { payload[key] = value; });
-        payload.consent_terms = form.querySelector('#consent_terms').checked ? 'yes' : 'no';
-        payload.submitted_at = new Date().toISOString();
-        payload.page_url = window.location.href;
-        payload.user_agent = navigator.userAgent;
-
-        setLoading(true);
-
-        try {
-            await fetch(WEB_APP_URL, {
-                method: 'POST',
-                mode: 'no-cors',
-                headers: {'Content-Type': 'text/plain;charset=utf-8'},
-                body: JSON.stringify(payload),
-                redirect: 'follow'
-            });
-            showSuccess();
-        } catch (err) {
-            console.error('Submit error:', err);
-            setLoading(false);
-            showToast('Something went wrong. Please try again or email hello@boyerscales.com');
-        }
-    });
+    var row = {
+      owner_name: v('name') || null, business_name: v('biz'), mobile: v('phone'), city: v('city'), travel: $('#travel').value,
+      services: services(), job_minutes: +$('#jobLen').value, work_days: days(), open_at: $('#open').value, close_at: $('#close').value,
+      instagram: v('ig') || null, google_name: v('google') || null, notes: v('extra') || null, sms_consent: true,
+      source: (new URLSearchParams(location.search).get('src') || 'onboarding').slice(0, 80),
+      timezone: (Intl.DateTimeFormat().resolvedOptions().timeZone || '').slice(0, 60)
+    };
+    var btn = $('#submitBtn'); btn.disabled = true; btn.textContent = 'Sending...';
+    fetch(API, { method: 'POST', headers: { 'Content-Type': 'application/json', apikey: KEY, Authorization: 'Bearer ' + KEY, Prefer: 'return=minimal' }, body: JSON.stringify(row) })
+      .then(function(r){ if (!r.ok) throw new Error(r.status); })
+      .then(function(){
+        var body = 'Hey Elijah, I filled out the setup form for ' + row.business_name + '.';
+        $('#textMe').href = 'sms:+19167082759?&body=' + encodeURIComponent(body);
+        $('#form').hidden = true; $('#intro').hidden = true; $('#done').classList.add('on');
+        window.scrollTo({ top: 0, behavior: 'smooth' });
+      })
+      .catch(function(){
+        btn.disabled = false; btn.textContent = 'Send it, set up my page';
+        var body = 'Hey Elijah, set up my page. Shop: ' + row.business_name + '. City: ' + row.city + '. Services: ' +
+          row.services.map(function(s){ return s.name + (s.price ? ' ' + s.price : ''); }).join('; ') + '. Instagram: ' + (row.instagram || 'none');
+        err.innerHTML = 'That didn’t go through on my end. <a href="sms:+19167082759?&body=' + encodeURIComponent(body) + '">Text me your answers instead</a>.';
+      });
+  });
 })();
 </script>
 </body>
