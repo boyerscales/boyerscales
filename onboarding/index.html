@@ -159,6 +159,7 @@
 (function(){
   var API = 'https://ouyymntxbwamvuzfdnkc.supabase.co/rest/v1/onboarding_intake';
   var KEY = 'sb_publishable_2o7ADLSViYLiGUvuuLCZ7g_RrqZjB2e';
+  var ALERT_API = 'https://dashboard.boyerscales.com/api/public/schedule/boyerscales/free-week';
   var $ = function(s){ return document.querySelector(s); };
   var $$ = function(s){ return Array.prototype.slice.call(document.querySelectorAll(s)); };
 
@@ -209,6 +210,9 @@
       timezone: (Intl.DateTimeFormat().resolvedOptions().timeZone || '').slice(0, 60)
     };
     var btn = $('#submitBtn'); btn.disabled = true; btn.textContent = 'Sending...';
+    // Also hit the dashboard's free week endpoint: it saves the shop to People and alerts Elijah's phone right away.
+    var digits = row.mobile.replace(/\D/g, ''); if (digits.length === 11 && digits[0] === '1') digits = digits.slice(1);
+    try { fetch(ALERT_API, { method: 'POST', keepalive: true, headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ shop: row.business_name + (row.instagram ? ' (' + row.instagram + ')' : '') + ' - setup form', phone: digits, source: 'onboarding-' + row.source }) }); } catch (_) {}
     fetch(API, { method: 'POST', headers: { 'Content-Type': 'application/json', apikey: KEY, Authorization: 'Bearer ' + KEY, Prefer: 'return=minimal' }, body: JSON.stringify(row) })
       .then(function(r){ if (!r.ok) throw new Error(r.status); })
       .then(function(){
