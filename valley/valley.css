@@ -85,7 +85,7 @@ tfoot td:first-child{color:var(--txt)}
 .step{padding:20px 18px;display:grid;gap:16px;margin-top:10px}
 .step h3{font-size:20px}
 .step p{color:var(--mut);margin-top:6px}
-.shot{width:min(240px,70%);margin:0 auto;border-radius:26px;border:6px solid #1b2232;box-shadow:0 24px 60px -20px rgba(0,0,0,.8)}
+.shot{width:min(240px,70%);height:auto;margin:0 auto;border-radius:26px;border:6px solid #1b2232;box-shadow:0 24px 60px -20px rgba(0,0,0,.8)}
 .sms{background:#fff;border-radius:18px;padding:14px 12px;display:flex;flex-direction:column;gap:8px}
 .sms .bub{align-self:flex-start;max-width:92%;background:#e9e9eb;color:#000;border-radius:18px;border-bottom-left-radius:5px;padding:9px 13px;font-size:14.5px;line-height:1.35;margin:0}
 .sms .bub u{color:#0b84fe;text-decoration:none}
