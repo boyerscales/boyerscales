@@ -105,7 +105,10 @@
     var key = 'bsPurchase:' + sid, seen = false;
     try { seen = !!localStorage.getItem(key); localStorage.setItem(key, '1'); } catch (_) {}
     var ad = {}; try { ad = JSON.parse(localStorage.getItem('bsAttrLast') || '{}') || {}; } catch (_) {}
-    if (!seen) fbq('track', 'Purchase', { value: 250, currency: 'USD', content_name: 'Setup $250', traffic_source: ad.utm_source ? ad.utm_source + (ad.utm_medium ? ' / ' + ad.utm_medium : '') : (ad.fbclid ? 'facebook / ad (no utm tags)' : (ad.referrer || 'unknown')), utm_campaign: ad.utm_campaign, utm_adset: ad.utm_term, utm_ad: ad.utm_content }, { eventID: sid });
+    // The Stripe link's return URL names its setup (&setup=1000 on the $1,000 Front Desk link); links without it are $250.
+    var setup = parseInt(new URLSearchParams(location.search).get('setup'), 10);
+    if (!(setup >= 100 && setup <= 5000)) setup = 250;
+    if (!seen) fbq('track', 'Purchase', { value: setup, currency: 'USD', content_name: 'Setup $' + setup.toLocaleString('en-US'), traffic_source: ad.utm_source ? ad.utm_source + (ad.utm_medium ? ' / ' + ad.utm_medium : '') : (ad.fbclid ? 'facebook / ad (no utm tags)' : (ad.referrer || 'unknown')), utm_campaign: ad.utm_campaign, utm_adset: ad.utm_term, utm_ad: ad.utm_content }, { eventID: sid });
   })();
 </script>
 </head>
