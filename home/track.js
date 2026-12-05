@@ -113,7 +113,7 @@
       event('Contact', { content_name: kind });
       event('Lead', { content_name: kind });
     } else if (href.indexOf('https://buy.stripe.com/') === 0){
-      event('InitiateCheckout', { value: 1000, currency: 'USD', content_name: 'Setup $1,000', button: label });
+      event('InitiateCheckout', { value: 250, currency: 'USD', content_name: 'Setup $250', button: label });
     } else if (href.indexOf('https://ig.me/') === 0 || href.indexOf('instagram.com') > -1){
       event('Lead', { content_name: 'instagram dm', button: label });
     } else if (href.charAt(0) === '#' && a.classList.contains('btn')){
@@ -130,7 +130,7 @@
     io.observe(el);
   }
   function watchSections(){
-    seen('#pay', 'ViewContent', { content_name: 'Offer: $1,000 setup, 30 day refund', value: 1000, currency: 'USD' });
+    seen('#pay', 'ViewContent', { content_name: 'Offer: $250 setup, 30 day refund', value: 250, currency: 'USD' });
     seen('#book', 'SawBookingCalendar');
     seen('#valley', 'SawValleyDetails');
   }
