@@ -1,0 +1,19 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Set up your shop · BoyerScales</title>
+<meta name="robots" content="noindex">
+<script>
+// boyerscales.com/setup is the link paying clients get. It opens the full onboarding form.
+// A personal link like /setup/?for=jody carries through so the form can prefill what Elijah already knows.
+(function(){
+  var q = new URLSearchParams(location.search); q.set('full', '1');
+  location.replace('/onboarding/?' + q.toString());
+})();
+</script>
+<noscript><meta http-equiv="refresh" content="0; url=/onboarding/?full=1"></noscript>
+</head>
+<body></body>
+</html>
