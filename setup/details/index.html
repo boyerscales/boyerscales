@@ -2,18 +2,1019 @@
 <html lang="en">
 <head>
 <meta charset="utf-8">
-<meta name="viewport" content="width=device-width, initial-scale=1">
-<title>A few more details · BoyerScales</title>
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Set up your shop · BoyerScales</title>
 <meta name="robots" content="noindex">
+<meta name="theme-color" content="#f4f2ee">
+<link rel="icon" type="image/webp" href="/home/img/bs-logo.webp">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Geist:wght@400;500;600;700&family=Geist+Mono:wght@400;500&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="/home/tour.css?v=20261114a">
+<style>
+  html,body{overflow-x:hidden}
+  .start{max-width:720px;margin:0 auto;padding:40px var(--gutter) 80px}
+  .start h1{font-size:clamp(30px,5.2vw,50px)}
+  .start .lede{margin-top:16px}
+  .prefill{margin-top:16px;padding:12px 14px;border:1px solid var(--line-2);border-radius:12px;background:#fff;font-size:15px}
+
+  .prog{margin-top:26px}
+  .prog-text{display:flex;justify-content:space-between;gap:12px;font-size:14px;color:var(--muted)}
+  .prog-text b{color:var(--ink);font-weight:600}
+  .prog-bar{height:4px;border-radius:4px;background:var(--line);margin-top:8px;overflow:hidden}
+  .prog-bar i{display:block;height:100%;width:12%;background:var(--ink);border-radius:4px;transition:width .35s cubic-bezier(.2,.8,.2,1)}
+
+  .panel{background:var(--card);border:1px solid var(--line);border-radius:var(--r-lg);padding:clamp(20px,4vw,34px);margin-top:18px}
+  .panel h2{font-size:clamp(21px,3vw,26px);margin-bottom:6px}
+  .panel .sub{color:var(--muted);font-size:15.5px;margin:0 0 20px}
+  .panel h3{font-size:16.5px;font-weight:600;margin:26px 0 12px;padding-top:20px;border-top:1px solid var(--line)}
+  .grid2{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:0 16px}
+  .grid3{display:grid;grid-template-columns:minmax(0,1.4fr) minmax(0,.8fr) minmax(0,.8fr);gap:0 12px}
+  .f{display:flex;flex-direction:column;gap:7px;margin-bottom:16px;min-width:0}
+  .f label,.f .lab{font-size:14.5px;font-weight:600}
+  .f .opt{font-weight:400;color:var(--faint)}
+  .f input:not([type=checkbox]):not([type=radio]):not([type=file]),.f select,.f textarea{font:inherit;font-size:16px;color:var(--ink);background:#fff;border:1px solid var(--line-2);border-radius:12px;padding:12px 14px;width:100%;min-width:0}
+  .f textarea{min-height:90px;resize:vertical;line-height:1.45}
+  .f input:focus,.f select:focus,.f textarea:focus{outline:2px solid var(--ink);outline-offset:1px;border-color:transparent}
+  .f .hint{font-size:13px;color:var(--faint);line-height:1.4}
+  .f.bad input,.f.bad select,.f.bad textarea{border-color:#b42318}
+  .f .ferr{font-size:13.5px;color:#b42318;line-height:1.4}
+
+  .chips{display:flex;flex-wrap:wrap;gap:8px}
+  .chips label{position:relative;cursor:pointer}
+  .chips input{position:absolute;opacity:0;width:1px;height:1px}
+  .chips span{display:inline-flex;align-items:center;min-height:42px;padding:6px 16px;border:1px solid var(--line-2);border-radius:999px;background:#fff;font-weight:500;font-size:15px}
+  .chips input:checked + span{background:var(--ink);border-color:var(--ink);color:var(--paper)}
+  .chips input:focus-visible + span{outline:2px solid var(--ink);outline-offset:2px}
+
+  .choices{display:grid;gap:8px}
+  .choices label{display:flex;gap:12px;align-items:flex-start;border:1px solid var(--line-2);border-radius:12px;padding:12px 14px;background:#fff;cursor:pointer;font-weight:500;font-size:15.5px}
+  .choices input{margin-top:4px;accent-color:var(--ink);width:auto;flex:0 0 auto}
+  .choices small{display:block;color:var(--muted);font-weight:400;font-size:13.5px;margin-top:2px}
+  .choices label:has(input:checked){border-color:var(--ink);box-shadow:inset 0 0 0 1px var(--ink)}
+
+  .svc-row{display:grid;grid-template-columns:minmax(0,1.3fr) minmax(0,1fr) minmax(0,.8fr) 44px;gap:8px;margin-bottom:8px}
+  .mode-full .svc-row{padding-bottom:10px;margin-bottom:10px;border-bottom:1px solid var(--line)}
+  .svc-row .inc{grid-column:1 / 4;grid-row:2}
+  .addon-row{display:grid;grid-template-columns:minmax(0,1.9fr) minmax(0,1fr) 44px;gap:8px;margin-bottom:8px}
+  .svc-row input,.svc-row select,.addon-row input{font:inherit;font-size:16px;color:var(--ink);background:#fff;border:1px solid var(--line-2);border-radius:12px;padding:12px 14px;width:100%;min-width:0}
+  .svc-row button,.addon-row button{border:1px solid var(--line-2);background:#fff;border-radius:12px;font-size:20px;color:var(--muted);cursor:pointer;min-height:46px}
+  .linkbtn{background:none;border:0;padding:8px 0;font:inherit;font-size:15px;font-weight:600;color:var(--ink);text-decoration:underline;text-underline-offset:4px;cursor:pointer;align-self:flex-start}
+  .check-inline{display:flex;gap:10px;align-items:flex-start;font-size:14.5px;cursor:pointer;color:var(--muted)}
+  .check-inline input{margin-top:3px;accent-color:var(--ink);width:auto;flex:0 0 auto}
+
+  .drop{display:flex;flex-direction:column;gap:8px}
+  .drop input[type=file]{position:absolute;opacity:0;width:1px;height:1px}
+  .drop .pick{display:flex;align-items:center;justify-content:center;min-height:52px;padding:10px 16px;border:1px dashed var(--line-2);border-radius:12px;background:#fff;font-weight:600;font-size:15px;cursor:pointer;text-align:center}
+  .drop input:focus-visible + .pick{outline:2px solid var(--ink);outline-offset:2px}
+  .thumbs{display:flex;flex-wrap:wrap;gap:8px}
+  .thumbs:empty{display:none}
+  .thumb{position:relative;width:68px;height:68px;border-radius:10px;overflow:hidden;border:1px solid var(--line-2);background:#fff;display:flex;align-items:center;justify-content:center;font-size:11px;color:var(--muted);text-align:center;padding:2px}
+  .thumb img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
+  .thumb button{position:absolute;top:0;right:0;width:34px;height:34px;border:0;background:none;cursor:pointer;padding:0}
+  .thumb button::before{content:"\00d7";position:absolute;top:3px;right:3px;width:24px;height:24px;border-radius:50%;background:rgba(13,16,21,.8);color:#fff;font-size:16px;line-height:24px;text-align:center}
+  .filemsg{font-size:13px;color:#b42318;min-height:0}
+  .filemsg:empty{display:none}
+
+  .navrow{display:flex;gap:10px;margin-top:22px}
+  .navrow .btn{flex:1}
+  .navrow .back{flex:0 0 auto}
+  .submit{width:100%}
+  .mode-full .navrow .submit{width:auto;min-width:0}
+  .err{color:#b42318;font-size:14.5px;margin:12px 0 0;min-height:1em}
+  .done{display:none}
+  .done.on{display:block}
+  .open-list{margin:18px 0 0;padding:16px 18px;border:1px solid var(--line-2);border-radius:14px;background:#fff}
+  .open-list p{margin:0 0 8px;font-weight:600}
+  .open-list ul{margin:0;padding-left:20px;list-style:disc;color:var(--ink-2);font-size:15px;display:grid;gap:6px}
+  .next{list-style:none;padding:0;margin:16px 0 0}
+  .next li{display:grid;grid-template-columns:110px 1fr;gap:16px;padding:14px 0;border-top:1px solid var(--line)}
+  .next li b{font-size:14px;color:var(--muted);font-weight:600;padding-top:2px}
+  .next li p{margin:0}
+  .contact-line{margin-top:20px;font-size:15px;color:var(--muted)}
+  .contact-line a{color:var(--ink);white-space:nowrap}
+  [hidden]{display:none!important}
+
+  /* Three forms in one page. Short (free week leads): everything on one page. Core (new clients): one screen, the basics only. More (optional details): one step on screen at a time. */
+  .mode-full .step{display:none}
+  .mode-full .step.on{display:block}
+  .mode-short [data-full],.mode-short [data-core],.mode-short [data-more]{display:none!important}
+  .core [data-more],.core [data-nocore]{display:none!important}
+  .core .prog{display:none}
+  .more [data-core],.more [data-nomore]{display:none!important}
+  .mode-short .navrow .back,.mode-short .navrow .nextbtn,.mode-short .prog{display:none}
+  .mode-full [data-short]{display:none!important}
+  .mode-full .navrow .sendbtn{display:none}
+  .mode-full .step.last .navrow .sendbtn{display:inline-flex}
+  .mode-full .step.last .navrow .nextbtn{display:none}
+  .mode-short .step:not(.last) .navrow{display:none}
+  .mode-short .svc-row{grid-template-columns:minmax(0,1.5fr) minmax(0,1fr) 44px}
+
+  @media (max-width:640px){
+    .grid2,.grid3{grid-template-columns:1fr}
+    .next li{grid-template-columns:1fr;gap:4px}
+    .mode-full .svc-row{grid-template-columns:minmax(0,1fr) 44px}
+    .mode-full .svc-row .name,.mode-full .svc-row .price,.mode-full .svc-row .inc{grid-column:1 / -1;grid-row:auto}
+    .mode-full .svc-row .mins,.mode-full .svc-row button{order:2}
+    .mode-short .svc-row,.addon-row{grid-template-columns:minmax(0,1fr) 44px}
+    .mode-short .svc-row .name,.addon-row .name{grid-column:1 / -1}
+  }
+</style>
+</head>
+<body class="mode-short">
 <script>
-// boyerscales.com/setup/details is the optional second form: services, booking rules, photos, DMs.
-// A personal link like /setup/details/?for=jody carries through so the form can prefill what Elijah already knows.
+// The plain link is the short free week form (the DM bot and the homepage send leads to it).
+// Paying clients get the client form: /setup, ?full=1, or a personal link like ?for=jody. It only asks what can't be looked up.
+// Everything else lives on the optional details form: /setup/details, or ?more=1.
+// This same file is published at three addresses and picks its form from the address:
+//   /onboarding/      short free week form (edit this copy, then copy it over the other two)
+//   /setup/           client form
+//   /setup/details/   optional details form
 (function(){
-  var q = new URLSearchParams(location.search); q.set('full', '1'); q.set('more', '1');
-  location.replace('/onboarding/?' + q.toString());
+  var q = new URLSearchParams(location.search), path = location.pathname;
+  var more = q.get('more') === '1' || path.indexOf('/setup/details') === 0;
+  if (more || path.indexOf('/setup') === 0 || q.get('full') === '1' || q.get('for')) document.body.className = 'mode-full ' + (more ? 'more' : 'core');
 })();
 </script>
-<noscript><meta http-equiv="refresh" content="0; url=/onboarding/?full=1&more=1"></noscript>
-</head>
-<body></body>
+
+<header class="nav scrolled">
+  <div class="nav-in">
+    <a class="brand" href="/" aria-label="BoyerScales home">
+      <img src="/home/img/bs-logo.webp" alt="" width="28" height="28">
+      <span>BoyerScales</span>
+    </a>
+  </div>
+</header>
+
+<main class="start" id="main">
+  <section id="intro">
+    <h1 data-core>Let's get your shop set up.</h1>
+    <p class="lede" data-core>This is what I need to get you started.</p>
+    <h1 data-more>A few more details for your setup.</h1>
+    <p class="lede" data-more>Besides your shop name and cell, all of it is optional. Fill in what you want on your page and skip the rest. Anything you leave blank, I go with what I already have.</p>
+    <h1 data-short>What I need to put your booking page live.</h1>
+    <p class="lede" data-short>About 3 minutes. Rough answers are fine, I'll fix anything with you before it goes live.</p>
+    <p class="fine" data-short>Already a BoyerScales client? <a href="/setup/">Use the client setup form</a>.</p>
+    <p class="prefill" id="prefill" hidden></p>
+    <div class="prog" id="prog" aria-live="polite">
+      <div class="prog-text"><b id="progName">You and your shop</b><span id="progNum">Step 1 of 4</span></div>
+      <div class="prog-bar"><i id="progFill"></i></div>
+    </div>
+  </section>
+
+  <form id="form" novalidate>
+
+    <!-- 1 -->
+    <section class="panel step on" data-nomore data-nocore data-step="You and your shop" aria-labelledby="s1">
+      <h2 id="s1">You and your shop</h2>
+      <div class="grid2">
+        <div class="f" id="bizF"><label for="biz">Shop name</label><input id="biz" autocomplete="organization"><span class="hint" data-full data-nomore>The name customers know you by.</span></div>
+        <div class="f" id="phoneF"><label for="phone">Your cell</label><input id="phone" type="tel" inputmode="tel" autocomplete="tel" placeholder="(916) 555-0123"><span class="hint" data-nomore>Where you get a text when someone books.</span></div>
+      </div>
+
+      <div data-more id="lineBlock">
+        <div class="f"><label for="bizLine">Number customers call <span class="opt">(if it's not your cell)</span></label><input id="bizLine" type="tel" inputmode="tel" placeholder="(916) 555-0199"></div>
+        <div class="f"><label for="pubEmail">Email customers should see <span class="opt">(if it's not the one you gave me)</span></label><input id="pubEmail" type="email" inputmode="email" autocapitalize="off" autocomplete="off"></div>
+      </div>
+
+      <div class="grid2">
+        <div class="f"><label for="city">City you work out of</label><input id="city" autocomplete="address-level2" placeholder="Elk Grove, CA"></div>
+        <div class="f"><label for="ig">Instagram <span class="opt">(if any)</span></label><input id="ig" placeholder="@yourdetailing" autocapitalize="off"><span class="hint">I use your photos and logo from here.</span></div>
+      </div>
+
+      <div class="f" data-more id="locF">
+        <span class="lab" id="loc-lab">Where do you work?</span>
+        <div class="chips" role="radiogroup" aria-labelledby="loc-lab">
+          <label><input type="radio" name="loc" value="Mobile"><span>I go to the customer</span></label>
+          <label><input type="radio" name="loc" value="Shop"><span>They come to my shop</span></label>
+          <label><input type="radio" name="loc" value="Both"><span>Both</span></label>
+        </div>
+      </div>
+      <div class="f" data-more id="shopF" data-show="loc:Shop,Both" hidden><label for="shopAddr">Shop address</label><input id="shopAddr" autocomplete="off" placeholder="123 Main St, Elk Grove, CA"><span class="hint">This one shows on your site so customers can find you.</span></div>
+      <div class="grid2">
+        <div class="f" data-hide="loc:Shop"><label for="travel">How far do you travel?</label>
+          <select id="travel">
+            <option>Up to 10 miles</option><option selected>Up to 15 miles</option><option>Up to 25 miles</option><option>40+ miles</option><option data-short>Shop only, customers come to me</option>
+          </select></div>
+        <div class="f" data-more id="areasF"><label for="areas">Cities or counties you cover <span class="opt">(optional)</span></label><input id="areas" placeholder="Elk Grove, Sacramento, Galt"></div>
+      </div>
+
+      <div class="navrow"><button type="button" class="btn btn-ink nextbtn">Next</button></div>
+      <p class="err" role="alert"></p>
+    </section>
+
+    <!-- 3 -->
+    <section class="panel step" data-more data-step="Domain and website" aria-labelledby="s3">
+      <h2 id="s3">Domain and website</h2>
+      <p class="sub">A domain is your web address, like yourshop.com. You never give me a password here. I text you the steps to connect it.</p>
+
+      <div class="f">
+        <span class="lab" id="dom-lab">Do you have a domain?</span>
+        <div class="choices" role="radiogroup" aria-labelledby="dom-lab">
+          <label><input type="radio" name="dom" value="own"><span>Yes, and I can log in where I bought it</span></label>
+          <label><input type="radio" name="dom" value="other"><span>Yes, but someone else controls it<small>A friend or whoever built your site.</small></span></label>
+          <label><input type="radio" name="dom" value="none"><span>No, I need one</span></label>
+          <label><input type="radio" name="dom" value="unsure"><span>Not sure</span></label>
+        </div>
+      </div>
+
+      <div class="f" data-show="dom:own,other,unsure" hidden><label for="domain">The domain</label><input id="domain" inputmode="url" autocapitalize="off" autocomplete="off" placeholder="yourshop.com"></div>
+
+      <div class="f" data-show="dom:own" hidden><label for="registrar">Where did you buy it?</label>
+        <select id="registrar">
+          <option value="">Pick one</option><option>GoDaddy</option><option>Namecheap</option><option>Squarespace</option><option>Wix</option><option>Google Domains</option><option>Cloudflare</option><option>Bluehost or HostGator</option><option>Other</option><option>Not sure</option>
+        </select><span class="hint">Not sure is fine, I can look it up.</span></div>
+
+      <div data-show="dom:other" hidden>
+        <div class="grid2">
+          <div class="f"><label for="holderName">Who has it?</label><input id="holderName" autocomplete="off" placeholder="Their name"></div>
+          <div class="f"><label for="holderContact">Their phone or email <span class="opt">(optional)</span></label><input id="holderContact" autocomplete="off"></div>
+        </div>
+        <div class="f">
+          <span class="lab" id="asked-lab">Have you asked them to hand it over?</span>
+          <div class="chips" role="radiogroup" aria-labelledby="asked-lab">
+            <label><input type="radio" name="asked" value="Yes"><span>Yes</span></label>
+            <label><input type="radio" name="asked" value="Not yet"><span>Not yet</span></label>
+          </div>
+          <span class="hint">Best case they move it into your name and add me as a manager. I'll text you both the exact steps.</span>
+        </div>
+      </div>
+
+      <div class="f" data-show="dom:none" hidden><label for="wanted">Names you'd like, best first</label><textarea id="wanted" placeholder="yourshopdetailing.com&#10;yourshopmobile.com"></textarea><span class="hint">I check what's open and set it up for you.</span></div>
+
+      <h3>Your current website</h3>
+      <div class="f"><label for="site">Website you have now <span class="opt">(leave blank if none)</span></label><input id="site" inputmode="url" autocapitalize="off" placeholder="yourshop.com"><span class="hint">I pull your services and prices from it.</span></div>
+
+      <div class="navrow"><button type="button" class="btn btn-line back">Back</button><button type="button" class="btn btn-ink nextbtn">Next</button></div>
+      <p class="err" role="alert"></p>
+    </section>
+
+    <!-- 4 -->
+    <section class="panel step" data-nocore data-step="Services and prices" aria-labelledby="s4">
+      <div class="grid2" id="whoSlot" data-more></div>
+      <h2 id="s4"><span data-full>Services and prices</span><span data-short>What you sell</span></h2>
+      <p class="sub">Price by car size if you do it, like "sedan 150, SUV 170, truck 190".<span data-full> Say what each one includes and how long it takes.</span></p>
+      <div class="f">
+        <div id="svcRows"></div>
+        <button type="button" class="linkbtn" id="addSvc">+ Add a service</button>
+      </div>
+      <div class="f" data-short><label for="jobLen">A typical job takes about</label>
+        <select id="jobLen">
+          <option value="60">1 hour</option><option value="90">1.5 hours</option><option value="120" selected>2 hours</option><option value="180">3 hours</option><option value="240">Half a day or more</option>
+        </select></div>
+
+      <div data-full>
+        <div class="f drop">
+          <span class="lab">Or send your price sheet <span class="opt">(optional)</span></span>
+          <label><input type="file" id="fPrice" accept="image/*,application/pdf" multiple><span class="pick">Add a photo or PDF of your prices</span></label>
+          <div class="thumbs" id="tPrice"></div>
+        </div>
+
+        <h3>Add-ons</h3>
+        <p class="sub" style="margin-top:-6px">Extras a customer can add to a job, like pet hair removal, engine bay or headlights.</p>
+        <div class="f">
+          <div id="addonRows"></div>
+          <button type="button" class="linkbtn" id="addAddon">+ Add an add-on</button>
+        </div>
+
+        <div class="f"><label for="quoteOnly">Anything you quote in person instead of listing a price? <span class="opt">(optional)</span></label><input id="quoteOnly" placeholder="Ceramic coating, paint correction"></div>
+        <div class="f"><label for="deals">Any deals running? <span class="opt">(optional)</span></label><input id="deals" placeholder="10% off a first detail, $20 off for a referral"></div>
+        <div class="f">
+          <span class="lab" id="plans-lab">Maintenance plans or memberships?</span>
+          <div class="chips" role="radiogroup" aria-labelledby="plans-lab">
+            <label><input type="radio" name="plans" value="No"><span>No</span></label>
+            <label><input type="radio" name="plans" value="Yes"><span>Yes, I sell them</span></label>
+            <label><input type="radio" name="plans" value="Want to start"><span>I want to start</span></label>
+          </div>
+        </div>
+        <div class="f" data-show="plans:Yes,Want to start" hidden><label for="plansInfo">What are the plans?</label><input id="plansInfo" placeholder="Biweekly wash $90, monthly interior $120"></div>
+        <div class="f">
+          <span class="lab" id="gc-lab">Want to sell gift cards on your site?</span>
+          <div class="chips" role="radiogroup" aria-labelledby="gc-lab">
+            <label><input type="radio" name="gift" value="No"><span>No</span></label>
+            <label><input type="radio" name="gift" value="Yes"><span>Yes</span></label>
+          </div>
+        </div>
+      </div>
+
+      <div class="navrow"><button type="button" class="btn btn-line back">Back</button><button type="button" class="btn btn-ink nextbtn">Next</button></div>
+      <p class="err" role="alert"></p>
+    </section>
+
+    <!-- 5 -->
+    <section class="panel step" data-nocore data-step="Booking rules" aria-labelledby="s5">
+      <h2 id="s5"><span data-full>Booking rules</span><span data-short>When customers can book you</span></h2>
+      <div id="hoursBlock">
+      <div class="f">
+        <span class="lab" id="days-lab">Days you work</span>
+        <div class="chips" role="group" aria-labelledby="days-lab" id="workDays">
+          <label><input type="checkbox" value="1" checked><span>Mon</span></label>
+          <label><input type="checkbox" value="2" checked><span>Tue</span></label>
+          <label><input type="checkbox" value="3" checked><span>Wed</span></label>
+          <label><input type="checkbox" value="4" checked><span>Thu</span></label>
+          <label><input type="checkbox" value="5" checked><span>Fri</span></label>
+          <label><input type="checkbox" value="6" checked><span>Sat</span></label>
+          <label><input type="checkbox" value="0"><span>Sun</span></label>
+        </div>
+      </div>
+      <div class="grid2">
+        <div class="f"><label for="open">First job can start at</label><select id="open"></select></div>
+        <div class="f"><label for="close">Done for the day by</label><select id="close"></select></div>
+      </div>
+      </div>
+
+      <div data-full>
+        <div id="locSlot"></div>
+        <div id="areasSlot"></div>
+        <div class="f"><label for="hoursNote">Different hours on some days? <span class="opt">(optional)</span></label><input id="hoursNote" placeholder="Saturday 9 to 3, weekdays after 5pm only"></div>
+        <div class="grid3">
+          <div class="f"><label for="maxJobs">Most jobs in a day</label>
+            <select id="maxJobs"><option value="">Pick one</option><option>1</option><option>2</option><option>3</option><option>4</option><option>5 or more</option><option>No limit</option></select></div>
+          <div class="f"><label for="lead">Soonest someone can book</label>
+            <select id="lead"><option value="">Pick one</option><option>Same day</option><option>Next day</option><option>2 days ahead</option><option>3 or more days ahead</option></select></div>
+          <div class="f"><label for="horizon">How far ahead people can book</label>
+            <select id="horizon"><option value="">Pick one</option><option>2 weeks</option><option>30 days</option><option>60 days</option><option>90 days</option></select></div>
+        </div>
+
+        <div class="f">
+          <span class="lab" id="dep-lab">Take a deposit to hold a booking?</span>
+          <div class="chips" role="radiogroup" aria-labelledby="dep-lab">
+            <label><input type="radio" name="deposit" value="No"><span>No</span></label>
+            <label><input type="radio" name="deposit" value="Yes"><span>Yes</span></label>
+          </div>
+        </div>
+        <div class="f" data-show="deposit:Yes" hidden><label for="depAmt">Deposit amount</label><input id="depAmt" placeholder="$25 or 20%"><span class="hint">Deposits go straight to your own Stripe account. I walk you through connecting it.</span></div>
+        <div class="f" data-show="deposit:Yes" hidden>
+          <span class="lab" id="st-lab">Do you already have a Stripe account?</span>
+          <div class="chips" role="radiogroup" aria-labelledby="st-lab">
+            <label><input type="radio" name="stripe" value="Yes"><span>Yes</span></label>
+            <label><input type="radio" name="stripe" value="No"><span>No</span></label>
+            <label><input type="radio" name="stripe" value="Not sure"><span>Not sure</span></label>
+          </div>
+        </div>
+
+        <div class="f">
+          <span class="lab" id="pay-lab">How customers pay you <span class="opt">(pick any)</span></span>
+          <div class="chips" role="group" aria-labelledby="pay-lab" id="payWays">
+            <label><input type="checkbox" value="Cash"><span>Cash</span></label>
+            <label><input type="checkbox" value="Zelle"><span>Zelle</span></label>
+            <label><input type="checkbox" value="Venmo"><span>Venmo</span></label>
+            <label><input type="checkbox" value="Cash App"><span>Cash App</span></label>
+            <label><input type="checkbox" value="Card"><span>Card</span></label>
+            <label><input type="checkbox" value="Apple Pay"><span>Apple Pay</span></label>
+            <label><input type="checkbox" value="Pay online when booking"><span>Pay online when they book</span></label>
+          </div>
+        </div>
+
+        <div class="f" data-hide="loc:Shop">
+          <span class="lab" id="need-lab">What you need at the customer's place <span class="opt">(if you go to them)</span></span>
+          <div class="chips" role="group" aria-labelledby="need-lab" id="needs">
+            <label><input type="checkbox" value="Water hookup"><span>Water hookup</span></label>
+            <label><input type="checkbox" value="Power outlet"><span>Power outlet</span></label>
+            <label><input type="checkbox" value="Nothing, I bring my own"><span>Nothing, I bring my own</span></label>
+          </div>
+        </div>
+
+        <div class="f"><label for="cancel">Cancellation and no-show rules <span class="opt">(optional)</span></label><textarea id="cancel" placeholder="24 hours notice to cancel, $50 fee for a no-show"></textarea><span class="hint">Leave it blank and I'll draft a standard one for you to approve.</span></div>
+        <div class="f"><label for="extras">Extra charges, or jobs you don't take <span class="opt">(optional)</span></label><input id="extras" placeholder="Pet hair +$30, no RVs"></div>
+        <div class="f"><label for="daysOff">Days off coming up <span class="opt">(optional)</span></label><input id="daysOff" placeholder="Dec 24 to 26, Jan 1"></div>
+      </div>
+
+      <div class="navrow"><button type="button" class="btn btn-line back">Back</button><button type="button" class="btn btn-ink nextbtn">Next</button></div>
+      <p class="err" role="alert"></p>
+    </section>
+
+    <!-- 6 -->
+    <section class="panel step" data-more data-step="Photos and brand" aria-labelledby="s6">
+      <h2 id="s6">Photos and brand</h2>
+      <p class="sub">Your site gets built from your own work. Send what you have and text me the rest later.</p>
+
+      <div class="f drop">
+        <span class="lab">Your logo <span class="opt">(if you have one)</span></span>
+        <label><input type="file" id="fLogo" accept="image/*,application/pdf"><span class="pick">Add your logo</span></label>
+        <div class="thumbs" id="tLogo"></div>
+      </div>
+      <div class="f drop">
+        <span class="lab">Photos of your work</span>
+        <label><input type="file" id="fPhotos" accept="image/*" multiple><span class="pick">Add photos</span></label>
+        <div class="thumbs" id="tPhotos"></div>
+        <span class="hint">Your best 5 to 15. Before and afters are great.</span>
+      </div>
+      <label class="check-inline" style="margin-bottom:16px"><input type="checkbox" id="useIg" checked><span>Use the photos on my Instagram too</span></label>
+
+      <div class="f"><label for="fb">Facebook page <span class="opt">(if any)</span></label><input id="fb" autocapitalize="off" placeholder="Page name or link"></div>
+      <div class="f"><label for="google">Your shop's name on Google <span class="opt">(if you're on Google)</span></label><input id="google" placeholder="How it shows on Google Maps"><span class="hint">So the after-job text can send happy customers to your Google reviews.</span></div>
+      <div class="f">
+        <span class="lab" id="ga-lab">Can you log in to your Google listing?</span>
+        <div class="chips" role="radiogroup" aria-labelledby="ga-lab">
+          <label><input type="radio" name="gAccess" value="Yes"><span>Yes</span></label>
+          <label><input type="radio" name="gAccess" value="No"><span>No</span></label>
+          <label><input type="radio" name="gAccess" value="No listing yet"><span>No listing yet</span></label>
+        </div>
+        <span class="hint">So the listing can point at your new site.</span>
+      </div>
+      <div class="grid2">
+        <div class="f"><label for="colors">Brand colors <span class="opt">(optional)</span></label><input id="colors" placeholder="Black and red"></div>
+        <div class="f"><label for="slogan">Slogan <span class="opt">(optional)</span></label><input id="slogan"></div>
+      </div>
+      <div class="f"><label for="about">A few lines about you <span class="opt">(optional)</span></label><textarea id="about" placeholder="How long you've been detailing, what you're known for, insured or certified"></textarea></div>
+      <div class="f">
+        <span class="lab" id="pc-lab">Where do your past customers' numbers live? <span class="opt">(pick any)</span></span>
+        <div class="chips" role="group" aria-labelledby="pc-lab" id="pastCust">
+          <label><input type="checkbox" value="Phone contacts"><span>My phone</span></label>
+          <label><input type="checkbox" value="Spreadsheet"><span>A spreadsheet</span></label>
+          <label><input type="checkbox" value="Booking app"><span>A booking app</span></label>
+          <label><input type="checkbox" value="Nowhere yet"><span>Nowhere yet</span></label>
+        </div>
+        <span class="hint">For review requests and come-back texts once your texting is approved.</span>
+      </div>
+
+      <div class="navrow"><button type="button" class="btn btn-line back">Back</button><button type="button" class="btn btn-ink nextbtn">Next</button></div>
+      <p class="err" role="alert"></p>
+    </section>
+
+    <!-- 7 -->
+    <section class="panel step" data-more data-step="Your number and DMs" aria-labelledby="s7">
+      <h2 id="s7">Your number and DMs</h2>
+      <div id="lineSlot"></div>
+      <div class="f">
+        <span class="lab" id="dm-lab">Want your assistant answering Instagram DMs and Facebook messages?</span>
+        <div class="chips" role="radiogroup" aria-labelledby="dm-lab">
+          <label><input type="radio" name="dms" value="Yes"><span>Yes</span></label>
+          <label><input type="radio" name="dms" value="No"><span>No</span></label>
+          <label><input type="radio" name="dms" value="Not sure"><span>Not sure</span></label>
+        </div>
+      </div>
+      <div data-show="dms:Yes" hidden>
+        <div class="f">
+          <span class="lab" id="igb-lab">Is your Instagram a business or creator account?</span>
+          <div class="chips" role="radiogroup" aria-labelledby="igb-lab">
+            <label><input type="radio" name="igBiz" value="Yes"><span>Yes</span></label>
+            <label><input type="radio" name="igBiz" value="No"><span>No</span></label>
+            <label><input type="radio" name="igBiz" value="Not sure"><span>Not sure</span></label>
+          </div>
+        </div>
+        <div class="f">
+          <span class="lab" id="igf-lab">Is it connected to a Facebook page you're an admin on?</span>
+          <div class="chips" role="radiogroup" aria-labelledby="igf-lab">
+            <label><input type="radio" name="igFb" value="Yes"><span>Yes</span></label>
+            <label><input type="radio" name="igFb" value="No"><span>No</span></label>
+            <label><input type="radio" name="igFb" value="Not sure"><span>Not sure</span></label>
+          </div>
+          <span class="hint">You connect it later from a link I text you. It takes a couple of minutes. No passwords here.</span>
+        </div>
+      </div>
+
+      <div class="f"><label for="tools">Apps you already pay for <span class="opt">(optional)</span></label><input id="tools" placeholder="Square, Urable, Wix, Housecall Pro"></div>
+      <div class="f">
+        <span class="lab" id="ej-lab">Jobs already on your calendar that need moving over?</span>
+        <div class="chips" role="radiogroup" aria-labelledby="ej-lab">
+          <label><input type="radio" name="existing" value="Yes"><span>Yes</span></label>
+          <label><input type="radio" name="existing" value="No"><span>No</span></label>
+        </div>
+      </div>
+
+      <div class="navrow"><button type="button" class="btn btn-line back">Back</button><button type="button" class="btn btn-ink nextbtn">Next</button></div>
+      <p class="err" role="alert"></p>
+    </section>
+
+    <!-- 8 -->
+    <section class="panel step last" data-step="Send it" aria-labelledby="s8">
+      <h2 id="s8"><span data-core>The basics</span><span data-more>Send it</span><span data-short>Last two</span></h2>
+      <div id="coreSlot" data-core>
+        <div class="f"><label for="fullName">Your full name</label><input id="fullName" autocomplete="name"></div>
+        <div id="coreWho"></div>
+        <div class="f"><label for="email">Email</label><input id="email" type="email" inputmode="email" autocomplete="email" autocapitalize="off" placeholder="you@gmail.com"><span class="hint">This becomes your dashboard login.</span></div>
+        <div class="f">
+          <span class="lab" id="ent-lab">Do you have an LLC?</span>
+          <div class="chips" role="radiogroup" aria-labelledby="ent-lab">
+            <label><input type="radio" name="entity" id="entLLC" value="LLC"><span>Yes</span></label>
+            <label><input type="radio" name="entity" value="No LLC"><span>No</span></label>
+            <label><input type="radio" name="entity" value="Not sure"><span>Not sure</span></label>
+          </div>
+        </div>
+        <div id="einBox" hidden>
+          <div class="f"><label for="legalName">Exact name of your LLC</label><input id="legalName" autocomplete="off" placeholder="Your Shop Name LLC"><span class="hint">Spelled like your IRS letter, with the LLC on the end.</span></div>
+          <div class="f"><label for="ein">Your EIN</label><input id="ein" inputmode="numeric" autocomplete="off" placeholder="12-3456789" maxlength="13"><span class="hint">The 9 digit tax number the IRS gave your LLC. I need it to set up your business texting.</span></div>
+          <label class="check-inline" style="margin:-8px 0 12px;padding:8px 0"><input type="checkbox" id="einLater"><span>I don't have it on me. I'll text it to you.</span></label>
+        </div>
+        <div class="f"><label for="bizAddr">Business address</label><input id="bizAddr" autocomplete="street-address" placeholder="123 Main St, Elk Grove, CA"><span class="hint">Your home address is fine. It only goes on your texting registration, never on your site.</span></div>
+        <div class="f" id="textsBlock">
+          <span class="lab" id="txt-lab">Which texts should your customers get?</span>
+          <div class="choices" role="radiogroup" aria-labelledby="txt-lab">
+            <label><input type="radio" name="textsFrom" value="My own cell"><span>Blue texts, from my own iPhone number<small>iPhone only. A short setup on your phone, and I'll send you a video.</small></span></label>
+            <label><input type="radio" name="textsFrom" value="New business number"><span>Green texts, from a new business number<small>Works with any phone. Nothing to set up on your end.</small></span></label>
+            <label><input type="radio" name="textsFrom" value="You pick" checked><span>Not sure, you pick</span></label>
+          </div>
+        </div>
+        <div class="f"><label for="link">Your website or Instagram <span class="opt">(if you have one)</span></label><input id="link" autocapitalize="off" autocomplete="off" placeholder="yourshop.com or @yourshop"><span class="hint">I pull your services, prices and photos from it.</span></div>
+      </div>
+      <div class="f" data-more>
+        <span class="lab" id="sp-lab">If you have a website now, what happens to it? <span class="opt">(optional)</span></span>
+        <div class="chips" role="radiogroup" aria-labelledby="sp-lab">
+          <label><input type="radio" name="sitePlan" value="Replace the old one"><span>Replace it with the new one</span></label>
+          <label><input type="radio" name="sitePlan" value="Keep the old one up for now"><span>Keep it up for now</span></label>
+        </div>
+      </div>
+      <div class="f" data-short><label for="googleS">Your shop's name on Google <span class="opt">(if you're on Google)</span></label><input id="googleS" placeholder="Same as above, or how it shows on Google Maps"><span class="hint">So the after-job text can send happy customers to your Google reviews.</span></div>
+      <div class="f" data-nocore><label for="extra">Anything else I should know? <span class="opt">(optional)</span></label>
+        <textarea id="extra" placeholder="A deadline, or a service you don't want online"></textarea></div>
+      <div class="f" data-more>
+        <span class="lab" id="reach-lab">If I have a question, the best way to reach you</span>
+        <div class="chips" role="radiogroup" aria-labelledby="reach-lab">
+          <label><input type="radio" name="reach" value="Text"><span>Text me</span></label>
+          <label><input type="radio" name="reach" value="Call, mornings"><span>Call, mornings</span></label>
+          <label><input type="radio" name="reach" value="Call, afternoons"><span>Call, afternoons</span></label>
+          <label><input type="radio" name="reach" value="Call, evenings"><span>Call, evenings</span></label>
+        </div>
+      </div>
+      <label class="check-inline" data-nomore><input type="checkbox" id="consent"><span>BoyerScales can text me at this number about my setup and my bookings. Message and data rates may apply. Reply STOP to opt out.</span></label>
+
+      <div class="navrow"><button type="button" class="btn btn-line back">Back</button><button class="btn btn-ink submit sendbtn" id="submitBtn" type="submit">Send it, set up my shop</button></div>
+      <p class="err" id="err" role="alert"></p>
+    </section>
+  </form>
+
+  <section class="panel done" id="done" aria-live="polite">
+    <h2 id="doneTitle">Got it. I'm building your setup.</h2>
+    <p class="sub" id="doneSub">I'll text you the link to your booking page within 2 days.</p>
+    <a class="btn btn-ink" id="textMe" href="sms:+19167082759">Text Elijah that you're done</a>
+    <div class="open-list" id="openList" hidden>
+      <p>What's still open</p>
+      <ul id="openItems"></ul>
+    </div>
+    <ol class="next" id="nextFull">
+      <li><b>Within 2 days</b><p>You get the link to your booking page to look over.</p></li>
+      <li id="nextTexts"><b>Your texts</b><p>I register your business with the phone companies so customers get confirmations and reminders. I handle all of it.</p></li>
+      <li id="nextDomain"><b>Your domain</b><p>Your site moves onto your own web address as soon as it's connected.</p></li>
+    </ol>
+    <ol class="next" id="nextShort" hidden>
+      <li><b>Within 2 days</b><p>You get the link to your booking page. It takes real bookings, and your 7 free days start then.</p></li>
+      <li><b>Every booking</b><p>Your customer gets a confirmation and reminders, and you get a text.</p></li>
+      <li><b>Day 7</b><p>Keep it for $250 setup plus $50 a month, first month free, or it switches off and you owe nothing.</p></li>
+    </ol>
+    <p class="contact-line">Need to change something? Text me at <a href="sms:+19167082759">(916) 708-2759</a>.</p>
+  </section>
+</main>
+
+<footer class="foot">
+  <div class="wrap foot-in">
+    <span>© BoyerScales</span>
+    <nav aria-label="Footer"><a href="/privacypolicy/">Privacy</a><a href="/termsconditions/">Terms</a></nav>
+  </div>
+</footer>
+
+<script>
+(function(){
+  var SB = 'https://ouyymntxbwamvuzfdnkc.supabase.co';
+  var API = SB + '/rest/v1/onboarding_intake';
+  var UP = SB + '/storage/v1/object/onboarding-uploads/';
+  var KEY = 'sb_publishable_2o7ADLSViYLiGUvuuLCZ7g_RrqZjB2e';
+  var ALERT_API = 'https://dashboard.boyerscales.com/api/public/schedule/boyerscales/free-week';
+  var $ = function(s, r){ return (r || document).querySelector(s); };
+  var $$ = function(s, r){ return Array.prototype.slice.call((r || document).querySelectorAll(s)); };
+  var qs = new URLSearchParams(location.search);
+  var src = (qs.get('src') || '').slice(0, 60);
+  var forWho = (qs.get('for') || '').toLowerCase().replace(/[^a-z0-9-]/g, '').slice(0, 40);
+
+  var SHORT = !document.body.classList.contains('mode-full');
+  // MORE is the optional details form. CORE is the client form: only what can't be looked up.
+  var MORE = document.body.classList.contains('more'), CORE = !SHORT && !MORE;
+  var SAVE_KEY = SHORT ? 'bsOnboardingV2' : (MORE ? 'bsSetupMoreV4' : 'bsSetupV4'), WHO_KEY = 'bsSetupWho';
+
+  // What I already know about a client, so they only fix what changed. Public facts only (their own site and Google listing).
+  var PRESETS = {
+    jody: {
+      note: "I filled in what I already have from your site and our call. Fix anything that changed.",
+      fields: { biz: "Jody's Mobile Detailing", link: 'jodysmobiledetailing.com', ig: '@jodysmobiledetailing', google: "Jody's Mobile Detailing", domain: 'jodysmobiledetailing.com', site: 'jodysmobiledetailing.com' },
+      radios: { entity: 'LLC', dom: 'other', loc: 'Mobile' },
+      services: [
+        { name: 'Interior detail', price: 'Sedan $120, SUV or truck $200' },
+        { name: 'Exterior detail', price: 'Sedan $100, SUV or truck $200' },
+        { name: 'Ceramic coating', price: 'Sedan $700 to $2,000, SUV or truck $800 to $2,400' },
+        { name: 'Full detail', price: '' }
+      ]
+    }
+  };
+  var preset = PRESETS[forWho] || null;
+
+  /* ---------- Selects ---------- */
+  function fillTimes(sel, def){
+    for (var m = 5 * 60; m <= 22 * 60; m += 30){
+      var h = Math.floor(m / 60), mm = m % 60, v = (h < 10 ? '0' : '') + h + ':' + (mm ? '30' : '00');
+      var o = document.createElement('option'); o.value = v;
+      o.textContent = ((h + 11) % 12 + 1) + ':' + (mm ? '30' : '00') + (h < 12 ? ' AM' : ' PM');
+      if (v === def) o.selected = true; sel.appendChild(o);
+    }
+  }
+  fillTimes($('#open'), '08:00'); fillTimes($('#close'), '18:00');
+  var STATES = 'AL AK AZ AR CA CO CT DE DC FL GA HI ID IL IN IA KS KY LA ME MD MA MI MN MS MO MT NE NV NH NJ NM NY NC ND OH OK OR PA RI SC SD TN TX UT VT VA WA WV WI WY'.split(' ');
+  $$('select.st').forEach(function(sel){ STATES.forEach(function(s){ sel.add(new Option(s, s)); }); });
+  // A few questions move so each form reads in a sensible order.
+  if (CORE){ $('#coreWho').appendChild($('#bizF')); $('#coreWho').appendChild($('#phoneF')); }
+  if (MORE){
+    $('#whoSlot').appendChild($('#bizF')); $('#whoSlot').appendChild($('#phoneF')); $('#lineSlot').appendChild($('#lineBlock'));
+    $('#locSlot').appendChild($('#locF')); $('#locSlot').appendChild($('#shopF')); $('#areasSlot').appendChild($('#areasF'));
+    // The domain questions come last on the details form.
+    var s3 = $('[data-step="Domain and website"]'); s3.parentNode.insertBefore(s3, $('.step.last'));
+    // Nothing is preselected here, so a skipped question is saved blank.
+    $$('#workDays input').forEach(function(x){ x.checked = false; });
+    ['open', 'close'].forEach(function(id){ var o = new Option('Pick one', '', true, true); $('#' + id).insertBefore(o, $('#' + id).firstChild); $('#' + id).value = ''; });
+  }
+  // iPhones ignore display:none on a select option, so the short form's extra travel answer is taken out here.
+  if (!SHORT) $$('#travel option[data-short]').forEach(function(o){ o.remove(); });
+  // Nothing typed can be longer than its database column, so a long answer never dead-ends the form.
+  var CAPS = { fullName: 120, link: 300, bizAddr: 240, biz: 160, phone: 40, city: 160, ig: 120, site: 300, google: 200, googleS: 200, extra: 3000 };
+  $$('#form input:not([type=radio]):not([type=checkbox]):not([type=file]), #form textarea').forEach(function(el){
+    if (!el.maxLength || el.maxLength < 0) el.maxLength = CAPS[el.id] || (el.tagName === 'TEXTAREA' ? 1500 : 200);
+  });
+
+  /* ---------- Service and add-on rows ---------- */
+  var LENGTHS = [[30, '30 min'], [60, '1 hour'], [90, '1.5 hours'], [120, '2 hours'], [180, '3 hours'], [240, '4 hours'], [300, '5 hours'], [360, '6 hours'], [480, 'All day']];
+  function addSvc(name, price, minutes, includes){
+    if ($$('.svc-row').length >= 25) return;
+    var row = document.createElement('div'); row.className = 'svc-row';
+    row.innerHTML = '<input class="name" maxlength="120" placeholder="Service, e.g. Full detail" aria-label="Service"><input class="price" maxlength="160" placeholder="Price" aria-label="Price"><select class="mins" data-full aria-label="How long it takes"></select><button type="button" aria-label="Remove this service">&times;</button><input class="inc" data-full maxlength="240" placeholder="What it includes, e.g. vacuum, shampoo, windows" aria-label="What it includes">';
+    var sel = row.querySelector('.mins');
+    sel.add(new Option('How long', ''));
+    LENGTHS.forEach(function(l){ sel.add(new Option(l[1], l[0], false, l[0] === minutes)); });
+    row.querySelector('.name').value = name || ''; row.querySelector('.price').value = price || ''; row.querySelector('.inc').value = includes || '';
+    row.querySelector('button').addEventListener('click', function(){ row.remove(); if (!$$('.svc-row').length) addSvc(); save(); });
+    $('#svcRows').appendChild(row);
+  }
+  function addAddon(name, price){
+    var row = document.createElement('div'); row.className = 'addon-row';
+    if ($$('.addon-row').length >= 30) return;
+    row.innerHTML = '<input class="name" maxlength="120" placeholder="Add-on" aria-label="Add-on"><input class="price" maxlength="80" placeholder="Price" aria-label="Add-on price"><button type="button" aria-label="Remove this add-on">&times;</button>';
+    row.querySelector('.name').value = name || ''; row.querySelector('.price').value = price || '';
+    row.querySelector('button').addEventListener('click', function(){ row.remove(); if (!$$('.addon-row').length) addAddon(); save(); });
+    $('#addonRows').appendChild(row);
+  }
+  $('#addSvc').addEventListener('click', function(){ addSvc(); $$('.svc-row .name').pop().focus(); });
+  $('#addAddon').addEventListener('click', function(){ addAddon(); $$('.addon-row .name').pop().focus(); });
+
+  /* ---------- Reading answers ---------- */
+  var v = function(id){ var el = $('#' + id); return el ? el.value.trim() : ''; };
+  var radio = function(name){ var el = $('input[name="' + name + '"]:checked'); return el ? el.value : ''; };
+  var checks = function(id){ return $$('#' + id + ' input:checked').map(function(x){ return x.value; }); };
+  var digits = function(s){ return String(s || '').replace(/\D/g, ''); };
+  function services(){
+    return $$('.svc-row').map(function(r){
+      var o = { name: r.querySelector('.name').value.trim(), price: r.querySelector('.price').value.trim() };
+      if (!SHORT){ o.minutes = +r.querySelector('.mins').value || null; o.includes = r.querySelector('.inc').value.trim() || null; }
+      return o;
+    }).filter(function(s){ return s.name; });
+  }
+  function addons(){
+    return $$('.addon-row').map(function(r){ return { name: r.querySelector('.name').value.trim(), price: r.querySelector('.price').value.trim() }; })
+      .filter(function(s){ return s.name; });
+  }
+  function needsEin(){ return radio('entity') === 'LLC'; }
+
+  /* ---------- Show and hide follow-up questions ---------- */
+  function rule(el, attr){ var p = el.getAttribute(attr).split(':'); return p[1].split(',').indexOf(radio(p[0])) !== -1; }
+  function refresh(){
+    $$('[data-show]').forEach(function(el){ el.hidden = !rule(el, 'data-show'); });
+    $$('[data-hide]').forEach(function(el){ el.hidden = rule(el, 'data-hide'); });
+    $('#einBox').hidden = !needsEin();
+    $('#ein').disabled = $('#einLater').checked;
+  }
+  $('#ein').addEventListener('input', function(){
+    // Not cut at 9: a longer number has to fail the check, since owners often paste their state filing number here.
+    var d = digits(this.value).slice(0, 12); this.value = d.length > 2 ? d.slice(0, 2) + '-' + d.slice(2) : d;
+  });
+  $('#domain').addEventListener('change', function(){ if (!v('site') && /\w\.\w{2,}/.test(this.value)) $('#site').value = this.value.trim(); });
+
+  /* ---------- Files ---------- */
+  var files = { logo: [], photos: [], prices: [] };
+  var LIMITS = { logo: 1, photos: 15, prices: 4 };
+  var EXT = { jpg: 'image/jpeg', jpeg: 'image/jpeg', png: 'image/png', webp: 'image/webp', heic: 'image/heic', heif: 'image/heif', pdf: 'application/pdf' };
+  function typeOf(f){ return f.type || EXT[(f.name.split('.').pop() || '').toLowerCase()] || ''; }
+  var urls = {};
+  function drawThumbs(kind, box){
+    (urls[kind] || []).forEach(function(u){ URL.revokeObjectURL(u); }); urls[kind] = [];
+    box.innerHTML = '';
+    files[kind].forEach(function(f, i){
+      var t = document.createElement('div'); t.className = 'thumb';
+      if (/^image\/(jpeg|png|webp)$/.test(typeOf(f))){ var img = new Image(); img.alt = ''; var u = URL.createObjectURL(f); urls[kind].push(u); img.src = u; t.appendChild(img); }
+      else t.appendChild(document.createTextNode(f.name.slice(-14)));
+      var x = document.createElement('button'); x.type = 'button'; x.setAttribute('aria-label', 'Remove ' + f.name);
+      x.addEventListener('click', function(){ files[kind].splice(i, 1); drawThumbs(kind, box); });
+      t.appendChild(x); box.appendChild(t);
+    });
+  }
+  var fileMsg = {};
+  function wireFiles(inputId, kind, boxId){
+    var msg = document.createElement('span'); msg.className = 'filemsg'; msg.setAttribute('role', 'alert'); $('#' + boxId).after(msg); fileMsg[kind] = msg;
+    $('#' + inputId).addEventListener('change', function(){
+      var picked = Array.prototype.slice.call(this.files || []), notes = [];
+      var add = picked.filter(function(f){ return OK_TYPES.indexOf(typeOf(f)) !== -1 && f.size <= 15 * 1024 * 1024; });
+      if (add.length < picked.length) notes.push((picked.length - add.length) + ' didn\'t fit. Use a JPG, PNG or PDF under 15 MB, or text it to me.');
+      var all = LIMITS[kind] === 1 ? add.slice(0, 1) : files[kind].concat(add);
+      if (all.length > LIMITS[kind]) notes.push('Kept the first ' + LIMITS[kind] + '.');
+      files[kind] = all.slice(0, LIMITS[kind]); msg.textContent = notes.join(' ');
+      this.value = ''; drawThumbs(kind, $('#' + boxId)); save();
+    });
+  }
+  var OK_TYPES = ['image/jpeg', 'image/png', 'image/webp', 'image/heic', 'image/heif', 'application/pdf'];
+  wireFiles('fLogo', 'logo', 'tLogo'); wireFiles('fPhotos', 'photos', 'tPhotos'); wireFiles('fPrice', 'prices', 'tPrice');
+
+  // Phone photos are 3 to 6 MB each. Shrink big ones before sending so 15 photos go through on cell data.
+  function shrink(file){
+    return new Promise(function(resolve){
+      if (!/^image\/(jpeg|png|webp)$/.test(file.type) || file.size < 1500000) return resolve(file);
+      var url = URL.createObjectURL(file), img = new Image();
+      img.onload = function(){
+        try {
+          var max = 2400, s = Math.min(1, max / Math.max(img.naturalWidth, img.naturalHeight));
+          var c = document.createElement('canvas'); c.width = Math.round(img.naturalWidth * s); c.height = Math.round(img.naturalHeight * s);
+          c.getContext('2d').drawImage(img, 0, 0, c.width, c.height);
+          c.toBlob(function(b){ URL.revokeObjectURL(url); resolve(b && b.size < file.size ? new File([b], file.name.replace(/\.\w+$/, '') + '.jpg', { type: 'image/jpeg' }) : file); }, 'image/jpeg', 0.86);
+        } catch (_) { resolve(file); }
+      };
+      img.onerror = function(){ resolve(file); };
+      img.src = url;
+    });
+  }
+  function uuid(){
+    if (window.crypto && crypto.randomUUID) return crypto.randomUUID();
+    return 'xxxxxxxx-xxxx-4xxx-yxxx-xxxxxxxxxxxx'.replace(/[xy]/g, function(c){ var r = Math.random() * 16 | 0; return (c === 'x' ? r : (r & 3 | 8)).toString(16); });
+  }
+  function uploadAll(batch, onStep){
+    var list = [];
+    ['logo', 'photos', 'prices'].forEach(function(k){ files[k].forEach(function(f, i){ list.push({ kind: k, n: i + 1, file: f }); }); });
+    var out = { files: [], errors: [] }, i = 0;
+    function next(){
+      if (i >= list.length) return Promise.resolve(out);
+      var item = list[i++]; onStep(i, list.length);
+      // Only work photos get shrunk. A logo keeps its see-through background and a price sheet stays readable.
+      return (item.kind === 'photos' ? shrink(item.file) : Promise.resolve(item.file)).then(function(f){
+        var type = typeOf(f);
+        if (OK_TYPES.indexOf(type) === -1) throw new Error('type');
+        if (f.size > 15 * 1024 * 1024) throw new Error('size');
+        var ext = ({ 'image/jpeg': 'jpg', 'image/png': 'png', 'image/webp': 'webp', 'image/heic': 'heic', 'image/heif': 'heif', 'application/pdf': 'pdf' })[type];
+        var path = batch + '/' + item.kind + '-' + item.n + '.' + ext;
+        // A stalled upload gives up after 90 seconds so the Send button never hangs.
+        var ctl = window.AbortController ? new AbortController() : null, timer = ctl && setTimeout(function(){ ctl.abort(); }, 90000);
+        return fetch(UP + path, { method: 'POST', headers: { apikey: KEY, Authorization: 'Bearer ' + KEY, 'Content-Type': type }, body: f, signal: ctl ? ctl.signal : undefined })
+          .then(function(r){ clearTimeout(timer); if (!r.ok) throw new Error(r.status); out.files.push({ kind: item.kind, path: path, name: item.file.name.slice(0, 120), bytes: f.size }); }, function(e){ clearTimeout(timer); throw e; });
+      }).catch(function(e){ out.errors.push({ kind: item.kind, name: item.file.name.slice(0, 120), why: String(e && e.message || e).slice(0, 40) }); }).then(next);
+    }
+    return next();
+  }
+
+  /* ---------- Save as they go (this device only, never the EIN or files) ---------- */
+  var SKIP = { ein: 1 };
+  function save(){
+    try {
+      var d = { f: {}, r: {}, c: {}, svc: services(), add: addons(), step: cur, hadFiles: { logo: files.logo.length, photos: files.photos.length, prices: files.prices.length } };
+      $$('#form input:not([type=radio]):not([type=checkbox]):not([type=file]), #form select, #form textarea').forEach(function(el){ if (el.id && !SKIP[el.id]) d.f[el.id] = el.value; });
+      $$('#form input[type=radio]:checked').forEach(function(el){ d.r[el.name] = el.value; });
+      $$('#form input[type=checkbox]').forEach(function(el){ var k = el.id || (el.closest('[id]').id + '|' + el.value); d.c[k] = el.checked; });
+      localStorage.setItem(SAVE_KEY, JSON.stringify(d));
+    } catch (_) {}
+  }
+  function setRadio(name, val){ $$('input[name="' + name + '"]').forEach(function(el){ el.checked = el.value === val; }); }
+  function restore(){
+    var d = null; try { d = JSON.parse(localStorage.getItem(SAVE_KEY) || 'null'); } catch (_) {}
+    if (!d) return false;
+    Object.keys(d.f || {}).forEach(function(id){ var el = document.getElementById(id); if (el && d.f[id] !== '') el.value = d.f[id]; });
+    Object.keys(d.r || {}).forEach(function(n){ setRadio(n, d.r[n]); });
+    $$('#form input[type=checkbox]').forEach(function(el){ var k = el.id || (el.closest('[id]').id + '|' + el.value); if (k in (d.c || {})) el.checked = d.c[k]; });
+    (d.svc || []).forEach(function(s){ addSvc(s.name, s.price, s.minutes, s.includes); });
+    (d.add || []).forEach(function(s){ addAddon(s.name, s.price); });
+    // A phone can't keep picked files through a reload. Say so, so nobody sends thinking they went up.
+    Object.keys(d.hadFiles || {}).forEach(function(k){ if (d.hadFiles[k] && fileMsg[k]) fileMsg[k].textContent = 'The page reloaded and dropped what you added here. Add it again.'; });
+    return d;
+  }
+
+  /* ---------- Steps ---------- */
+  $('#submitBtn').textContent = SHORT ? 'Send it, set up my page' : 'Send it';
+  var has = function(s, a){ return s.hasAttribute(a); };
+  var steps = $$('.step').filter(function(s){
+    if (SHORT) return !(has(s, 'data-full') || has(s, 'data-core') || has(s, 'data-more'));
+    if (MORE) return !(has(s, 'data-core') || has(s, 'data-nomore'));
+    return !(has(s, 'data-more') || has(s, 'data-nocore'));
+  });
+  var cur = 0;
+  function show(i, noScroll){
+    cur = Math.max(0, Math.min(steps.length - 1, i));
+    if (!SHORT){
+      $$('.step').forEach(function(s){ s.classList.toggle('on', s === steps[cur]); });
+      $('#progName').textContent = (CORE && steps[cur].getAttribute('data-step-core')) || steps[cur].getAttribute('data-step');
+      $('#progNum').textContent = 'Step ' + (cur + 1) + ' of ' + steps.length;
+      $('#progFill').style.width = Math.round((cur + 1) / steps.length * 100) + '%';
+      $$('.back', steps[cur]).forEach(function(b){ b.hidden = cur === 0; });
+      if (!noScroll) { var y = $('#prog').getBoundingClientRect().top + window.pageYOffset - 72; window.scrollTo(0, Math.max(0, y)); }
+    }
+    save();
+  }
+  function clearBad(){ $$('.f.bad').forEach(function(f){ f.classList.remove('bad'); var m = $('.ferr', f); if (m) m.remove(); }); }
+  function fail(step, msg, id){
+    var e = $('.err', step); e.textContent = msg;
+    clearBad();
+    if (id){ var el = document.getElementById(id); if (el){ var f = el.closest('.f'); if (f){ f.classList.add('bad'); var m = document.createElement('span'); m.className = 'ferr'; m.textContent = msg; f.appendChild(m); } try { el.focus({ preventScroll: true }); } catch (_) { el.focus(); } el.scrollIntoView({ block: 'center' }); } }
+    else e.scrollIntoView({ block: 'center' });
+    return false;
+  }
+  // One check per step. Returns true when the step can be left.
+  function check(step){
+    $('.err', step).textContent = ''; clearBad();
+    var name = step.getAttribute('data-step');
+    var cellOk = digits(v('phone')).replace(/^1(?=\d{10}$)/, '').length === 10;
+    if (name === 'You and your shop'){
+      if (!v('biz')) return fail(step, 'Add your shop name.', 'biz');
+      if (!cellOk) return fail(step, 'Your cell needs 10 digits.', 'phone');
+      if (!v('city')) return fail(step, 'Add the city you work out of.', 'city');
+    }
+    // The client form is one screen: who you are, LLC and EIN, blue or green texts.
+    if (CORE && name === 'Send it'){
+      if (v('fullName').split(/\s+/).length < 2) return fail(step, 'Add your first and last name.', 'fullName');
+      if (!v('biz')) return fail(step, 'Add your shop name.', 'biz');
+      if (!cellOk) return fail(step, 'Your cell needs 10 digits.', 'phone');
+      if (!/^\S+@\S+\.\S{2,}$/.test(v('email'))) return fail(step, 'Add an email you check. It becomes your dashboard login.', 'email');
+      if (!radio('entity')) return fail(step, 'Tell me if you have an LLC. Not sure is a fine answer.', 'entLLC');
+      // "I'll text it" covers the name too: both come off the same IRS letter.
+      if (needsEin() && !$('#einLater').checked && !v('legalName')) return fail(step, 'Add the exact name of your LLC. It\'s on your IRS letter.', 'legalName');
+      if (needsEin() && !$('#einLater').checked && digits(v('ein')).length !== 9) return fail(step, digits(v('ein')).length > 9 ? 'An EIN is 9 digits. A longer number is usually your state filing number, not the EIN.' : 'An EIN is 9 digits. If you don\'t have it on you, check the box under it.', 'ein');
+      if (v('bizAddr').length < 8) return fail(step, 'Add the full street address. Your home address is fine.', 'bizAddr');
+    }
+    if (name === 'Services and prices'){
+      if (SHORT && !services().length) return fail(step, 'Add at least one service.');
+      // The details form is all optional. It only needs to know whose answers these are.
+      if (MORE && !v('biz')) return fail(step, 'Add your shop name so I know whose this is.', 'biz');
+      if (MORE && !cellOk) return fail(step, 'Your cell needs 10 digits.', 'phone');
+    }
+    if (SHORT && name === 'Booking rules'){
+      if (!checks('workDays').length) return fail(step, 'Pick at least one day you work.');
+      if ($('#close').value <= $('#open').value) return fail(step, 'Done for the day has to be later than your first job.', 'close');
+    }
+    if (name === 'Your number and DMs' && v('pubEmail') && !/^\S+@\S+\.\S{2,}$/.test(v('pubEmail'))) return fail(step, 'That email doesn\'t look right. Leave it blank if it\'s the same one you gave me.', 'pubEmail');
+    if (name === 'Send it' && !MORE && !$('#consent').checked) return fail(step, 'Check the box so I can text you about your setup.');
+    return true;
+  }
+  $$('.nextbtn').forEach(function(b){ b.addEventListener('click', function(){ if (check(steps[cur])) show(cur + 1); }); });
+  $$('.back').forEach(function(b){ b.addEventListener('click', function(){ show(cur - 1); }); });
+  $('#form').addEventListener('input', function(e){
+    var st = e.target.closest('.step'); if (st){ $('.err', st).textContent = ''; if (e.target.closest('.f.bad')) clearBad(); }
+    refresh(); save();
+  });
+  $('#form').addEventListener('change', function(){ refresh(); save(); });
+  // Enter in a text box moves on instead of sending a half-done form.
+  $('#form').addEventListener('keydown', function(e){
+    if (e.key !== 'Enter' || e.target.tagName === 'TEXTAREA' || e.target.tagName === 'BUTTON') return;
+    if (!SHORT && cur < steps.length - 1){ e.preventDefault(); if (check(steps[cur])) show(cur + 1); }
+  });
+
+  /* ---------- Start: saved answers first, then what I already know, then blank rows ---------- */
+  if (SHORT) setRadio('loc', 'Mobile');
+  var saved = restore();
+  // The details form remembers who filled in the client form on this phone.
+  if (MORE && !v('biz')) try { var who = JSON.parse(localStorage.getItem(WHO_KEY) || 'null'); if (who){ $('#biz').value = who.biz || ''; if (!v('phone')) $('#phone').value = who.phone || ''; } } catch (_) {}
+  if (preset){
+    Object.keys(preset.fields || {}).forEach(function(id){ var el = document.getElementById(id); if (el && !el.value && !(saved && saved.f && id in saved.f)) el.value = preset.fields[id]; });
+    if (!saved) Object.keys(preset.radios || {}).forEach(function(n){ setRadio(n, preset.radios[n]); });
+    if (!$$('.svc-row').length) (preset.services || []).forEach(function(s){ addSvc(s.name, s.price, s.minutes); });
+    if (!SHORT && preset.note){ $('#prefill').textContent = preset.note; $('#prefill').hidden = false; }
+  }
+  if (!$$('.svc-row').length){ addSvc(); addSvc(); addSvc(); }
+  if (!$$('.addon-row').length){ addAddon(); addAddon(); }
+  refresh();
+  show(saved && !SHORT ? Math.min(saved.step || 0, steps.length - 1) : 0, true);
+
+  /* ---------- Send ---------- */
+  function build(up, batch){
+    var cell = v('phone'), svc = CORE ? [] : services(), days = checks('workDays').map(Number);
+    // The client form has one box for a website or an Instagram handle.
+    var link = v('link'), isIg = /^@|instagram\.com/i.test(link) || (!!link && link.indexOf('.') === -1);
+    var row = {
+      owner_name: CORE ? v('fullName') || null : null, business_name: v('biz'), mobile: cell, city: SHORT ? v('city') : null,
+      travel: SHORT ? $('#travel').value : null,
+      services: svc, job_minutes: SHORT ? +$('#jobLen').value : (CORE ? null : (svc[0] && svc[0].minutes) || null),
+      work_days: SHORT ? days : (MORE && days.length ? days : null), open_at: CORE ? null : v('open') || null, close_at: CORE ? null : v('close') || null,
+      instagram: SHORT ? v('ig') || null : (CORE && isIg ? link : null), website: CORE ? (isIg ? null : link || null) : (MORE ? v('site') || null : null),
+      google_name: (SHORT ? v('googleS') : (MORE ? v('google') : '')) || null,
+      notes: CORE ? null : v('extra') || null, sms_consent: !MORE,
+      source: ((forWho ? 'client-' + forWho : (src || (SHORT ? 'onboarding' : 'client-setup'))) + (MORE ? '-details' : '')).slice(0, 80),
+      timezone: (Intl.DateTimeFormat().resolvedOptions().timeZone || '').slice(0, 60)
+    };
+    if (SHORT) return row;
+    if (MORE){
+      var loc = radio('loc'), dom = radio('dom');
+      row.details = {
+        v: 4, form: 'details',
+        owner: { public_email: v('pubEmail').toLowerCase() || null, reach: radio('reach') || null },
+        phones: { cell: cell, business_line: v('bizLine') || null },
+        location: { works: loc || null, shop_address: loc && loc !== 'Mobile' ? v('shopAddr') || null : null, areas: v('areas') || null },
+        domain: {
+          have: dom || null, domain: dom && dom !== 'none' ? v('domain').replace(/^https?:\/\//i, '').replace(/\/.*$/, '').toLowerCase() || null : null,
+          registrar: dom === 'own' ? v('registrar') || null : null,
+          holder_name: dom === 'other' ? v('holderName') || null : null, holder_contact: dom === 'other' ? v('holderContact') || null : null,
+          holder_asked: dom === 'other' ? radio('asked') || null : null, wanted: dom === 'none' ? v('wanted') || null : null
+        },
+        website: { url: v('site') || null, plan: radio('sitePlan') || null },
+        addons: addons(), quote_only: v('quoteOnly') || null, deals: v('deals') || null,
+        plans: { sells: radio('plans') || null, details: radio('plans') && radio('plans') !== 'No' ? v('plansInfo') || null : null }, gift_cards: radio('gift') || null,
+        booking: {
+          hours_note: v('hoursNote') || null, max_jobs_per_day: v('maxJobs') || null, soonest: v('lead') || null, how_far_out: v('horizon') || null,
+          deposit: { take: radio('deposit') || null, amount: radio('deposit') === 'Yes' ? v('depAmt') || null : null, has_stripe: radio('deposit') === 'Yes' ? radio('stripe') || null : null },
+          pay_methods: checks('payWays'), needs_on_site: checks('needs'),
+          cancel_policy: v('cancel') || null, extras: v('extras') || null, days_off: v('daysOff') || null
+        },
+        brand: {
+          facebook: v('fb') || null, google_access: radio('gAccess') || null, colors: v('colors') || null, slogan: v('slogan') || null,
+          about: v('about') || null, use_instagram_photos: $('#useIg').checked, past_customers: checks('pastCust')
+        },
+        comms: {
+          dms: radio('dms') || null, instagram_business: radio('dms') === 'Yes' ? radio('igBiz') || null : null,
+          facebook_page_admin: radio('dms') === 'Yes' ? radio('igFb') || null : null, tools: v('tools') || null, jobs_to_move: radio('existing') || null
+        },
+        upload_id: up.files.length ? batch : null, files: up.files, upload_errors: up.errors, preset: forWho || null
+      };
+      return row;
+    }
+    var names = v('fullName').split(/\s+/), llc = needsEin(), later = llc && $('#einLater').checked;
+    row.details = {
+      v: 4, form: 'setup',
+      owner: { first: names[0], last: names.slice(1).join(' '), email: v('email').toLowerCase(), title: 'Owner' },
+      phones: { cell: cell },
+      legal: { entity: radio('entity'), legal_name: llc ? v('legalName') || null : null, ein: llc && !later ? v('ein') : null, ein_later: later, address: v('bizAddr') },
+      comms: { texts_from: radio('textsFrom') },
+      link: link || null, preset: forWho || null
+    };
+    return row;
+  }
+  // What is still open after the client form, so the owner knows what's coming and nothing surprises them.
+  function openItems(row){
+    var d = row.details, out = [], ask = ' Text me a photo of your price list, or just type them out in a text.';
+    if (row.website) out.push('Your services, prices and photos. I pull them from your website, and you check the page before it goes live.');
+    else if (row.instagram) out.push('Your prices. I use the photos on your Instagram, but I still need your prices.' + ask);
+    else out.push('Your services and prices.' + ask);
+    if (d.legal.ein_later) out.push((d.legal.legal_name ? 'Your EIN.' : 'Your EIN and the exact name of your LLC.') + ' Text ' + (d.legal.legal_name ? 'it' : 'them') + ' to me when the IRS letter is in front of you.');
+    if (d.legal.entity === 'Not sure') out.push('Whether the business is an LLC. I\'ll look it up and confirm with you.');
+    if (d.comms.texts_from === 'My own cell') out.push('A short setup on your iPhone so your texts go out blue from your own number. I\'ll send the video.');
+    return out;
+  }
+  function finish(row){
+    var body = 'Hey Elijah, I filled out the setup form for ' + row.business_name + '.', items = [];
+    if (SHORT){
+      $('#doneTitle').textContent = 'I\'m building your page.';
+      $('#doneSub').textContent = 'I\'ll text you the link to your live booking page within 2 days.';
+      $('#nextFull').hidden = true; $('#nextShort').hidden = false;
+    } else if (MORE){
+      body = 'Hey Elijah, I sent the extra details for ' + row.business_name + '.';
+      $('#doneTitle').textContent = 'Got it. Thanks.';
+      $('#doneSub').textContent = 'I\'ll work this into your setup and text you if I have a question.';
+      $('#nextFull').hidden = true;
+      var bad = row.details.upload_errors.length;
+      if (bad) items.push(bad + (bad === 1 ? ' file' : ' files') + ' didn\'t upload. Text ' + (bad === 1 ? 'it' : 'them') + ' to me.');
+    } else {
+      items = openItems(row);
+      // This form never asked about a domain, and blue texts need no registration line.
+      $('#nextDomain').hidden = true; $('#nextTexts').hidden = row.details.comms.texts_from === 'My own cell';
+      try { localStorage.setItem(WHO_KEY, JSON.stringify({ biz: row.business_name, phone: row.mobile })); } catch (_) {}
+    }
+    $('#textMe').href = 'sms:+19167082759?&body=' + encodeURIComponent(body);
+    if (items.length){ $('#openItems').innerHTML = ''; items.forEach(function(t){ var li = document.createElement('li'); li.textContent = t; $('#openItems').appendChild(li); }); $('#openList').hidden = false; }
+    try { localStorage.removeItem(SAVE_KEY); } catch (_) {}
+    $('#form').hidden = true; $('#intro').hidden = true; $('#done').classList.add('on');
+    window.scrollTo(0, 0);
+  }
+
+  var sent = null;
+  $('#form').addEventListener('submit', function(e){
+    e.preventDefault();
+    for (var i = 0; i < steps.length; i++){ if (!check(steps[i])){ if (!SHORT) { show(i, true); check(steps[i]); } return; } }
+    var btn = $('#submitBtn'), label = btn.textContent, err = $('#err'); err.textContent = '';
+    btn.disabled = true; btn.textContent = 'Sending...';
+    var batch = uuid();
+    var count = files.logo.length + files.photos.length + files.prices.length;
+    var up = sent ? Promise.resolve(sent.res) : (SHORT || !count ? Promise.resolve({ files: [], errors: [] })
+      : uploadAll(batch, function(n, total){ btn.textContent = 'Uploading ' + n + ' of ' + total + '...'; }));
+    up.then(function(res){
+      if (!sent) sent = { res: res, batch: batch, alerted: false };
+      batch = sent.batch;
+      btn.textContent = 'Sending...';
+      var row = build(res, batch);
+      // Also hit the dashboard's free week endpoint: it saves the shop to People and alerts Elijah's phone right away.
+      var d10 = digits(row.mobile); if (d10.length === 11 && d10[0] === '1') d10 = d10.slice(1);
+      if (!sent.alerted) try {
+        sent.alerted = true;
+        var shop = SHORT ? row.business_name + (row.instagram ? ' (' + row.instagram + ')' : '') + ' - setup form' : (MORE ? 'Client details: ' : 'Client form: ') + row.business_name;
+        fetch(ALERT_API, { method: 'POST', keepalive: true, headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ shop: SHORT ? shop : shop.slice(0, 80), phone: d10, source: SHORT ? 'onboarding-' + row.source : row.source.slice(0, 40) }) });
+      } catch (_) {}
+      return fetch(API, { method: 'POST', headers: { 'Content-Type': 'application/json', apikey: KEY, Authorization: 'Bearer ' + KEY, Prefer: 'return=minimal' }, body: JSON.stringify(row) })
+        .then(function(r){ if (!r.ok) throw new Error(r.status); finish(row); })
+        .catch(function(){
+          btn.disabled = false; btn.textContent = label;
+          // The text fallback carries the basics only. Never the EIN or the address.
+          var body = CORE ? 'Hey Elijah, the setup form didn\'t go through for ' + row.business_name + '. Can I send you my info here?' : 'Hey Elijah, ' + (MORE ? 'the form didn\'t send my extra details' : 'set up my shop') + '. Shop: ' + row.business_name + (row.city ? '. City: ' + row.city : '') +
+            (row.services.length ? '. Services: ' + row.services.map(function(s){ return s.name + (s.price ? ' ' + s.price : ''); }).join('; ') : '') + (MORE ? '' : '. Instagram: ' + (row.instagram || 'none'));
+          err.innerHTML = 'That didn’t go through on my end. Your answers are still saved here, so try once more, or <a href="sms:+19167082759?&body=' + encodeURIComponent(body) + '">text me instead</a>.';
+        });
+    });
+  });
+})();
+</script>
+</body>
 </html>

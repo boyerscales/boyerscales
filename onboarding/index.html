@@ -6,11 +6,11 @@
 <title>Set up your shop · BoyerScales</title>
 <meta name="robots" content="noindex">
 <meta name="theme-color" content="#f4f2ee">
-<link rel="icon" type="image/webp" href="../home/img/bs-logo.webp">
+<link rel="icon" type="image/webp" href="/home/img/bs-logo.webp">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Geist:wght@400;500;600;700&family=Geist+Mono:wght@400;500&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="../home/tour.css?v=20261114a">
+<link rel="stylesheet" href="/home/tour.css?v=20261114a">
 <style>
   html,body{overflow-x:hidden}
   .start{max-width:720px;margin:0 auto;padding:40px var(--gutter) 80px}
@@ -126,13 +126,21 @@
 // The plain link is the short free week form (the DM bot and the homepage send leads to it).
 // Paying clients get the client form: /setup, ?full=1, or a personal link like ?for=jody. It only asks what can't be looked up.
 // Everything else lives on the optional details form: /setup/details, or ?more=1.
-(function(){ var q = new URLSearchParams(location.search), more = q.get('more') === '1'; if (more || q.get('full') === '1' || q.get('for')) document.body.className = 'mode-full ' + (more ? 'more' : 'core'); })();
+// This same file is published at three addresses and picks its form from the address:
+//   /onboarding/      short free week form (edit this copy, then copy it over the other two)
+//   /setup/           client form
+//   /setup/details/   optional details form
+(function(){
+  var q = new URLSearchParams(location.search), path = location.pathname;
+  var more = q.get('more') === '1' || path.indexOf('/setup/details') === 0;
+  if (more || path.indexOf('/setup') === 0 || q.get('full') === '1' || q.get('for')) document.body.className = 'mode-full ' + (more ? 'more' : 'core');
+})();
 </script>
 
 <header class="nav scrolled">
   <div class="nav-in">
     <a class="brand" href="/" aria-label="BoyerScales home">
-      <img src="../home/img/bs-logo.webp" alt="" width="28" height="28">
+      <img src="/home/img/bs-logo.webp" alt="" width="28" height="28">
       <span>BoyerScales</span>
     </a>
   </div>
