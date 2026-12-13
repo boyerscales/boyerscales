@@ -486,9 +486,11 @@
           </div>
         </div>
         <div id="einBox" hidden>
+          <div class="f"><label for="legalName">Exact name of your LLC</label><input id="legalName" autocomplete="off" placeholder="Your Shop Name LLC"><span class="hint">Spelled like your IRS letter, with the LLC on the end.</span></div>
           <div class="f"><label for="ein">Your EIN</label><input id="ein" inputmode="numeric" autocomplete="off" placeholder="12-3456789" maxlength="13"><span class="hint">The 9 digit tax number the IRS gave your LLC. I need it to set up your business texting.</span></div>
           <label class="check-inline" style="margin:-4px 0 16px"><input type="checkbox" id="einLater"><span>I don't have it on me. I'll text it to Elijah.</span></label>
         </div>
+        <div class="f"><label for="bizAddr">Business address</label><input id="bizAddr" autocomplete="street-address" placeholder="123 Main St, Elk Grove, CA 95624"><span class="hint">Home is fine. It only goes on your texting registration, never on your site.</span></div>
         <div class="f" id="textsBlock">
           <span class="lab" id="txt-lab">Which texts should your customers get?</span>
           <div class="choices" role="radiogroup" aria-labelledby="txt-lab">
@@ -614,7 +616,7 @@
   // iPhones ignore display:none on a select option, so the short form's extra travel answer is taken out here.
   if (!SHORT) $$('#travel option[data-short]').forEach(function(o){ o.remove(); });
   // Nothing typed can be longer than its database column, so a long answer never dead-ends the form.
-  var CAPS = { fullName: 120, link: 300, biz: 160, phone: 40, city: 160, ig: 120, site: 300, google: 200, googleS: 200, extra: 3000 };
+  var CAPS = { fullName: 120, link: 300, bizAddr: 240, biz: 160, phone: 40, city: 160, ig: 120, site: 300, google: 200, googleS: 200, extra: 3000 };
   $$('#form input:not([type=radio]):not([type=checkbox]):not([type=file]), #form textarea').forEach(function(el){
     if (!el.maxLength || el.maxLength < 0) el.maxLength = CAPS[el.id] || (el.tagName === 'TEXTAREA' ? 1500 : 200);
   });
@@ -824,7 +826,9 @@
       if (!cellOk) return fail(step, 'Your cell needs 10 digits.', 'phone');
       if (!/^\S+@\S+\.\S{2,}$/.test(v('email'))) return fail(step, 'Add an email you check. It becomes your dashboard login.', 'email');
       if (!radio('entity')) return fail(step, 'Tell me if you have an LLC. Not sure is a fine answer.');
+      if (needsEin() && !v('legalName')) return fail(step, 'Add the exact name of your LLC. It\'s on your IRS letter.', 'legalName');
       if (needsEin() && !$('#einLater').checked && digits(v('ein')).length !== 9) return fail(step, digits(v('ein')).length > 9 ? 'An EIN is 9 digits. A longer number is usually your state filing number, not the EIN.' : 'An EIN is 9 digits. If you don\'t have it on you, check the box under it.', 'ein');
+      if (v('bizAddr').length < 8) return fail(step, 'Add your business address. Home is fine.', 'bizAddr');
     }
     if (name === 'Services and prices'){
       if (SHORT && !services().length) return fail(step, 'Add at least one service.');
@@ -925,7 +929,7 @@
       v: 4, form: 'setup',
       owner: { first: names[0], last: names.slice(1).join(' '), email: v('email').toLowerCase(), title: 'Owner' },
       phones: { cell: cell },
-      legal: { entity: radio('entity'), ein: llc && !later ? v('ein') : null, ein_later: later },
+      legal: { entity: radio('entity'), legal_name: llc ? v('legalName') : null, ein: llc && !later ? v('ein') : null, ein_later: later, address: v('bizAddr') },
       comms: { texts_from: radio('textsFrom') },
       link: link || null, preset: forWho || null
     };
