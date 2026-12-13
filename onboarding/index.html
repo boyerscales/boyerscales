@@ -141,7 +141,7 @@
 <main class="start" id="main">
   <section id="intro">
     <h1 data-core>Let's get your shop set up.</h1>
-    <p class="lede" data-core>This is all I need to start. I handle the rest.</p>
+    <p class="lede" data-core>This is what I need to get you started.</p>
     <h1 data-more>A few more details for your setup.</h1>
     <p class="lede" data-more>Besides your shop name and cell, all of it is optional. Fill in what you want on your page and skip the rest. Anything you leave blank, I go with what I already have.</p>
     <h1 data-short>What I need to put your booking page live.</h1>
@@ -480,21 +480,21 @@
         <div class="f">
           <span class="lab" id="ent-lab">Do you have an LLC?</span>
           <div class="chips" role="radiogroup" aria-labelledby="ent-lab">
-            <label><input type="radio" name="entity" value="LLC"><span>Yes</span></label>
-            <label><input type="radio" name="entity" value="Sole proprietor"><span>No</span></label>
+            <label><input type="radio" name="entity" id="entLLC" value="LLC"><span>Yes</span></label>
+            <label><input type="radio" name="entity" value="No LLC"><span>No</span></label>
             <label><input type="radio" name="entity" value="Not sure"><span>Not sure</span></label>
           </div>
         </div>
         <div id="einBox" hidden>
           <div class="f"><label for="legalName">Exact name of your LLC</label><input id="legalName" autocomplete="off" placeholder="Your Shop Name LLC"><span class="hint">Spelled like your IRS letter, with the LLC on the end.</span></div>
           <div class="f"><label for="ein">Your EIN</label><input id="ein" inputmode="numeric" autocomplete="off" placeholder="12-3456789" maxlength="13"><span class="hint">The 9 digit tax number the IRS gave your LLC. I need it to set up your business texting.</span></div>
-          <label class="check-inline" style="margin:-4px 0 16px"><input type="checkbox" id="einLater"><span>I don't have it on me. I'll text it to Elijah.</span></label>
+          <label class="check-inline" style="margin:-8px 0 12px;padding:8px 0"><input type="checkbox" id="einLater"><span>I don't have it on me. I'll text it to you.</span></label>
         </div>
-        <div class="f"><label for="bizAddr">Business address</label><input id="bizAddr" autocomplete="street-address" placeholder="123 Main St, Elk Grove, CA 95624"><span class="hint">Home is fine. It only goes on your texting registration, never on your site.</span></div>
+        <div class="f"><label for="bizAddr">Business address</label><input id="bizAddr" autocomplete="street-address" placeholder="123 Main St, Elk Grove, CA"><span class="hint">Your home address is fine. It only goes on your texting registration, never on your site.</span></div>
         <div class="f" id="textsBlock">
           <span class="lab" id="txt-lab">Which texts should your customers get?</span>
           <div class="choices" role="radiogroup" aria-labelledby="txt-lab">
-            <label><input type="radio" name="textsFrom" value="My own cell"><span>Blue texts, from my own iPhone number<small>iPhone only. A short setup on your phone, and I send you the video.</small></span></label>
+            <label><input type="radio" name="textsFrom" value="My own cell"><span>Blue texts, from my own iPhone number<small>iPhone only. A short setup on your phone, and I'll send you a video.</small></span></label>
             <label><input type="radio" name="textsFrom" value="New business number"><span>Green texts, from a new business number<small>Works with any phone. Nothing to set up on your end.</small></span></label>
             <label><input type="radio" name="textsFrom" value="You pick" checked><span>Not sure, you pick</span></label>
           </div>
@@ -537,8 +537,8 @@
     </div>
     <ol class="next" id="nextFull">
       <li><b>Within 2 days</b><p>You get the link to your booking page to look over.</p></li>
-      <li><b>Your texts</b><p>I register your business with the phone companies so customers get confirmations and reminders. I handle all of it.</p></li>
-      <li><b>Your domain</b><p>Your site moves onto your own web address as soon as it's connected.</p></li>
+      <li id="nextTexts"><b>Your texts</b><p>I register your business with the phone companies so customers get confirmations and reminders. I handle all of it.</p></li>
+      <li id="nextDomain"><b>Your domain</b><p>Your site moves onto your own web address as soon as it's connected.</p></li>
     </ol>
     <ol class="next" id="nextShort" hidden>
       <li><b>Within 2 days</b><p>You get the link to your booking page. It takes real bookings, and your 7 free days start then.</p></li>
@@ -825,10 +825,11 @@
       if (!v('biz')) return fail(step, 'Add your shop name.', 'biz');
       if (!cellOk) return fail(step, 'Your cell needs 10 digits.', 'phone');
       if (!/^\S+@\S+\.\S{2,}$/.test(v('email'))) return fail(step, 'Add an email you check. It becomes your dashboard login.', 'email');
-      if (!radio('entity')) return fail(step, 'Tell me if you have an LLC. Not sure is a fine answer.');
-      if (needsEin() && !v('legalName')) return fail(step, 'Add the exact name of your LLC. It\'s on your IRS letter.', 'legalName');
+      if (!radio('entity')) return fail(step, 'Tell me if you have an LLC. Not sure is a fine answer.', 'entLLC');
+      // "I'll text it" covers the name too: both come off the same IRS letter.
+      if (needsEin() && !$('#einLater').checked && !v('legalName')) return fail(step, 'Add the exact name of your LLC. It\'s on your IRS letter.', 'legalName');
       if (needsEin() && !$('#einLater').checked && digits(v('ein')).length !== 9) return fail(step, digits(v('ein')).length > 9 ? 'An EIN is 9 digits. A longer number is usually your state filing number, not the EIN.' : 'An EIN is 9 digits. If you don\'t have it on you, check the box under it.', 'ein');
-      if (v('bizAddr').length < 8) return fail(step, 'Add your business address. Home is fine.', 'bizAddr');
+      if (v('bizAddr').length < 8) return fail(step, 'Add the full street address. Your home address is fine.', 'bizAddr');
     }
     if (name === 'Services and prices'){
       if (SHORT && !services().length) return fail(step, 'Add at least one service.');
@@ -877,7 +878,7 @@
   function build(up, batch){
     var cell = v('phone'), svc = CORE ? [] : services(), days = checks('workDays').map(Number);
     // The client form has one box for a website or an Instagram handle.
-    var link = v('link'), isIg = /^@|instagram\.com/i.test(link);
+    var link = v('link'), isIg = /^@|instagram\.com/i.test(link) || (!!link && link.indexOf('.') === -1);
     var row = {
       owner_name: CORE ? v('fullName') || null : null, business_name: v('biz'), mobile: cell, city: SHORT ? v('city') : null,
       travel: SHORT ? $('#travel').value : null,
@@ -929,7 +930,7 @@
       v: 4, form: 'setup',
       owner: { first: names[0], last: names.slice(1).join(' '), email: v('email').toLowerCase(), title: 'Owner' },
       phones: { cell: cell },
-      legal: { entity: radio('entity'), legal_name: llc ? v('legalName') : null, ein: llc && !later ? v('ein') : null, ein_later: later, address: v('bizAddr') },
+      legal: { entity: radio('entity'), legal_name: llc ? v('legalName') || null : null, ein: llc && !later ? v('ein') : null, ein_later: later, address: v('bizAddr') },
       comms: { texts_from: radio('textsFrom') },
       link: link || null, preset: forWho || null
     };
@@ -941,7 +942,7 @@
     if (row.website) out.push('Your services, prices and photos. I pull them from your website, and you check the page before it goes live.');
     else if (row.instagram) out.push('Your prices. I use the photos on your Instagram, but I still need your prices.' + ask);
     else out.push('Your services and prices.' + ask);
-    if (d.legal.ein_later) out.push('Your EIN. Text it to me when the IRS letter is in front of you.');
+    if (d.legal.ein_later) out.push((d.legal.legal_name ? 'Your EIN.' : 'Your EIN and the exact name of your LLC.') + ' Text ' + (d.legal.legal_name ? 'it' : 'them') + ' to me when the IRS letter is in front of you.');
     if (d.legal.entity === 'Not sure') out.push('Whether the business is an LLC. I\'ll look it up and confirm with you.');
     if (d.comms.texts_from === 'My own cell') out.push('A short setup on your iPhone so your texts go out blue from your own number. I\'ll send the video.');
     return out;
@@ -961,6 +962,8 @@
       if (bad) items.push(bad + (bad === 1 ? ' file' : ' files') + ' didn\'t upload. Text ' + (bad === 1 ? 'it' : 'them') + ' to me.');
     } else {
       items = openItems(row);
+      // This form never asked about a domain, and blue texts need no registration line.
+      $('#nextDomain').hidden = true; $('#nextTexts').hidden = row.details.comms.texts_from === 'My own cell';
       try { localStorage.setItem(WHO_KEY, JSON.stringify({ biz: row.business_name, phone: row.mobile })); } catch (_) {}
     }
     $('#textMe').href = 'sms:+19167082759?&body=' + encodeURIComponent(body);
@@ -997,7 +1000,7 @@
         .catch(function(){
           btn.disabled = false; btn.textContent = label;
           // The text fallback carries the basics only. Never the EIN or the address.
-          var body = 'Hey Elijah, ' + (MORE ? 'the form didn\'t send my extra details' : 'set up my shop') + '. Shop: ' + row.business_name + (row.city ? '. City: ' + row.city : '') +
+          var body = CORE ? 'Hey Elijah, the setup form didn\'t go through for ' + row.business_name + '. Can I send you my info here?' : 'Hey Elijah, ' + (MORE ? 'the form didn\'t send my extra details' : 'set up my shop') + '. Shop: ' + row.business_name + (row.city ? '. City: ' + row.city : '') +
             (row.services.length ? '. Services: ' + row.services.map(function(s){ return s.name + (s.price ? ' ' + s.price : ''); }).join('; ') : '') + (MORE ? '' : '. Instagram: ' + (row.instagram || 'none'));
           err.innerHTML = 'That didn’t go through on my end. Your answers are still saved here, so try once more, or <a href="sms:+19167082759?&body=' + encodeURIComponent(body) + '">text me instead</a>.';
         });
