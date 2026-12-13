@@ -1,0 +1,19 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>A few more details · BoyerScales</title>
+<meta name="robots" content="noindex">
+<script>
+// boyerscales.com/setup/details is the optional second form: services, booking rules, photos, DMs.
+// A personal link like /setup/details/?for=jody carries through so the form can prefill what Elijah already knows.
+(function(){
+  var q = new URLSearchParams(location.search); q.set('full', '1'); q.set('more', '1');
+  location.replace('/onboarding/?' + q.toString());
+})();
+</script>
+<noscript><meta http-equiv="refresh" content="0; url=/onboarding/?full=1&more=1"></noscript>
+</head>
+<body></body>
+</html>
