@@ -91,6 +91,8 @@
   .next li{display:grid;grid-template-columns:110px 1fr;gap:16px;padding:14px 0;border-top:1px solid var(--line)}
   .next li b{font-size:14px;color:var(--muted);font-weight:600;padding-top:2px}
   .next li p{margin:0}
+  .more-offer span{display:block;color:var(--ink-2);font-size:15px;line-height:1.5}
+  .more-offer .btn{margin-top:14px;width:100%;justify-content:center}
   .contact-line{margin-top:20px;font-size:15px;color:var(--muted)}
   .contact-line a{color:var(--ink);white-space:nowrap}
   [hidden]{display:none!important}
@@ -548,6 +550,11 @@
       <li id="nextTexts"><b>Your texts</b><p>I register your business with the phone companies so customers get confirmations and reminders. I handle all of it.</p></li>
       <li id="nextDomain"><b>Your domain</b><p>Your site moves onto your own web address as soon as it's connected.</p></li>
     </ol>
+    <div class="open-list more-offer" id="moreOffer" hidden>
+      <p>Want it perfect from day one?</p>
+      <span>Add your prices, hours, photos and booking rules. Every part is optional. If you skip it, I build from what I can find and check with you.</span>
+      <a class="btn btn-line" id="moreLink" href="/setup/details/">Add more details</a>
+    </div>
     <ol class="next" id="nextShort" hidden>
       <li><b>Within 2 days</b><p>You get the link to your booking page. It takes real bookings, and your 7 free days start then.</p></li>
       <li><b>Every booking</b><p>Your customer gets a confirmation and reminders, and you get a text.</p></li>
@@ -973,6 +980,9 @@
       // This form never asked about a domain, and blue texts need no registration line.
       $('#nextDomain').hidden = true; $('#nextTexts').hidden = row.details.comms.texts_from === 'My own cell';
       try { localStorage.setItem(WHO_KEY, JSON.stringify({ biz: row.business_name, phone: row.mobile })); } catch (_) {}
+      // The optional details form, offered only after the basics are sent.
+      $('#moreLink').href = '/setup/details/' + (forWho ? '?for=' + encodeURIComponent(forWho) : '');
+      $('#moreOffer').hidden = false;
     }
     $('#textMe').href = 'sms:+19167082759?&body=' + encodeURIComponent(body);
     if (items.length){ $('#openItems').innerHTML = ''; items.forEach(function(t){ var li = document.createElement('li'); li.textContent = t; $('#openItems').appendChild(li); }); $('#openList').hidden = false; }
