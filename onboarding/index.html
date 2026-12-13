@@ -95,11 +95,12 @@
   .contact-line a{color:var(--ink);white-space:nowrap}
   [hidden]{display:none!important}
 
-  /* Three forms in one page. Short (free week leads): everything on one page. Core (new clients) and More (optional details): one step on screen at a time. */
+  /* Three forms in one page. Short (free week leads): everything on one page. Core (new clients): one screen, the basics only. More (optional details): one step on screen at a time. */
   .mode-full .step{display:none}
   .mode-full .step.on{display:block}
   .mode-short [data-full],.mode-short [data-core],.mode-short [data-more]{display:none!important}
-  .core [data-more]{display:none!important}
+  .core [data-more],.core [data-nocore]{display:none!important}
+  .core .prog{display:none}
   .more [data-core],.more [data-nomore]{display:none!important}
   .mode-short .navrow .back,.mode-short .navrow .nextbtn,.mode-short .prog{display:none}
   .mode-full [data-short]{display:none!important}
@@ -139,8 +140,8 @@
 
 <main class="start" id="main">
   <section id="intro">
-    <h1 data-core>What I need to set up your shop.</h1>
-    <p class="lede" data-core>About 5 minutes. I pull your services, prices and photos from your website and Instagram, so this is only the stuff I can't look up. If you don't know something, pick Not sure.</p>
+    <h1 data-core>Let's get your shop set up.</h1>
+    <p class="lede" data-core>This is all I need to start. I handle the rest.</p>
     <h1 data-more>A few more details for your setup.</h1>
     <p class="lede" data-more>Besides your shop name and cell, all of it is optional. Fill in what you want on your page and skip the rest. Anything you leave blank, I go with what I already have.</p>
     <h1 data-short>What I need to put your booking page live.</h1>
@@ -156,21 +157,11 @@
   <form id="form" novalidate>
 
     <!-- 1 -->
-    <section class="panel step on" data-nomore data-step="You and your shop" aria-labelledby="s1">
+    <section class="panel step on" data-nomore data-nocore data-step="You and your shop" aria-labelledby="s1">
       <h2 id="s1">You and your shop</h2>
       <div class="grid2">
-        <div class="f"><label for="first">First name</label><input id="first" autocomplete="given-name"></div>
-        <div class="f"><label for="last">Last name</label><input id="last" autocomplete="family-name"></div>
         <div class="f" id="bizF"><label for="biz">Shop name</label><input id="biz" autocomplete="organization"><span class="hint" data-full data-nomore>The name customers know you by.</span></div>
         <div class="f" id="phoneF"><label for="phone">Your cell</label><input id="phone" type="tel" inputmode="tel" autocomplete="tel" placeholder="(916) 555-0123"><span class="hint" data-nomore>Where you get a text when someone books.</span></div>
-        <div class="f" data-full><label for="email">Email you check</label><input id="email" type="email" inputmode="email" autocomplete="email" autocapitalize="off" placeholder="you@gmail.com"><span class="hint">This becomes your dashboard login.</span></div>
-        <div class="f" data-full>
-          <span class="lab" id="ptype-lab">Your phone is an</span>
-          <div class="chips" role="radiogroup" aria-labelledby="ptype-lab">
-            <label><input type="radio" name="ptype" value="iPhone"><span>iPhone</span></label>
-            <label><input type="radio" name="ptype" value="Android"><span>Android</span></label>
-          </div>
-        </div>
       </div>
 
       <div data-more id="lineBlock">
@@ -183,7 +174,7 @@
         <div class="f"><label for="ig">Instagram <span class="opt">(if any)</span></label><input id="ig" placeholder="@yourdetailing" autocapitalize="off"><span class="hint">I use your photos and logo from here.</span></div>
       </div>
 
-      <div class="f" data-full>
+      <div class="f" data-more id="locF">
         <span class="lab" id="loc-lab">Where do you work?</span>
         <div class="chips" role="radiogroup" aria-labelledby="loc-lab">
           <label><input type="radio" name="loc" value="Mobile"><span>I go to the customer</span></label>
@@ -191,7 +182,7 @@
           <label><input type="radio" name="loc" value="Both"><span>Both</span></label>
         </div>
       </div>
-      <div class="f" data-full data-show="loc:Shop,Both" hidden><label for="shopAddr">Shop address</label><input id="shopAddr" autocomplete="off" placeholder="123 Main St, Elk Grove, CA"><span class="hint">This one shows on your site so customers can find you.</span></div>
+      <div class="f" data-more id="shopF" data-show="loc:Shop,Both" hidden><label for="shopAddr">Shop address</label><input id="shopAddr" autocomplete="off" placeholder="123 Main St, Elk Grove, CA"><span class="hint">This one shows on your site so customers can find you.</span></div>
       <div class="grid2">
         <div class="f" data-hide="loc:Shop"><label for="travel">How far do you travel?</label>
           <select id="travel">
@@ -204,53 +195,8 @@
       <p class="err" role="alert"></p>
     </section>
 
-    <!-- 2 -->
-    <section class="panel step" data-core data-step="Your business on paper" aria-labelledby="s2">
-      <h2 id="s2">Your business on paper</h2>
-      <p class="sub">The phone companies make every business register before it can text customers from its own number. This is what they check.</p>
-
-      <div class="f">
-        <span class="lab" id="ent-lab">How is the business set up?</span>
-        <div class="choices" role="radiogroup" aria-labelledby="ent-lab">
-          <label><input type="radio" name="entity" value="LLC"><span>LLC</span></label>
-          <label><input type="radio" name="entity" value="Corporation"><span>Corporation</span></label>
-          <label><input type="radio" name="entity" value="Sole proprietor"><span>Just me, no LLC<small>You run it under your own name or a business name, nothing filed with the state.</small></span></label>
-          <label><input type="radio" name="entity" value="Not sure"><span>Not sure<small>I'll look it up and confirm with you.</small></span></label>
-        </div>
-      </div>
-
-      <div class="f" data-show="entity:Sole proprietor,Not sure" hidden>
-        <span class="lab" id="hasein-lab">Do you have an EIN? It's the 9 digit tax number the IRS gives a business.</span>
-        <div class="chips" role="radiogroup" aria-labelledby="hasein-lab">
-          <label><input type="radio" name="hasEin" value="Yes"><span>Yes</span></label>
-          <label><input type="radio" name="hasEin" value="No"><span>No</span></label>
-          <label><input type="radio" name="hasEin" value="Not sure"><span>Not sure</span></label>
-        </div>
-        <span class="hint" id="noEinHint">No EIN is fine. The phone companies text your cell once. You reply YES.</span>
-      </div>
-
-      <div id="einBox" hidden>
-        <div class="f"><label for="legalName">Legal business name</label><input id="legalName" autocomplete="off" autocapitalize="characters" placeholder="YOUR SHOP NAME LLC"><span class="hint">Spelled exactly like your IRS letter, including LLC or Inc.</span></div>
-        <div class="f"><label for="ein">EIN</label><input id="ein" inputmode="numeric" autocomplete="off" placeholder="12-3456789" maxlength="13"><span class="hint">9 digits from the IRS. Your state filing number is a different number. This one is not saved on your phone, so retype it if you leave and come back.</span></div>
-        <label class="check-inline" style="margin:-4px 0 10px"><input type="checkbox" id="einLater"><span>I don't have my EIN on me. I'll text it to Elijah.</span></label>
-        <label class="check-inline" id="einNoneRow" style="margin:0 0 16px"><input type="checkbox" id="einNone"><span>The business doesn't have an EIN.</span></label>
-      </div>
-
-      <h3>Business address</h3>
-      <p class="sub" style="margin-top:-6px">Your business mailing address. Home is fine if that's where the business is registered. It goes on the registration only. It never shows on your site.</p>
-      <div class="f"><label for="street">Street</label><input id="street" autocomplete="address-line1"></div>
-      <div class="grid3">
-        <div class="f"><label for="addrCity">City</label><input id="addrCity" autocomplete="address-level2"></div>
-        <div class="f"><label for="addrState">State</label><select id="addrState" class="st" autocomplete="address-level1"><option value="">Pick</option></select></div>
-        <div class="f"><label for="zip">ZIP</label><input id="zip" inputmode="numeric" autocomplete="postal-code" maxlength="5"></div>
-      </div>
-
-      <div class="navrow"><button type="button" class="btn btn-line back">Back</button><button type="button" class="btn btn-ink nextbtn">Next</button></div>
-      <p class="err" role="alert"></p>
-    </section>
-
     <!-- 3 -->
-    <section class="panel step" data-core data-step="Domain and website" aria-labelledby="s3">
+    <section class="panel step" data-more data-step="Domain and website" aria-labelledby="s3">
       <h2 id="s3">Domain and website</h2>
       <p class="sub">A domain is your web address, like yourshop.com. You never give me a password here. I text you the steps to connect it.</p>
 
@@ -350,7 +296,7 @@
     <!-- 5 -->
     <section class="panel step" data-nocore data-step="Booking rules" aria-labelledby="s5">
       <h2 id="s5"><span data-full>Booking rules</span><span data-short>When customers can book you</span></h2>
-      <div id="hoursBlock" data-nomore>
+      <div id="hoursBlock">
       <div class="f">
         <span class="lab" id="days-lab">Days you work</span>
         <div class="chips" role="group" aria-labelledby="days-lab" id="workDays">
@@ -370,6 +316,7 @@
       </div>
 
       <div data-full>
+        <div id="locSlot"></div>
         <div id="areasSlot"></div>
         <div class="f"><label for="hoursNote">Different hours on some days? <span class="opt">(optional)</span></label><input id="hoursNote" placeholder="Saturday 9 to 3, weekdays after 5pm only"></div>
         <div class="grid3">
@@ -482,15 +429,6 @@
     <section class="panel step" data-more data-step="Your number and DMs" aria-labelledby="s7">
       <h2 id="s7">Your number and DMs</h2>
       <div id="lineSlot"></div>
-      <div class="f" id="textsBlock" data-core>
-        <span class="lab" id="txt-lab">Which number should customer texts come from?</span>
-        <div class="choices" role="radiogroup" aria-labelledby="txt-lab">
-          <label id="ownCellOpt"><input type="radio" name="textsFrom" value="My own cell"><span>My own cell number<small>iPhone only. A short setup on your phone, and I send you the video.</small></span></label>
-          <label><input type="radio" name="textsFrom" value="New business number"><span>A new local business number<small>Nothing to set up on your phone. The phone companies take days to a few weeks to approve it.</small></span></label>
-          <label><input type="radio" name="textsFrom" value="You pick" checked><span>You pick what's best</span></label>
-        </div>
-      </div>
-
       <div class="f">
         <span class="lab" id="dm-lab">Want your assistant answering Instagram DMs and Facebook messages?</span>
         <div class="chips" role="radiogroup" aria-labelledby="dm-lab">
@@ -533,9 +471,34 @@
     </section>
 
     <!-- 8 -->
-    <section class="panel step last" data-step="Send it" data-step-core="Last few" aria-labelledby="s8">
-      <h2 id="s8"><span data-core>Last few</span><span data-more>Send it</span><span data-short>Last two</span></h2>
-      <div id="coreSlot" data-core></div>
+    <section class="panel step last" data-step="Send it" aria-labelledby="s8">
+      <h2 id="s8"><span data-core>The basics</span><span data-more>Send it</span><span data-short>Last two</span></h2>
+      <div id="coreSlot" data-core>
+        <div class="f"><label for="fullName">Your full name</label><input id="fullName" autocomplete="name"></div>
+        <div id="coreWho"></div>
+        <div class="f"><label for="email">Email</label><input id="email" type="email" inputmode="email" autocomplete="email" autocapitalize="off" placeholder="you@gmail.com"><span class="hint">This becomes your dashboard login.</span></div>
+        <div class="f">
+          <span class="lab" id="ent-lab">Do you have an LLC?</span>
+          <div class="chips" role="radiogroup" aria-labelledby="ent-lab">
+            <label><input type="radio" name="entity" value="LLC"><span>Yes</span></label>
+            <label><input type="radio" name="entity" value="Sole proprietor"><span>No</span></label>
+            <label><input type="radio" name="entity" value="Not sure"><span>Not sure</span></label>
+          </div>
+        </div>
+        <div id="einBox" hidden>
+          <div class="f"><label for="ein">Your EIN</label><input id="ein" inputmode="numeric" autocomplete="off" placeholder="12-3456789" maxlength="13"><span class="hint">The 9 digit tax number the IRS gave your LLC. I need it to set up your business texting.</span></div>
+          <label class="check-inline" style="margin:-4px 0 16px"><input type="checkbox" id="einLater"><span>I don't have it on me. I'll text it to Elijah.</span></label>
+        </div>
+        <div class="f" id="textsBlock">
+          <span class="lab" id="txt-lab">Which texts should your customers get?</span>
+          <div class="choices" role="radiogroup" aria-labelledby="txt-lab">
+            <label><input type="radio" name="textsFrom" value="My own cell"><span>Blue texts, from my own iPhone number<small>iPhone only. A short setup on your phone, and I send you the video.</small></span></label>
+            <label><input type="radio" name="textsFrom" value="New business number"><span>Green texts, from a new business number<small>Works with any phone. Nothing to set up on your end.</small></span></label>
+            <label><input type="radio" name="textsFrom" value="You pick" checked><span>Not sure, you pick</span></label>
+          </div>
+        </div>
+        <div class="f"><label for="link">Your website or Instagram <span class="opt">(if you have one)</span></label><input id="link" autocapitalize="off" autocomplete="off" placeholder="yourshop.com or @yourshop"><span class="hint">I pull your services, prices and photos from it.</span></div>
+      </div>
       <div class="f" data-more>
         <span class="lab" id="sp-lab">If you have a website now, what happens to it? <span class="opt">(optional)</span></span>
         <div class="chips" role="radiogroup" aria-labelledby="sp-lab">
@@ -544,7 +507,7 @@
         </div>
       </div>
       <div class="f" data-short><label for="googleS">Your shop's name on Google <span class="opt">(if you're on Google)</span></label><input id="googleS" placeholder="Same as above, or how it shows on Google Maps"><span class="hint">So the after-job text can send happy customers to your Google reviews.</span></div>
-      <div class="f"><label for="extra">Anything else I should know? <span class="opt">(optional)</span></label>
+      <div class="f" data-nocore><label for="extra">Anything else I should know? <span class="opt">(optional)</span></label>
         <textarea id="extra" placeholder="A deadline, or a service you don't want online"></textarea></div>
       <div class="f" data-more>
         <span class="lab" id="reach-lab">If I have a question, the best way to reach you</span>
@@ -607,13 +570,13 @@
   var SHORT = !document.body.classList.contains('mode-full');
   // MORE is the optional details form. CORE is the client form: only what can't be looked up.
   var MORE = document.body.classList.contains('more'), CORE = !SHORT && !MORE;
-  var SAVE_KEY = SHORT ? 'bsOnboardingV2' : (MORE ? 'bsSetupMoreV3' : 'bsSetupV3'), WHO_KEY = 'bsSetupWho';
+  var SAVE_KEY = SHORT ? 'bsOnboardingV2' : (MORE ? 'bsSetupMoreV4' : 'bsSetupV4'), WHO_KEY = 'bsSetupWho';
 
   // What I already know about a client, so they only fix what changed. Public facts only (their own site and Google listing).
   var PRESETS = {
     jody: {
       note: "I filled in what I already have from your site and our call. Fix anything that changed.",
-      fields: { biz: "Jody's Mobile Detailing", ig: '@jodysmobiledetailing', google: "Jody's Mobile Detailing", domain: 'jodysmobiledetailing.com', site: 'jodysmobiledetailing.com' },
+      fields: { biz: "Jody's Mobile Detailing", link: 'jodysmobiledetailing.com', ig: '@jodysmobiledetailing', google: "Jody's Mobile Detailing", domain: 'jodysmobiledetailing.com', site: 'jodysmobiledetailing.com' },
       radios: { entity: 'LLC', dom: 'other', loc: 'Mobile' },
       services: [
         { name: 'Interior detail', price: 'Sedan $120, SUV or truck $200' },
@@ -638,12 +601,20 @@
   var STATES = 'AL AK AZ AR CA CO CT DE DC FL GA HI ID IL IN IA KS KY LA ME MD MA MI MN MS MO MT NE NV NH NJ NM NY NC ND OH OK OR PA RI SC SD TN TX UT VT VA WA WV WI WY'.split(' ');
   $$('select.st').forEach(function(sel){ STATES.forEach(function(s){ sel.add(new Option(s, s)); }); });
   // A few questions move so each form reads in a sensible order.
-  if (CORE){ $('#coreSlot').appendChild($('#hoursBlock')); $('#coreSlot').appendChild($('#textsBlock')); }
-  if (MORE){ $('#whoSlot').appendChild($('#bizF')); $('#whoSlot').appendChild($('#phoneF')); $('#lineSlot').appendChild($('#lineBlock')); $('#areasSlot').appendChild($('#areasF')); }
+  if (CORE){ $('#coreWho').appendChild($('#bizF')); $('#coreWho').appendChild($('#phoneF')); }
+  if (MORE){
+    $('#whoSlot').appendChild($('#bizF')); $('#whoSlot').appendChild($('#phoneF')); $('#lineSlot').appendChild($('#lineBlock'));
+    $('#locSlot').appendChild($('#locF')); $('#locSlot').appendChild($('#shopF')); $('#areasSlot').appendChild($('#areasF'));
+    // The domain questions come last on the details form.
+    var s3 = $('[data-step="Domain and website"]'); s3.parentNode.insertBefore(s3, $('.step.last'));
+    // Nothing is preselected here, so a skipped question is saved blank.
+    $$('#workDays input').forEach(function(x){ x.checked = false; });
+    ['open', 'close'].forEach(function(id){ var o = new Option('Pick one', '', true, true); $('#' + id).insertBefore(o, $('#' + id).firstChild); $('#' + id).value = ''; });
+  }
   // iPhones ignore display:none on a select option, so the short form's extra travel answer is taken out here.
   if (!SHORT) $$('#travel option[data-short]').forEach(function(o){ o.remove(); });
   // Nothing typed can be longer than its database column, so a long answer never dead-ends the form.
-  var CAPS = { first: 60, last: 59, biz: 160, phone: 40, city: 160, ig: 120, site: 300, google: 200, googleS: 200, extra: 3000 };
+  var CAPS = { fullName: 120, link: 300, biz: 160, phone: 40, city: 160, ig: 120, site: 300, google: 200, googleS: 200, extra: 3000 };
   $$('#form input:not([type=radio]):not([type=checkbox]):not([type=file]), #form textarea').forEach(function(el){
     if (!el.maxLength || el.maxLength < 0) el.maxLength = CAPS[el.id] || (el.tagName === 'TEXTAREA' ? 1500 : 200);
   });
@@ -688,7 +659,7 @@
     return $$('.addon-row').map(function(r){ return { name: r.querySelector('.name').value.trim(), price: r.querySelector('.price').value.trim() }; })
       .filter(function(s){ return s.name; });
   }
-  function needsEin(){ var e = radio('entity'); return e === 'LLC' || e === 'Corporation' || radio('hasEin') === 'Yes'; }
+  function needsEin(){ return radio('entity') === 'LLC'; }
 
   /* ---------- Show and hide follow-up questions ---------- */
   function rule(el, attr){ var p = el.getAttribute(attr).split(':'); return p[1].split(',').indexOf(radio(p[0])) !== -1; }
@@ -696,23 +667,12 @@
     $$('[data-show]').forEach(function(el){ el.hidden = !rule(el, 'data-show'); });
     $$('[data-hide]').forEach(function(el){ el.hidden = rule(el, 'data-hide'); });
     $('#einBox').hidden = !needsEin();
-    $('#noEinHint').hidden = radio('hasEin') === 'Yes';
-    // "The business doesn't have an EIN" only makes sense for an LLC or corporation. Anyone else already answered that above.
-    var filed = radio('entity') === 'LLC' || radio('entity') === 'Corporation';
-    $('#einNoneRow').hidden = !filed; if (!filed) $('#einNone').checked = false;
-    $('#ein').disabled = $('#einLater').checked || $('#einNone').checked;
-    // Texts from your own cell only work on an iPhone.
-    var android = radio('ptype') === 'Android';
-    $('#ownCellOpt').hidden = android;
-    if (android && radio('textsFrom') === 'My own cell') setRadio('textsFrom', 'You pick');
+    $('#ein').disabled = $('#einLater').checked;
   }
-  $('#einLater').addEventListener('change', function(){ if (this.checked) $('#einNone').checked = false; });
-  $('#einNone').addEventListener('change', function(){ if (this.checked) $('#einLater').checked = false; });
   $('#ein').addEventListener('input', function(){
     // Not cut at 9: a longer number has to fail the check, since owners often paste their state filing number here.
     var d = digits(this.value).slice(0, 12); this.value = d.length > 2 ? d.slice(0, 2) + '-' + d.slice(2) : d;
   });
-  $('#zip').addEventListener('input', function(){ this.value = digits(this.value).slice(0, 5); });
   $('#domain').addEventListener('change', function(){ if (!v('site') && /\w\.\w{2,}/.test(this.value)) $('#site').value = this.value.trim(); });
 
   /* ---------- Files ---------- */
@@ -851,42 +811,28 @@
   function check(step){
     $('.err', step).textContent = ''; clearBad();
     var name = step.getAttribute('data-step');
+    var cellOk = digits(v('phone')).replace(/^1(?=\d{10}$)/, '').length === 10;
     if (name === 'You and your shop'){
-      if (!SHORT && !v('first')) return fail(step, 'Add your first name.', 'first');
-      if (!SHORT && !v('last')) return fail(step, 'Add your last name. The phone companies need your full name to register your texts.', 'last');
       if (!v('biz')) return fail(step, 'Add your shop name.', 'biz');
-      if (digits(v('phone')).replace(/^1(?=\d{10}$)/, '').length !== 10) return fail(step, 'Your cell needs 10 digits.', 'phone');
-      if (!SHORT && !/^\S+@\S+\.\S{2,}$/.test(v('email'))) return fail(step, 'Add an email you check. It becomes your dashboard login.', 'email');
-      if (!SHORT && !radio('ptype')) return fail(step, 'Pick iPhone or Android.');
+      if (!cellOk) return fail(step, 'Your cell needs 10 digits.', 'phone');
       if (!v('city')) return fail(step, 'Add the city you work out of.', 'city');
-      if (CORE && !radio('loc')) return fail(step, 'Pick where you work.');
-      if (!SHORT && radio('loc') !== 'Mobile' && !v('shopAddr')) return fail(step, 'Add your shop address so customers can find you.', 'shopAddr');
     }
-    if (name === 'Your business on paper'){
-      if (!radio('entity')) return fail(step, 'Pick how the business is set up. Not sure is a fine answer.');
-      if ((radio('entity') === 'Sole proprietor' || radio('entity') === 'Not sure') && !radio('hasEin')) return fail(step, 'Tell me if you have an EIN. Not sure is a fine answer.');
-      if (needsEin()){
-        if (!v('legalName')) return fail(step, 'Add the legal business name. It\'s on your IRS letter or your state filing.', 'legalName');
-        if (!$('#einLater').checked && !$('#einNone').checked && digits(v('ein')).length !== 9) return fail(step, digits(v('ein')).length > 9 ? 'An EIN is 9 digits. A longer number is usually your state filing number, not the EIN.' : 'An EIN is 9 digits. If you don\'t have it on you, check the box under it.', 'ein');
-      }
-      if (!v('street')) return fail(step, 'Add the street address.', 'street');
-      if (!v('addrCity')) return fail(step, 'Add the city.', 'addrCity');
-      if (!v('addrState')) return fail(step, 'Pick the state.', 'addrState');
-      if (v('zip').length !== 5) return fail(step, 'ZIP needs 5 digits.', 'zip');
-    }
-    if (name === 'Domain and website'){
-      var d = radio('dom');
-      if (!d) return fail(step, 'Pick one of the domain answers. Not sure is fine.');
-      if ((d === 'own' || d === 'other') && !/\w\.\w{2,}/.test(v('domain'))) return fail(step, 'Type the domain, like yourshop.com.', 'domain');
-      if (d === 'other' && !v('holderName')) return fail(step, 'Add the name of whoever has the domain.', 'holderName');
+    // The client form is one screen: who you are, LLC and EIN, blue or green texts.
+    if (CORE && name === 'Send it'){
+      if (v('fullName').split(/\s+/).length < 2) return fail(step, 'Add your first and last name.', 'fullName');
+      if (!v('biz')) return fail(step, 'Add your shop name.', 'biz');
+      if (!cellOk) return fail(step, 'Your cell needs 10 digits.', 'phone');
+      if (!/^\S+@\S+\.\S{2,}$/.test(v('email'))) return fail(step, 'Add an email you check. It becomes your dashboard login.', 'email');
+      if (!radio('entity')) return fail(step, 'Tell me if you have an LLC. Not sure is a fine answer.');
+      if (needsEin() && !$('#einLater').checked && digits(v('ein')).length !== 9) return fail(step, digits(v('ein')).length > 9 ? 'An EIN is 9 digits. A longer number is usually your state filing number, not the EIN.' : 'An EIN is 9 digits. If you don\'t have it on you, check the box under it.', 'ein');
     }
     if (name === 'Services and prices'){
       if (SHORT && !services().length) return fail(step, 'Add at least one service.');
       // The details form is all optional. It only needs to know whose answers these are.
       if (MORE && !v('biz')) return fail(step, 'Add your shop name so I know whose this is.', 'biz');
-      if (MORE && digits(v('phone')).replace(/^1(?=\d{10}$)/, '').length !== 10) return fail(step, 'Your cell needs 10 digits.', 'phone');
+      if (MORE && !cellOk) return fail(step, 'Your cell needs 10 digits.', 'phone');
     }
-    if ((SHORT && name === 'Booking rules') || (CORE && name === 'Send it')){
+    if (SHORT && name === 'Booking rules'){
       if (!checks('workDays').length) return fail(step, 'Pick at least one day you work.');
       if ($('#close').value <= $('#open').value) return fail(step, 'Done for the day has to be later than your first job.', 'close');
     }
@@ -925,27 +871,35 @@
 
   /* ---------- Send ---------- */
   function build(up, batch){
-    var cell = v('phone'), owner = (v('first') + ' ' + v('last')).trim();
-    // The client form asks for no services: they come from the shop's own site and Instagram.
-    var svc = CORE ? [] : services(), loc = radio('loc') || 'Mobile', dom = radio('dom');
+    var cell = v('phone'), svc = CORE ? [] : services(), days = checks('workDays').map(Number);
+    // The client form has one box for a website or an Instagram handle.
+    var link = v('link'), isIg = /^@|instagram\.com/i.test(link);
     var row = {
-      owner_name: MORE ? null : owner || null, business_name: v('biz'), mobile: cell, city: MORE ? null : v('city'),
-      travel: MORE ? null : (CORE && loc === 'Shop' ? 'Shop only, customers come to me' : $('#travel').value),
-      services: svc, job_minutes: CORE ? null : (SHORT ? +$('#jobLen').value : (svc[0] && svc[0].minutes) || null),
-      work_days: MORE ? null : checks('workDays').map(Number), open_at: MORE ? null : $('#open').value, close_at: MORE ? null : $('#close').value,
-      instagram: MORE ? null : v('ig') || null, website: CORE ? v('site') || null : null, google_name: (SHORT ? v('googleS') : (MORE ? v('google') : '')) || null,
-      notes: v('extra') || null, sms_consent: !MORE,
+      owner_name: CORE ? v('fullName') || null : null, business_name: v('biz'), mobile: cell, city: SHORT ? v('city') : null,
+      travel: SHORT ? $('#travel').value : null,
+      services: svc, job_minutes: SHORT ? +$('#jobLen').value : (CORE ? null : (svc[0] && svc[0].minutes) || null),
+      work_days: SHORT ? days : (MORE && days.length ? days : null), open_at: CORE ? null : v('open') || null, close_at: CORE ? null : v('close') || null,
+      instagram: SHORT ? v('ig') || null : (CORE && isIg ? link : null), website: CORE ? (isIg ? null : link || null) : (MORE ? v('site') || null : null),
+      google_name: (SHORT ? v('googleS') : (MORE ? v('google') : '')) || null,
+      notes: CORE ? null : v('extra') || null, sms_consent: !MORE,
       source: ((forWho ? 'client-' + forWho : (src || (SHORT ? 'onboarding' : 'client-setup'))) + (MORE ? '-details' : '')).slice(0, 80),
       timezone: (Intl.DateTimeFormat().resolvedOptions().timeZone || '').slice(0, 60)
     };
     if (SHORT) return row;
     if (MORE){
+      var loc = radio('loc'), dom = radio('dom');
       row.details = {
-        v: 3, form: 'details',
+        v: 4, form: 'details',
         owner: { public_email: v('pubEmail').toLowerCase() || null, reach: radio('reach') || null },
         phones: { cell: cell, business_line: v('bizLine') || null },
-        location: { areas: v('areas') || null },
-        website: { plan: radio('sitePlan') || null },
+        location: { works: loc || null, shop_address: loc && loc !== 'Mobile' ? v('shopAddr') || null : null, areas: v('areas') || null },
+        domain: {
+          have: dom || null, domain: dom && dom !== 'none' ? v('domain').replace(/^https?:\/\//i, '').replace(/\/.*$/, '').toLowerCase() || null : null,
+          registrar: dom === 'own' ? v('registrar') || null : null,
+          holder_name: dom === 'other' ? v('holderName') || null : null, holder_contact: dom === 'other' ? v('holderContact') || null : null,
+          holder_asked: dom === 'other' ? radio('asked') || null : null, wanted: dom === 'none' ? v('wanted') || null : null
+        },
+        website: { url: v('site') || null, plan: radio('sitePlan') || null },
         addons: addons(), quote_only: v('quoteOnly') || null, deals: v('deals') || null,
         plans: { sells: radio('plans') || null, details: radio('plans') && radio('plans') !== 'No' ? v('plansInfo') || null : null }, gift_cards: radio('gift') || null,
         booking: {
@@ -966,42 +920,26 @@
       };
       return row;
     }
-    var ein = needsEin(), noEin = ein && $('#einNone').checked, later = ein && !noEin && $('#einLater').checked;
+    var names = v('fullName').split(/\s+/), llc = needsEin(), later = llc && $('#einLater').checked;
     row.details = {
-      v: 3, form: 'setup',
-      owner: { first: v('first'), last: v('last'), email: v('email').toLowerCase(), title: 'Owner', phone_type: radio('ptype') || null },
+      v: 4, form: 'setup',
+      owner: { first: names[0], last: names.slice(1).join(' '), email: v('email').toLowerCase(), title: 'Owner' },
       phones: { cell: cell },
-      location: { works: loc, shop_address: loc === 'Mobile' ? null : v('shopAddr') || null },
-      legal: {
-        entity: radio('entity'), has_ein: noEin ? 'No' : (ein ? 'Yes' : radio('hasEin') || null),
-        legal_name: ein ? v('legalName') : null, ein: ein && !noEin && !later ? v('ein') : null, ein_later: later,
-        address: { street: v('street'), city: v('addrCity'), region: v('addrState'), postal_code: v('zip') }
-      },
-      domain: {
-        have: dom, domain: dom === 'none' ? null : v('domain').replace(/^https?:\/\//i, '').replace(/\/.*$/, '').toLowerCase() || null,
-        registrar: dom === 'own' ? v('registrar') || null : null,
-        holder_name: dom === 'other' ? v('holderName') : null, holder_contact: dom === 'other' ? v('holderContact') || null : null,
-        holder_asked: dom === 'other' ? radio('asked') || null : null, wanted: dom === 'none' ? v('wanted') || null : null
-      },
+      legal: { entity: radio('entity'), ein: llc && !later ? v('ein') : null, ein_later: later },
       comms: { texts_from: radio('textsFrom') },
-      preset: forWho || null
+      link: link || null, preset: forWho || null
     };
     return row;
   }
   // What is still open after the client form, so the owner knows what's coming and nothing surprises them.
   function openItems(row){
-    var d = row.details, out = [];
-    if (row.website) out.push('Your services, prices and photos. I pull them from your website' + (row.instagram ? ' and Instagram' : '') + ', and you check the page before it goes live.');
-    else out.push((row.instagram ? 'Your prices. I use the photos on your Instagram, but I still need your prices.' : 'Your services and prices.') + ' Text me a photo of your price list, or just type them out in a text.');
-    if (!d.legal.legal_name && d.legal.has_ein === 'Not sure' && d.legal.entity !== 'Not sure') out.push('Whether you have an EIN. I\'ll help you check.');
+    var d = row.details, out = [], ask = ' Text me a photo of your price list, or just type them out in a text.';
+    if (row.website) out.push('Your services, prices and photos. I pull them from your website, and you check the page before it goes live.');
+    else if (row.instagram) out.push('Your prices. I use the photos on your Instagram, but I still need your prices.' + ask);
+    else out.push('Your services and prices.' + ask);
     if (d.legal.ein_later) out.push('Your EIN. Text it to me when the IRS letter is in front of you.');
-    if (d.legal.has_ein === 'No' && d.legal.legal_name) out.push('No EIN on the business. I\'ll text you the best way to register your texts.');
-    if (d.legal.entity === 'Not sure') out.push('How the business is filed. I\'ll look it up and confirm with you.');
-    if (d.domain.have === 'other') out.push('Your domain. I\'ll text you and ' + (d.domain.holder_name || 'them') + ' the steps to hand it over.');
-    if (d.domain.have === 'own') out.push('Your domain. I\'ll text you the two steps to connect it.');
-    if (d.domain.have === 'none') out.push('A domain. I\'ll send you the names that are open.');
-    if (d.domain.have === 'unsure') out.push('Your domain. I\'ll check who holds it and tell you.');
-    if (d.comms.texts_from === 'My own cell') out.push('A short setup on your iPhone so texts come from your number. I\'ll send the video.');
+    if (d.legal.entity === 'Not sure') out.push('Whether the business is an LLC. I\'ll look it up and confirm with you.');
+    if (d.comms.texts_from === 'My own cell') out.push('A short setup on your iPhone so your texts go out blue from your own number. I\'ll send the video.');
     return out;
   }
   function finish(row){
