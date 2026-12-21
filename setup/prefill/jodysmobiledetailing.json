@@ -1,0 +1,151 @@
+{
+ "v": 5,
+ "source": "preview",
+ "slug": "jodysmobiledetailing",
+ "made": "2026-12-21",
+ "lead_handle": "jodysmobiledetailing",
+ "business": {
+  "name": "Jody's Mobile Detailing",
+  "instagram": "@jodysmobiledetailing",
+  "website": "",
+  "city": "Sacramento",
+  "state": "CA",
+  "service_mode": "mobile",
+  "areas": [
+   "Sacramento",
+   "Yuba",
+   "the Bay Area",
+   "LA"
+  ]
+ },
+ "services": [
+  {
+   "name": "Full Detail",
+   "price": 199,
+   "from": false,
+   "minutes": null,
+   "includes": "The interior and the exterior in one visit, finished with a spray wax. Coupe or sedan $199, SUV or truck $239.",
+   "book": true
+  },
+  {
+   "name": "Deep Clean Full Detail",
+   "price": 279,
+   "from": false,
+   "minutes": null,
+   "includes": "Everything in the full detail, plus seat and carpet shampoo and stain removal. Coupe or sedan $279, SUV or truck $329.",
+   "book": true
+  },
+  {
+   "name": "Interior Detail",
+   "price": 130,
+   "from": false,
+   "minutes": null,
+   "includes": "Interior reset for seats, trim and carpet; Coupe or sedan $130, SUV or truck $170; Add pet hair, odor or headliner work when you book",
+   "book": true
+  },
+  {
+   "name": "Exterior Detail",
+   "price": 100,
+   "from": false,
+   "minutes": null,
+   "includes": "Hand wash and a high gloss finish, with wax and polish options. Coupe or sedan $100, SUV or truck $140.",
+   "book": true
+  },
+  {
+   "name": "Paint Correction",
+   "price": 500,
+   "from": true,
+   "minutes": null,
+   "includes": "1-step, 2-step or 3-step correction. The price depends on the paint, so we confirm it after seeing the car.",
+   "book": false
+  },
+  {
+   "name": "Ceramic Coating",
+   "price": 700,
+   "from": true,
+   "minutes": null,
+   "includes": "1, 3 and 5 year coatings. Longer gloss, easier cleaning, better protection.",
+   "book": false
+  }
+ ],
+ "sizes": [
+  {
+   "name": "Coupe or sedan",
+   "add": 0,
+   "id": "car"
+  },
+  {
+   "name": "SUV or truck",
+   "add": null,
+   "id": "big"
+  }
+ ],
+ "addons": [
+  {
+   "name": "Pet hair removal",
+   "price": 40,
+   "minutes": null
+  },
+  {
+   "name": "Odor removal",
+   "price": 50,
+   "minutes": null
+  },
+  {
+   "name": "Headliner cleaning",
+   "price": 75,
+   "minutes": null
+  },
+  {
+   "name": "Engine bay cleaning",
+   "price": 50,
+   "minutes": null,
+   "note": "$50 to $80"
+  },
+  {
+   "name": "Headlight restoration",
+   "price": 50,
+   "minutes": null,
+   "note": "$50 a headlight"
+  }
+ ],
+ "quote_only": [],
+ "hours": {
+  "sun": {
+   "open": "09:00",
+   "close": "20:00"
+  },
+  "mon": {
+   "open": "09:00",
+   "close": "20:00"
+  },
+  "tue": {
+   "open": "09:00",
+   "close": "20:00"
+  },
+  "wed": {
+   "open": "09:00",
+   "close": "20:00"
+  },
+  "thu": {
+   "open": "09:00",
+   "close": "20:00"
+  },
+  "fri": {
+   "open": "09:00",
+   "close": "20:00"
+  },
+  "sat": {
+   "open": "09:00",
+   "close": "20:00"
+  }
+ },
+ "booking": {
+  "lead_hours": 24,
+  "horizon_days": 30
+ },
+ "brand": {
+  "accent": "#f4f1ea",
+  "about": ""
+ }
+}
