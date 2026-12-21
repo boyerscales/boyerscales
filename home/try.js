@@ -1,5 +1,5 @@
 /* boyerscales.com homepage: one phone that holds the live dashboard, a text thread, a call and the booking page,
-   and a free week form that never leaves the page. */
+   and a two box setup form that never leaves the page. */
 (() => {
   const FREE_API = 'https://dashboard.boyerscales.com/api/public/schedule/boyerscales/free-week';
   const ELIJAH_SMS = '+19167082759';
@@ -24,8 +24,8 @@
   /* ---------- scroll reveals and the bottom bar ---------- */
   const io = new IntersectionObserver(es => es.forEach(e => { if (e.isIntersecting) { e.target.classList.add('on'); io.unobserve(e.target); } }), { rootMargin: '0px 0px -8% 0px' });
   $$('.rv').forEach(n => io.observe(n));
-  // The bar shows once the first free week button has scrolled away, and steps aside while another free week button
-  // (the week section's, the Front Desk plan's) is on screen, so the same button never shows twice.
+  // The bar shows once the hero's setup button has scrolled away, and steps aside while another setup button
+  // (the how-it-works section's, the price card's) is on screen, so the same button never shows twice.
   const bar = $('#bar'), heroBtn = $('.hero-foot .btn'), others = $$('.week-go .btn, .price [data-free], .qa-go .btn');
   let ticking = false;
   function setBar() {
@@ -242,7 +242,7 @@
 
   select('dash', false);
 
-  /* ---------- free week: two boxes, sent from this page. Nobody leaves the site. ---------- */
+  /* ---------- setup request: two boxes, sent from this page. Nobody leaves the site. ---------- */
   const free = $('#free'), form = $('#freeForm'), fShop = $('#fShop'), fPhone = $('#fPhone'), err = $('#freeErr'), go = $('#freeGo');
   const ask = $('#freeAsk'), done = $('#freeDone');
   let freeFrom = 'page', freeFocus = null, sending = false;
@@ -280,7 +280,7 @@
     sending = false; go.disabled = false; go.textContent = 'Send it';
     if (!ok) {
       if (err.hidden) {
-        const body = encodeURIComponent('Hey Elijah, set up my free week. My shop is ' + shop);
+        const body = encodeURIComponent('Hey Elijah, set up my shop. It is ' + shop);
         fail('That didn’t go through on my end. Text me instead and I’ll take it from there: <a href="sms:' + ELIJAH_SMS + '?&body=' + body + '">(916) 708-2759</a>');
       }
       track('FreeWeekError', { from: freeFrom });
@@ -288,7 +288,7 @@
     }
     track('FreeWeekStart', { via: 'form', from: freeFrom });
     try { window.fbq && window.fbq('track', 'Lead', { content_name: 'free week' }); } catch (_) {}
-    $('#freeDoneP').textContent = 'I have ' + shop + ' and I’ll text ' + pretty(d) + ' within 2 days. Nothing to pay. If I need your prices, I’ll ask you there.';
+    $('#freeDoneP').textContent = 'I have ' + shop + ' and I’ll text ' + pretty(d) + ' within 48 hours. Nothing to pay until it’s live. If I need your prices, I’ll ask you there.';
     ask.hidden = true; done.hidden = false; done.focus({ preventScroll: true });
   });
   $$('[data-try]').forEach(n => n.addEventListener('click', () => track('DemoTap', { demo: n.dataset.try })));
