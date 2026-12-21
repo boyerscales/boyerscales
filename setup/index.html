@@ -489,7 +489,7 @@
 
   <section class="panel done" id="done" aria-live="polite" tabindex="-1">
     <h2>Got it. Your setup is in.</h2>
-    <p class="sub">Elijah builds your setup and texts you the live link, usually within 48 hours. You only pay when it's live.</p>
+    <p class="sub">I build your setup and text you the live link, usually within 48 hours. You only pay when it's live.</p>
     <div class="vid" id="vidBox" hidden>
       <p class="t">One thing to do now: set up your blue texts</p>
       <p class="s" id="vidSub">Do this on the iPhone you text customers from.</p>
@@ -820,11 +820,10 @@
     if (b.travel_miles) ensureOption($('#travel'), b.travel_miles, 'Up to ' + b.travel_miles + ' miles');
     if (list(b.areas).length) set('areas', b.areas.join(', '));
     set('ig', b.instagram); set('site', b.website); set('fbPage', b.facebook_page); set('google', b.google_name);
-    if (Array.isArray(d.sizes)){
-      $('#sizeRows').innerHTML = '';
-      setRadio('bySize', d.sizes.length ? 'yes' : 'no');
-      d.sizes.forEach(function(s){ addSize(s.name, s.add); });
-    }
+    if (Array.isArray(d.sizes) && d.sizes.length){ $('#sizeRows').innerHTML = ''; d.sizes.forEach(function(s){ addSize(s.name, s.add); }); }
+    if (Array.isArray(d.size_rows) && d.size_rows.length){ $('#sizeRows').innerHTML = ''; d.size_rows.forEach(function(s){ addSize(s.name, s.add); }); }
+    // Only an answer someone gave sets this. An empty list from a preview means unknown, not one price.
+    if (d.by_size === 'yes' || d.by_size === 'no') setRadio('bySize', d.by_size); else if (list(d.sizes).length) setRadio('bySize', 'yes');
     if (list(d.services).length){ $('#svcRows').innerHTML = ''; d.services.forEach(addSvc); }
     if (list(d.addons).length){ $('#addonRows').innerHTML = ''; d.addons.forEach(addAddon); }
     if (Array.isArray(d.quote_only)) set('quoteOnly', d.quote_only.filter(Boolean).join(', '));
@@ -853,8 +852,10 @@
     if (dms.ig_professional) setRadio('igPro', dms.ig_professional);
     if ('use_instagram_photos' in br) $('#useIg').checked = br.use_instagram_photos !== false;
     set('accent', br.accent || br.colors); set('about', br.about);
-    if (dm.status){ setRadio('dom', dm.status === 'own' ? (dm.access === 'someone_else' || dm.who_controls ? 'other' : 'me') : dm.status); }
-    set('domain', dm.name); if (dm.registrar) ensureOption($('#registrar'), dm.registrar); set('holder', dm.who_controls);
+    // access says who controls it. A bot row may only have who_controls, a name, which means someone else.
+    var other = dm.access ? dm.access === 'someone_else' : !!(dm.who_controls && dm.who_controls !== 'owner');
+    if (dm.status) setRadio('dom', dm.status === 'own' ? (other ? 'other' : 'me') : dm.status);
+    set('domain', dm.name); if (dm.registrar) ensureOption($('#registrar'), dm.registrar); if (other) set('holder', dm.who_controls);
     if (list(dm.wants).length) set('wants', dm.wants.join('\n'));
     if (d.consent){ $('#smsOk').checked = !!d.consent.sms; $('#termsOk').checked = !!d.consent.terms; }
     set('notes', d.notes);
@@ -881,7 +882,8 @@
         travel_miles: mode === 'mobile' || mode === 'both' ? +$('#travel').value : 0,
         areas: v('areas') ? v('areas').split(/\s*,\s*/).filter(Boolean) : []
       },
-      services: services(), sizes: sizes(), addons: addons(),
+      services: services(), sizes: sizes(), addons: addons(), by_size: radio('bySize') || null,
+      size_rows: $$('#sizeRows .row2').map(function(r, i){ return { name: $('.name', r).value.trim(), add: i === 0 ? 0 : num($('.add', r).value) }; }),
       quote_only: v('quoteOnly') ? v('quoteOnly').split(/\s*,\s*/).filter(Boolean) : [],
       hours: getHours(),
       booking: {
@@ -978,6 +980,10 @@
         if (num($('.price', rows[i]).value) == null) return fail(step, 'Add a price for ' + n + '. If it changes, put the lowest and check "Starting price".', $('.price', rows[i]));
         if (!$('.mins', rows[i]).value && rows[i].dataset.book !== 'no') return fail(step, 'Pick about how long ' + n + ' takes, so the calendar books the right amount of time.', $('.mins', rows[i]));
       }
+    }
+    if (k === 'services'){
+      var ad = $$('#addonRows .row3').filter(function(r){ return $('.name', r).value.trim(); });
+      for (var q = 0; q < ad.length; q++){ if (num($('.price', ad[q]).value) == null) return fail(step, 'Add a price for ' + $('.name', ad[q]).value.trim() + '. If it varies, put the lowest. Or remove it.', $('.price', ad[q])); }
     }
     if (k === 'hours'){
       var on = dayRows().filter(function(r){ return $('.on', r).checked; });
@@ -1079,6 +1085,7 @@
       }),
       addons: list(j.addons).map(function(a){ var m = /^(.*?)\s*\(([^)]*)\)\s*$/.exec(a.label || ''), o = { name: m ? m[1] : a.label, price: a.price, minutes: a.minutes || 0 }; if (m) o.note = m[2]; return o; }),
       hours: hours,
+      brand: { accent: /^#[0-9a-f]{6}$/i.test(j.accent || '') ? j.accent.toLowerCase() : undefined },
       booking: { lead_hours: j.leadHours || undefined, horizon_days: j.horizonDays || undefined, deposit: j.deposit ? { on: true, amount: j.deposit } : undefined }
     };
   }
@@ -1108,12 +1115,15 @@
   function loadPrefill(){
     if (!slug) return Promise.resolve(null);
     $('#loading').hidden = false;
-    var pre = getJson('/setup/prefill/' + encodeURIComponent(slug) + '.json', { cache: 'no-cache' });
-    var dash = getJson(DASH + '/api/public/schedule/' + encodeURIComponent(slug), { credentials: 'omit', cache: 'no-store' });
-    var bot = getJson(RPC, { method: 'POST', headers: { apikey: KEY, Authorization: 'Bearer ' + KEY, 'Content-Type': 'application/json' }, body: JSON.stringify({ p_slug: slug }) });
-    return timed(Promise.all([pre, dash, bot]), 5000).then(function(r){
-      r = r || [null, null, null];
-      var p = r[0] && r[0].v === 5 ? r[0] : null, dj = fromDash(r[1], p && p.sizes), b = r[2] && typeof r[2] === 'object' && r[2].v === 5 ? r[2] : null;
+    // Each source gets its own time limit, so one slow server never costs the others.
+    var pre = timed(getJson('/setup/prefill/' + encodeURIComponent(slug) + '.json', { cache: 'no-cache' }), 4000);
+    var dash = timed(getJson(DASH + '/api/public/schedule/' + encodeURIComponent(slug), { credentials: 'omit', cache: 'no-store' }), 4000);
+    var bot = timed(getJson(RPC, { method: 'POST', headers: { apikey: KEY, Authorization: 'Bearer ' + KEY, 'Content-Type': 'application/json' }, body: JSON.stringify({ p_slug: slug }) }), 4000);
+    return Promise.all([pre, dash, bot]).then(function(r){
+      var p = r[0] && r[0].v === 5 ? r[0] : null;
+      // A preview's button color is often ivory or near black on purpose. That's not a brand color, so it isn't offered.
+      if (p && p.brand && /^#[0-9a-f]{6}$/i.test(p.brand.accent || '')){ var hx = p.brand.accent, lum = [1, 3, 5].reduce(function(t, i){ return t + parseInt(hx.substr(i, 2), 16); }, 0) / 765; if (lum > .85 || lum < .12) p.brand.accent = null; }
+      var dj = fromDash(r[1], p && p.sizes), b = r[2] && typeof r[2] === 'object' && r[2].v === 5 ? r[2] : null;
       if (p) prefillSources.push('preview'); if (dj) prefillSources.push('dashboard'); if (b) prefillSources.push('bot');
       prefilledFrom = p || dj ? 'preview' : (b ? 'research' : 'none');
       $('#loading').hidden = true;
@@ -1126,8 +1136,8 @@
   function pickVideo(major, vlist){
     var ok = list(vlist).filter(function(x){ return x && typeof x.major === 'number' && /^https:\/\//.test(x.url || ''); }).sort(function(a, b){ return b.major - a.major; });
     var hit = ok.find(function(x){ return x.major === major; }) || ok.find(function(x){ return x.major < major; }) || (ok.length ? ok[ok.length - 1] : null);
-    if (hit) return hit.url;
-    return major >= 27 ? VIDEO_FALLBACK[27] : VIDEO_FALLBACK[26];
+    if (hit) return { url: hit.url, major: hit.major };
+    return major >= 27 ? { url: VIDEO_FALLBACK[27], major: 27 } : { url: VIDEO_FALLBACK[26], major: 26 };
   }
 
   /* ---------- Start ---------- */
@@ -1162,7 +1172,7 @@
       owner_name: (d.owner.first + ' ' + d.owner.last).trim().slice(0, 120), business_name: b.name.slice(0, 160), mobile: d.owner.cell.slice(0, 40),
       city: (b.city + (b.state ? ', ' + b.state : '')).slice(0, 160),
       travel: (b.service_mode === 'shop' ? 'Shop only' : 'Up to ' + b.travel_miles + ' miles').slice(0, 80),
-      services: d.services, job_minutes: svc0 && svc0.minutes >= 15 ? svc0.minutes : null,
+      services: d.services, job_minutes: svc0 && svc0.minutes >= 15 && svc0.minutes <= 1440 ? svc0.minutes : null,
       work_days: on.map(function(k){ return DAYNUM[k]; }).sort(), open_at: opens[0] || null, close_at: closes[closes.length - 1] || null,
       instagram: b.instagram || null, website: b.website || null, google_name: b.google_name || null,
       notes: d.notes || null, sms_consent: d.consent.sms,
@@ -1183,7 +1193,7 @@
     var d = row.details;
     if (d.texts.video){
       $('#vid').src = d.texts.video; $('#vidLink').href = d.texts.video;
-      $('#vidSub').textContent = 'Made for iOS ' + d.texts.ios_major + '. Do this on the iPhone you text customers from.';
+      $('#vidSub').textContent = (d.texts.video_major === d.texts.ios_major ? 'Made for iOS ' + d.texts.ios_major + '.' : 'The closest video to your iOS ' + d.texts.ios_version + '.') + ' Do this on the iPhone you text customers from.';
       $('#vidBox').hidden = false;
     }
     if (d.ads.daily_budget) $('#doneAds').textContent = 'Once your setup is live, I build your Meta ads from your own photos and prices. You pay Meta directly, about ' + money(d.ads.daily_budget) + ' a day.';
@@ -1208,21 +1218,26 @@
       btn.textContent = 'Sending...';
       var d = collect();
       return (d.texts.ios_major ? timed(videoList, 2500) : Promise.resolve(null)).then(function(vl){
-        if (d.texts.mode === 'blue' && d.texts.ios_major) d.texts.video = pickVideo(d.texts.ios_major, vl);
+        if (d.texts.mode === 'blue' && d.texts.ios_major){ var pv = pickVideo(d.texts.ios_major, vl); d.texts.video = pv.url; d.texts.video_major = pv.major; }
         var row = buildRow(d, sent.res, sent.batch);
-        // The dashboard endpoint saves the shop to People and alerts Elijah's phone right away.
-        if (!sent.alerted) try {
-          sent.alerted = true;
-          fetch(ALERT_API, { method: 'POST', keepalive: true, headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ shop: ('Setup form: ' + row.business_name).slice(0, 80), phone: digits(row.mobile).slice(-10), source: row.source.slice(0, 40) }) });
-        } catch (_) {}
         return fetch(API, { method: 'POST', headers: { 'Content-Type': 'application/json', apikey: KEY, Authorization: 'Bearer ' + KEY, Prefer: 'return=minimal' }, body: JSON.stringify(row) })
-          .then(function(r){ if (!r.ok) throw new Error(r.status); finish(row); });
+          .then(function(r){
+            if (!r.ok){ var e = new Error(r.status); e.status = r.status; throw e; }
+            // Only once the row is saved: the dashboard endpoint saves the shop to People and alerts Elijah's phone.
+            if (!sent.alerted) try {
+              sent.alerted = true;
+              fetch(ALERT_API, { method: 'POST', keepalive: true, headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ shop: ('Setup form: ' + row.business_name).slice(0, 80), phone: digits(row.mobile).slice(-10), source: row.source.slice(0, 40) }) });
+            } catch (_) {}
+            finish(row);
+          });
       });
-    }).catch(function(){
+    }).catch(function(e){
       btn.disabled = false; btn.textContent = 'Send it';
+      var rejected = e && e.status >= 400 && e.status < 500;
       // The text fallback carries the shop name only. Never the EIN or the address.
       var body = 'Hey Elijah, the setup form didn\'t go through for ' + (v('biz') || 'my shop') + '. Can I send you my info here?';
-      err.innerHTML = 'That didn\'t go through on my end. Your answers are still saved here, so try once more, or <a href="sms:' + ELIJAH + '?&body=' + encodeURIComponent(body) + '">text me instead</a>.';
+      err.innerHTML = (rejected ? 'Something in the form didn\'t save on my end, and trying again won\'t fix it. Your answers are still saved here. ' : 'That didn\'t go through on my end. Your answers are still saved here, so try once more, or ') +
+        '<a href="sms:' + ELIJAH + '?&body=' + encodeURIComponent(body) + '">' + (rejected ? 'Text me and I\'ll sort it out' : 'text me instead') + '</a>.';
     });
   });
 })();
