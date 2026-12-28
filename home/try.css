@@ -314,3 +314,5 @@ html.lock .bar{opacity:0;visibility:hidden}
 }
 .qa-go{margin-top:14px;display:grid}.qa-go .btn{width:100%}
 @media (min-width:900px){.qa-go{justify-items:start}.qa-go .btn{width:auto}}
+/* One offer, one price card. */
+@media (min-width:900px){.price.one{grid-template-columns:minmax(0,760px)}}
