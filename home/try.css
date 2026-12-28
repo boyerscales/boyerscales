@@ -52,6 +52,14 @@ h1,h2,h3{font-weight:800;letter-spacing:-.03em;line-height:1.06;text-wrap:balanc
 .top::after{content:"";position:absolute;left:0;right:0;top:100%;height:28px;pointer-events:none;background:linear-gradient(180deg,rgb(var(--top) / .46),rgb(var(--top) / 0))}
 .brand svg{height:27px;width:auto;display:block;margin-top:5px;filter:drop-shadow(0 1px 7px rgba(7,11,20,.5))}
 .brand .arrow{stroke:var(--go)}
+/* The dashboard link beside the header button: its name on wider screens, just the icon on a phone. */
+.top-acts{display:flex;align-items:center;gap:8px;flex:none}
+.top-dash{display:inline-flex;align-items:center;justify-content:center;gap:8px;min-height:40px;min-width:40px;border-radius:12px;color:#fff;font-weight:600;font-size:14.5px;text-decoration:none;transition:background .2s}
+.top-dash:hover{background:rgba(255,255,255,.1)}
+@media (max-width:519px){.top-dash span{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)}}
+@media (min-width:520px){.top-dash{padding:0 13px}.top-dash svg{display:none}}
+@media (max-width:429px){.brand svg{height:clamp(17px,6vw,27px)}}
+@media (max-width:349px){.top-dash{display:none}}
 
 /* ---------- hero: the product in one phone ---------- */
 main{max-width:1120px;margin:0 auto;padding:0 16px}
