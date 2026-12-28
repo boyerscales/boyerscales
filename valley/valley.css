@@ -41,6 +41,13 @@ h1,h2,h3{font-weight:800;letter-spacing:-.03em;line-height:1.08;text-wrap:balanc
 .top{position:sticky;top:0;z-index:20;display:flex;align-items:center;justify-content:space-between;gap:12px;padding:11px max(16px,calc((100% - 760px)/2 + 16px));
   background:linear-gradient(180deg,rgb(var(--top)) 0%,rgb(var(--top) / .72) 45%,rgb(var(--top) / .46) 100%);-webkit-backdrop-filter:blur(16px);backdrop-filter:blur(16px)}
 .brand img{height:22px;width:auto}
+/* The dashboard link beside the header button: its name on wider screens, just the icon on a phone. */
+.top-acts{display:flex;align-items:center;gap:8px;flex:none}
+.top-dash{display:inline-flex;align-items:center;justify-content:center;gap:8px;min-height:40px;min-width:40px;border-radius:12px;color:#fff;font-weight:600;font-size:14.5px;text-decoration:none;transition:background .2s}
+.top-dash:hover{background:rgba(255,255,255,.1)}
+@media (max-width:519px){.top-dash span{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)}}
+@media (min-width:520px){.top-dash{padding:0 13px}.top-dash svg{display:none}}
+@media (max-width:379px){.brand img{height:19px}}
 
 main{max-width:760px;margin:0 auto;padding:0 16px}
 section{margin-top:18px}
