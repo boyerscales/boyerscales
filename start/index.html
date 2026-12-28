@@ -150,6 +150,13 @@
     <p class="fine">Haven't signed up yet? <a href="https://boyerscales.com/#how">Start here: see how it works</a>.</p>
   </section>
 
+  <section class="panel" id="paidDone" hidden aria-labelledby="h-paid">
+    <h2 id="h-paid">Payment received. You're switched on.</h2>
+    <p class="sub">Your page and your texts are already running, so there's nothing left to fill out. I'll text you today about what's next.</p>
+    <p class="contact-line">Need anything? Text me at <a href="sms:+19167082759">(916) 708-2759</a>.</p>
+    <p class="fine">Page not set up yet? <button type="button" id="needSetup" style="font:inherit;background:none;border:0;padding:0;text-decoration:underline;cursor:pointer;color:inherit">Finish your setup here</button>.</p>
+  </section>
+
   <form id="startForm" novalidate hidden>
     <section class="panel" aria-labelledby="h-biz">
       <h2 id="h-biz">Your business</h2>
@@ -331,7 +338,10 @@
     check('session_id=' + encodeURIComponent(sid)).then(function(j){
       if (j.unavailable || j.error) return showForm({ verified: false });
       if (!j.ok) return showGate();
-      sessionId = j.session_id; showForm({ verified: true, email: j.email, name: j.name, phone: j.phone, business: j.business });
+      // Since Dec 26 2026 people pay after their page is live, so the setup form is only a fallback here.
+      sessionId = j.session_id;
+      $('#checking').hidden = true; $('#intro').hidden = true; $('#paidDone').hidden = false;
+      $('#needSetup').addEventListener('click', function(){ $('#paidDone').hidden = true; $('#intro').hidden = false; showForm({ verified: true, email: j.email, name: j.name, phone: j.phone, business: j.business }); });
     });
   } else showGate();
 
