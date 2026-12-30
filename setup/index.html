@@ -14,7 +14,7 @@
 <link href="https://fonts.googleapis.com/css2?family=Geist:wght@400;500;600;700&family=Geist+Mono:wght@400;500&display=swap" rel="stylesheet">
 <link rel="stylesheet" href="/home/tour.css?v=20261114a">
 <style>
-  html,body{overflow-x:hidden}
+  html,body{overflow-x:clip}
   .start{max-width:720px;margin:0 auto;padding:32px var(--gutter) 80px}
   .start h1{font-size:clamp(30px,5.2vw,48px)}
   .start .lede{margin-top:14px}
@@ -134,6 +134,21 @@
   .next li p{margin:0}
   .contact-line{margin-top:20px;font-size:15px;color:var(--muted)}
   .contact-line a{color:var(--ink);white-space:nowrap}
+  .rev{display:grid;gap:0;margin:0 0 20px;border:1px solid var(--line-2);border-radius:14px;background:#fff;overflow:hidden}
+  .rev .r{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:4px 12px;padding:14px 16px;border-top:1px solid var(--line)}
+  .rev .r:first-child{border-top:0}
+  .rev .r b{font-size:14px;color:var(--muted);font-weight:600}
+  .rev .r .v{grid-column:1;font-size:15.5px;line-height:1.5;overflow-wrap:anywhere}
+  .rev .r .v div{display:flex;justify-content:space-between;gap:12px}
+  .rev .r .v div span + span{white-space:nowrap;text-align:right}
+  .rev .r .miss{color:#b42318}
+  .rev .r button{grid-column:2;grid-row:1 / span 2;align-self:center;border:1px solid var(--line-2);background:#fff;border-radius:10px;font:inherit;font-size:14.5px;font-weight:600;color:var(--ink);cursor:pointer;min-height:44px;padding:0 14px}
+  .len{display:grid;grid-template-columns:minmax(0,1fr) 128px;gap:12px;align-items:center;font-size:15px;margin-top:8px}
+  details.more{border-top:1px solid var(--line);padding:4px 0}
+  details.more summary{cursor:pointer;font-weight:600;font-size:16px;padding:12px 0;min-height:44px}
+  details.more[open] summary{margin-bottom:6px}
+  .extras{margin-top:28px}
+  .extras-ok{margin-top:24px;font-weight:600}
   [hidden]{display:none!important}
 
   @media (max-width:640px){
@@ -159,35 +174,43 @@
 <main class="start" id="main">
   <section id="intro">
     <h1>Let's finish your setup.</h1>
-    <p class="lede">Check what I have, fix anything that's off and fill in the rest. It saves as you go, so you can stop and come back on this phone.</p>
+    <p class="lede" id="lede">A few short screens. It saves as you go, so you can stop and come back on this phone.</p>
     <p class="prefill" id="prefill" hidden></p>
     <p class="loading" id="loading" hidden>Getting what I already have for your shop...</p>
     <div class="prog" id="prog" aria-live="polite">
-      <div class="prog-text"><b id="progName">Your shop</b><span id="progNum">Step 1 of 8</span></div>
+      <div class="prog-text"><b id="progName">Your shop</b><span id="progNum"></span></div>
       <div class="prog-bar"><i id="progFill"></i></div>
     </div>
   </section>
 
   <form id="form" novalidate>
 
+    <!-- Review: only when I already have their services. Replaces shop, services and hours. -->
+    <section class="panel step" data-step="review" data-name="Check this" aria-labelledby="h0s">
+      <h2 id="h0s">Here's what I have</h2>
+      <p class="sub" id="revSub">Tap Change on anything that's off.</p>
+      <div class="rev" id="rev"></div>
+      <div id="revAsk"></div>
+      <div class="f" id="lenF" hidden>
+        <span class="lab" id="len-lab">About how long does a job take you?</span>
+        <span class="hint" style="margin-top:-4px">So the calendar holds enough time. Tap one to set them all, then fix any that's different.</span>
+        <div class="chips" id="lenAll" role="group" aria-labelledby="len-lab"></div>
+        <div id="lenRows"></div>
+      </div>
+      <div class="navrow"><button type="button" class="btn btn-ink nextbtn">Looks right</button></div>
+      <p class="err" role="alert"></p>
+    </section>
+
     <!-- 1. Your shop -->
-    <section class="panel step on" data-step="shop" data-name="Your shop" aria-labelledby="h1s">
+    <section class="panel step" data-step="shop" data-name="Your shop" aria-labelledby="h1s">
       <h2 id="h1s">Your shop</h2>
-      <p class="sub">The basics customers see, and how I reach you.</p>
+      <p class="sub">The basics customers see.</p>
       <div class="f"><label for="biz">Shop name</label><input id="biz" autocomplete="organization" maxlength="160"><span class="hint">Spelled the way customers know you.</span></div>
       <div class="grid2">
-        <div class="f"><label for="first">Your first name</label><input id="first" autocomplete="given-name" maxlength="60"></div>
-        <div class="f"><label for="last">Last name</label><input id="last" autocomplete="family-name" maxlength="60"></div>
+        <div class="f" id="cityF"><label for="city">City you work out of</label><input id="city" autocomplete="address-level2" placeholder="Elk Grove" maxlength="120"></div>
+        <div class="f" id="stateF"><label for="state">State</label><select id="state" class="st" autocomplete="address-level1"><option value="">Pick one</option></select></div>
       </div>
-      <div class="grid2">
-        <div class="f"><label for="cell">Your cell</label><input id="cell" type="tel" inputmode="tel" autocomplete="tel" placeholder="(916) 555-0123" maxlength="20"><span class="hint">You get a text here every time someone books.</span></div>
-        <div class="f"><label for="email">Email</label><input id="email" type="email" inputmode="email" autocomplete="email" autocapitalize="off" placeholder="you@gmail.com" maxlength="120"><span class="hint">This becomes your dashboard login.</span></div>
-      </div>
-      <div class="grid2">
-        <div class="f"><label for="city">City you work out of</label><input id="city" autocomplete="address-level2" placeholder="Elk Grove" maxlength="120"></div>
-        <div class="f"><label for="state">State</label><select id="state" class="st" autocomplete="address-level1"><option value="">Pick one</option></select></div>
-      </div>
-      <div class="f">
+      <div class="f" id="modeF">
         <span class="lab" id="mode-lab">Where do you do the work?</span>
         <div class="chips" role="radiogroup" aria-labelledby="mode-lab">
           <label><input type="radio" name="mode" value="mobile"><span>I go to the customer</span></label>
@@ -195,21 +218,16 @@
           <label><input type="radio" name="mode" value="both"><span>Both</span></label>
         </div>
       </div>
-      <div class="f" data-show="mode:shop,both" hidden><label for="shopAddr">Shop address</label><input id="shopAddr" autocomplete="off" placeholder="123 Main St, Elk Grove" maxlength="240"><span class="hint">This one shows on your site so customers can find you.</span></div>
+      <div class="f" id="shopAddrF" data-show="mode:shop,both" hidden><label for="shopAddr">Shop address</label><input id="shopAddr" autocomplete="off" placeholder="123 Main St, Elk Grove" maxlength="240"><span class="hint">This one shows on your site so customers can find you.</span></div>
       <div class="grid2" data-show="mode:mobile,both" hidden>
-        <div class="f"><label for="travel">How far you'll drive</label>
+        <div class="f" id="travelF" data-show="mode:mobile,both" hidden><label for="travel">How far you'll drive</label>
           <select id="travel"><option value="10">Up to 10 miles</option><option value="15">Up to 15 miles</option><option value="20" selected>Up to 20 miles</option><option value="25">Up to 25 miles</option><option value="40">Up to 40 miles</option><option value="60">60 miles or more</option></select></div>
         <div class="f"><label for="areas">Cities you cover <span class="opt">(optional)</span></label><input id="areas" placeholder="Elk Grove, Sacramento, Galt" maxlength="300"></div>
       </div>
       <div class="grid2">
         <div class="f"><label for="ig">Instagram <span class="opt">(if any)</span></label><input id="ig" placeholder="@yourshop" autocapitalize="off" autocomplete="off" maxlength="80"></div>
-        <div class="f"><label for="site">Website you have now <span class="opt">(if any)</span></label><input id="site" inputmode="url" autocapitalize="off" autocomplete="off" placeholder="yourshop.com" maxlength="300"></div>
       </div>
-      <div class="grid2">
-        <div class="f"><label for="fbPage">Facebook page <span class="opt">(if any)</span></label><input id="fbPage" autocapitalize="off" autocomplete="off" placeholder="Page name or link" maxlength="200"></div>
-        <div class="f"><label for="google">Name on Google Maps <span class="opt">(if listed)</span></label><input id="google" autocomplete="off" maxlength="200"><span class="hint">So happy customers get sent to your Google reviews.</span></div>
-      </div>
-      <div class="navrow"><button type="button" class="btn btn-ink nextbtn">Next</button></div>
+      <div class="navrow"><button type="button" class="btn btn-line back">Back</button><button type="button" class="btn btn-ink nextbtn">Next</button></div>
       <p class="err" role="alert"></p>
     </section>
 
@@ -218,7 +236,12 @@
       <h2 id="h2s">Services and prices</h2>
       <p class="sub" id="svcSub">What you sell, what it costs and how long it takes. These go on your booking page exactly like this.</p>
 
-      <div class="f">
+      <div class="f" id="atF">
+        <label class="check-inline"><input type="checkbox" id="pricesAtOn"><span>My prices are already online. Copy them from there.</span></label>
+        <div id="pricesAtBox" hidden style="margin-top:8px"><label for="pricesAt" class="lab">Where are they?</label><input id="pricesAt" autocapitalize="off" autocomplete="off" placeholder="My Instagram highlights, or yourshop.com" maxlength="200" style="margin-top:7px"><span class="hint">I text you the list to check before anything goes live.</span></div>
+      </div>
+      <div id="svcBody">
+      <div class="f" id="sizeQ">
         <span class="lab" id="sz-lab">Do your prices change with the size of the car?</span>
         <div class="chips" role="radiogroup" aria-labelledby="sz-lab">
           <label><input type="radio" name="bySize" value="yes"><span>Yes</span></label>
@@ -238,41 +261,27 @@
         <button type="button" class="linkbtn" id="addSvc">+ Add a service</button>
       </div>
 
-      <h3>Add-ons</h3>
+      <details class="more" id="addonBox"><summary>Add-ons and quote-only jobs <span class="opt">(optional)</span></summary>
       <p class="sub">Extras a customer can add to a job, like pet hair, odor removal or headlights.</p>
       <div class="f">
         <div id="addonRows"></div>
         <button type="button" class="linkbtn" id="addAddon">+ Add an add-on</button>
       </div>
       <div class="f"><label for="quoteOnly">Anything you only quote after seeing the car? <span class="opt">(optional)</span></label><input id="quoteOnly" placeholder="Paint correction, ceramic coating" maxlength="300"><span class="hint">Customers send photos for these instead of booking a time.</span></div>
+      </details>
+      </div>
 
       <div class="navrow"><button type="button" class="btn btn-line back">Back</button><button type="button" class="btn btn-ink nextbtn">Next</button></div>
       <p class="err" role="alert"></p>
     </section>
 
     <!-- 3. Hours and booking rules -->
-    <section class="panel step" data-step="hours" data-name="Hours and booking" aria-labelledby="h3s">
-      <h2 id="h3s">Hours and booking rules</h2>
+    <section class="panel step" data-step="hours" data-name="Your hours" aria-labelledby="h3s">
+      <h2 id="h3s">Your hours</h2>
       <p class="sub">When customers can book you online. Tap a day to turn it on or off.</p>
       <div class="f" id="hoursF">
         <div id="days"></div>
       </div>
-      <div class="grid3">
-        <div class="f"><label for="lead">Soonest someone can book</label>
-          <select id="lead"><option value="2">2 hours ahead</option><option value="12">12 hours ahead</option><option value="24" selected>The day before</option><option value="48">2 days ahead</option><option value="72">3 days ahead</option></select></div>
-        <div class="f"><label for="maxJobs">Most jobs a day</label>
-          <select id="maxJobs"><option value="1">1</option><option value="2" selected>2</option><option value="3">3</option><option value="4">4</option><option value="5">5</option><option value="6">6</option><option value="0">No limit</option></select></div>
-        <div class="f"><label for="horizon">Book how far out</label>
-          <select id="horizon"><option value="14">2 weeks</option><option value="30" selected>30 days</option><option value="60">60 days</option><option value="90">90 days</option></select></div>
-      </div>
-      <div class="f">
-        <span class="lab" id="dep-lab">Take a deposit to hold a booking?</span>
-        <div class="chips" role="radiogroup" aria-labelledby="dep-lab">
-          <label><input type="radio" name="deposit" value="no" checked><span>No</span></label>
-          <label><input type="radio" name="deposit" value="yes"><span>Yes</span></label>
-        </div>
-      </div>
-      <div class="f" data-show="deposit:yes" hidden><label for="depAmt">Deposit amount</label><div class="money"><input id="depAmt" inputmode="decimal" placeholder="25" maxlength="8"></div><span class="hint">Deposits go to your own Stripe account. I walk you through connecting it.</span></div>
       <div class="f">
         <span class="lab" id="pay-lab">How customers pay you <span class="opt">(pick any)</span></span>
         <div class="chips" role="group" aria-labelledby="pay-lab" id="payWays">
@@ -284,27 +293,25 @@
           <label><input type="checkbox" value="apple_pay"><span>Apple Pay</span></label>
         </div>
       </div>
-      <div class="f"><label for="cancel">Cancel and no-show rule <span class="opt">(optional)</span></label><textarea id="cancel" placeholder="24 hours notice to cancel, $50 fee for a no-show" maxlength="600"></textarea><span class="hint">Leave it blank and I'll write a standard one for you to approve.</span></div>
-      <div class="f">
-        <span class="lab" id="pc-lab">Where do your past customers' numbers live? <span class="opt">(pick any)</span></span>
-        <div class="chips" role="group" aria-labelledby="pc-lab" id="pastCust">
-          <label><input type="checkbox" value="My phone"><span>My phone</span></label>
-          <label><input type="checkbox" value="A spreadsheet"><span>A spreadsheet</span></label>
-          <label><input type="checkbox" value="A booking app"><span>A booking app</span></label>
-          <label><input type="checkbox" value="Nowhere yet"><span>Nowhere yet</span></label>
-        </div>
-        <span class="hint">For review asks and come-back texts later.</span>
-      </div>
       <div class="navrow"><button type="button" class="btn btn-line back">Back</button><button type="button" class="btn btn-ink nextbtn">Next</button></div>
       <p class="err" role="alert"></p>
     </section>
 
-    <!-- 4. Texts -->
-    <section class="panel step" data-step="texts" data-name="Your texts" aria-labelledby="h4s">
-      <h2 id="h4s">Your texts</h2>
-      <p class="sub">Customers get a confirmation when they book, reminders before the job and a review ask after.</p>
+    <!-- You: how to reach them and where their texts come from -->
+    <section class="panel step" data-step="you" data-name="You" aria-labelledby="h4s">
+      <h2 id="h4s">How I reach you</h2>
+      <p class="sub">You get a text at your cell every time someone books.</p>
+      <div class="grid2">
+        <div class="f"><label for="first">Your first name</label><input id="first" autocomplete="given-name" maxlength="60"></div>
+        <div class="f"><label for="last">Last name</label><input id="last" autocomplete="family-name" maxlength="60"></div>
+      </div>
+      <div class="grid2">
+        <div class="f"><label for="cell">Your cell</label><input id="cell" type="tel" inputmode="tel" autocomplete="tel" placeholder="(916) 555-0123" maxlength="20"></div>
+        <div class="f"><label for="email">Email</label><input id="email" type="email" inputmode="email" autocomplete="email" autocapitalize="off" placeholder="you@gmail.com" maxlength="120"><span class="hint">This becomes your dashboard login.</span></div>
+      </div>
       <div class="f">
-        <span class="lab" id="txt-lab">Where should those texts come from?</span>
+        <span class="lab" id="txt-lab">Where should your customer texts come from?</span>
+        <span class="hint" style="margin-top:-4px">Confirmations, reminders and review asks.</span>
         <div class="choices" role="radiogroup" aria-labelledby="txt-lab">
           <label><input type="radio" name="texts" value="blue"><span>Blue texts, from my own iPhone number<small>Customers see the same thread they already have with you. A short setup on your iPhone, with a video.</small></span></label>
           <label><input type="radio" name="texts" value="green"><span>Green texts, from a new business number<small>Works with any phone. Nothing to set up on your end.</small></span></label>
@@ -319,7 +326,7 @@
         </div>
       </div>
       <div id="iosBlock" hidden>
-        <div class="f" id="iosF"><label for="ios">Your exact iOS version</label><input id="ios" inputmode="decimal" autocomplete="off" placeholder="27.2" maxlength="8"><span class="hint">The setup screens changed between versions, so I send you the video made for yours.</span></div>
+        <div class="f" id="iosF"><label for="ios">Your iPhone's iOS version</label><input id="ios" inputmode="decimal" autocomplete="off" placeholder="27.2" maxlength="8"><span class="hint" id="iosHint">The setup screens changed between versions, so I send you the video made for yours.</span></div>
         <details class="how" id="howIos">
           <summary>How do I check?</summary>
           <p>Open <b>Settings</b>, tap <b>General</b>, then <b>About</b>. The number next to <b>iOS Version</b> is the one, like 27.2.</p>
@@ -338,33 +345,32 @@
             <text x="276" y="126" font-size="13" fill="#8e8e93" text-anchor="end" font-family="-apple-system,system-ui,sans-serif">iPhone</text>
           </svg>
         </details>
-        <label class="check-inline small" style="margin:12px 0 4px"><input type="checkbox" id="iosLater"><span>I can't check right now. I'll text you my version.</span></label>
+        <label class="check-inline small" id="iosLaterL" style="margin:12px 0 4px"><input type="checkbox" id="iosLater"><span>I can't check right now. I'll text you my version.</span></label>
       </div>
       <div class="navrow"><button type="button" class="btn btn-line back">Back</button><button type="button" class="btn btn-ink nextbtn">Next</button></div>
       <p class="err" role="alert"></p>
     </section>
 
-    <!-- 5. Business legal details -->
-    <section class="panel step" data-step="legal" data-name="Business details" aria-labelledby="h5s">
+    <!-- Business details, then send -->
+    <section class="panel step" data-step="send" data-name="Business details" aria-labelledby="h5s">
       <h2 id="h5s">Business details</h2>
-      <p class="sub">Needed so your texts always deliver, even as a backup. The phone companies ask every business for these. They never show on your site.</p>
+      <p class="sub">Last one. The phone companies ask every business for these before your texts can go out. They never show on your site.</p>
       <div class="f">
         <span class="lab" id="ent-lab">What kind of business is it?</span>
-        <div class="choices" role="radiogroup" aria-labelledby="ent-lab">
+        <div class="chips" role="radiogroup" aria-labelledby="ent-lab">
           <label><input type="radio" name="entity" id="entFirst" value="llc"><span>LLC</span></label>
-          <label><input type="radio" name="entity" value="corporation"><span>Corporation<small>Inc, Corp, or an S corp.</small></span></label>
+          <label><input type="radio" name="entity" value="sole_prop"><span>Just me, no LLC</span></label>
+          <label><input type="radio" name="entity" value="corporation"><span>Inc or Corp</span></label>
           <label><input type="radio" name="entity" value="partnership"><span>Partnership</span></label>
-          <label><input type="radio" name="entity" value="sole_prop"><span>Just me, no LLC<small>A sole proprietor. Working under your own name counts.</small></span></label>
           <label><input type="radio" name="entity" value="unsure"><span>Not sure</span></label>
         </div>
       </div>
       <div class="f"><label for="legalName" id="legalLab">Exact legal business name</label><input id="legalName" autocomplete="off" maxlength="160" placeholder="Your Shop Name LLC"><span class="hint" id="legalHint">Spelled the way it is on your IRS letter, with the LLC or Inc on the end.</span></div>
       <div class="f" id="einF"><label for="ein">EIN <span class="opt" id="einOpt" hidden>(if you have one)</span></label><input id="ein" inputmode="numeric" autocomplete="off" placeholder="12-3456789" maxlength="13"><span class="hint">The 9 digit tax number the IRS gave your business. It's on your IRS letter (the CP 575).</span></div>
       <label class="check-inline small" style="margin:-6px 0 18px"><input type="checkbox" id="einLater"><span>I don't have it on me. I'll text it to you.</span></label>
-      <div class="f"><label for="title">Your title</label>
-        <select id="title"><option>Owner</option><option>Managing member</option><option>President</option><option>CEO</option><option>Partner</option></select></div>
+      <input type="hidden" id="title" value="Owner">
       <h3>Business address</h3>
-      <p class="sub">Your home address is fine. It only goes on your texting registration.</p>
+      <p class="sub">Your home address is fine.</p>
       <div class="f"><label for="street">Street</label><input id="street" autocomplete="address-line1" maxlength="160"></div>
       <div class="f"><label for="street2">Apt, suite or unit <span class="opt">(optional)</span></label><input id="street2" autocomplete="address-line2" maxlength="80"></div>
       <div class="grid3">
@@ -372,14 +378,75 @@
         <div class="f"><label for="aState">State</label><select id="aState" class="st" autocomplete="address-level1"><option value="">Pick</option></select></div>
         <div class="f"><label for="zip">ZIP</label><input id="zip" inputmode="numeric" autocomplete="postal-code" maxlength="10"></div>
       </div>
-      <div class="navrow"><button type="button" class="btn btn-line back">Back</button><button type="button" class="btn btn-ink nextbtn">Next</button></div>
-      <p class="err" role="alert"></p>
+      <p class="price-line"><span id="priceSrc">Your price is the one from our chat.</span> You don't pay anything until I've finished it all, your page and your texts, and you like it. The setup is fully refundable for 30 days.</p>
+      <label class="check-inline" style="margin-bottom:12px"><input type="checkbox" id="smsOk"><span>BoyerScales can text me at my cell about my setup and my bookings. Message and data rates may apply. Reply STOP to opt out.</span></label>
+      <label class="check-inline"><input type="checkbox" id="termsOk"><span>I agree to the <a href="/termsconditions/" target="_blank" rel="noopener">terms</a> and <a href="/privacypolicy/" target="_blank" rel="noopener">privacy policy</a>.</span></label>
+      <div class="navrow"><button type="button" class="btn btn-line back">Back</button><button class="btn btn-ink" id="submitBtn" type="submit">Send it</button></div>
+      <p class="err" id="err" role="alert"></p>
     </section>
+  </form>
 
-    <!-- 6. Ads -->
-    <section class="panel step" data-step="ads" data-name="Ads" aria-labelledby="h6s">
-      <h2 id="h6s">Your ads</h2>
-      <p class="sub">I build and run your Meta ads on Facebook and Instagram. You pay Meta for the ads straight from your card, and I never touch that card. All of this is optional: skip anything you don't know and we sort it out after your page is live.</p>
+  <section class="panel done" id="done" aria-live="polite" tabindex="-1">
+    <h2 id="doneH">Got it. Your setup is in.</h2>
+    <p class="sub" id="doneSub">That's everything I need to start. I check it myself and text you the link to your page, and I aim for within 48 hours. You don't pay anything until I've finished it all and you like it.</p>
+    <div class="vid" id="vidBox" hidden>
+      <p class="t">When you have a minute: set up your blue texts</p>
+      <p class="s" id="vidSub">Do this on the iPhone you text customers from.</p>
+      <video id="vid" controls playsinline preload="metadata"></video>
+      <a id="vidLink" href="#" target="_blank" rel="noopener">Open the video in its own tab</a>
+    </div>
+    <div class="open-list" id="openList" hidden>
+      <p>Still open</p>
+      <ul id="openItems"></ul>
+    </div>
+    <ol class="next">
+      <li><b>First</b><p>You get a text with the link to your page.<span id="donePhotos" hidden> It has photos from your Instagram unless you send me others below.</span> Anything off, text back and it gets fixed before customers see it.</p></li>
+      <li><b>Then your texts</b><p id="doneTexts">I get your texts working and send you a test one.</p></li>
+      <li><b>When you like it</b><p>I send you the pay link at the price from our chat. Not before.</p></li>
+      <li><b>Your ads</b><p id="doneAds">Once your setup is live, I build your Meta ads from your own photos and prices. You pay Meta directly.</p></li>
+    </ol>
+    <p class="contact-line">Need to change something? Text me at <a id="textMe" href="sms:+19167082759">(916) 708-2759</a>.</p>
+
+    <p class="contact-line" id="newShop" hidden>Different shop? <a href="?again=1">Start a new setup</a>.</p>
+    <form id="extras" class="extras" novalidate>
+      <h3>Got a little more time?</h3>
+      <p class="sub">All of this is optional, and I can start without it. Open what you want and send it.</p>
+      <details class="more"><summary>Photos and logo</summary>
+      <div class="f drop">
+        <span class="lab">Your logo <span class="opt">(if you have one)</span></span>
+        <label><input type="file" id="fLogo" accept="image/*,application/pdf"><span class="pick">Add your logo</span></label>
+        <div class="thumbs" id="tLogo"></div>
+      </div>
+      <div class="f drop">
+        <span class="lab">Photos of your work <span class="opt">(up to 15)</span></span>
+        <label><input type="file" id="fPhotos" accept="image/*" multiple><span class="pick">Add photos</span></label>
+        <div class="thumbs" id="tPhotos"></div>
+        <span class="hint">Your best ones. Before and afters are great.</span>
+      </div>
+      <label class="check-inline" style="margin-bottom:18px"><input type="checkbox" id="useIg" checked><span>Use the photos on my Instagram too</span></label>
+      <div class="f"><label for="accent">Brand color <span class="opt">(optional)</span></label><input id="accent" autocomplete="off" placeholder="Red, or #d32f2f" maxlength="40"><span class="hint">Leave it blank and I take it from your logo.</span></div>
+      <div class="f"><label for="about">A few lines about you <span class="opt">(optional)</span></label><textarea id="about" placeholder="How long you've been detailing, what you're known for, insured or certified" maxlength="600"></textarea></div>
+
+      </details>
+      <details class="more"><summary>Your web address</summary>
+      <p class="sub">A domain is your web address, like yourshop.com. You never give me a password here.</p>
+      <div class="f">
+        <span class="lab" id="dom-lab">Do you have a domain?</span>
+        <div class="choices" role="radiogroup" aria-labelledby="dom-lab">
+          <label><input type="radio" name="dom" value="me"><span>Yes, and I can log in where I bought it</span></label>
+          <label><input type="radio" name="dom" value="other"><span>Yes, but someone else controls it<small>A friend, or whoever built your site.</small></span></label>
+          <label><input type="radio" name="dom" value="none"><span>No, I need one</span></label>
+          <label><input type="radio" name="dom" value="unsure"><span>Not sure</span></label>
+        </div>
+      </div>
+      <div class="f" data-show="dom:me,other,unsure" hidden><label for="domain">The domain</label><input id="domain" inputmode="url" autocapitalize="off" autocomplete="off" placeholder="yourshop.com" maxlength="120"></div>
+      <div class="f" data-show="dom:me" hidden><label for="registrar">Where you bought it</label>
+        <select id="registrar"><option value="">Pick one</option><option>GoDaddy</option><option>Namecheap</option><option>Squarespace</option><option>Wix</option><option>Cloudflare</option><option>Bluehost or HostGator</option><option>Other</option><option>Not sure</option></select></div>
+      <div class="f" data-show="dom:other" hidden><label for="holder">Who has it, and their number or email</label><input id="holder" autocomplete="off" maxlength="160" placeholder="My cousin Mike, (916) 555-0188"><span class="hint">I'll text you both the exact steps to hand it over.</span></div>
+      <div class="f" data-show="dom:none" hidden><label for="wants">Names you'd like, best first</label><textarea id="wants" placeholder="yourshopdetailing.com&#10;yourshopmobile.com" maxlength="400"></textarea><span class="hint">I check what's open and set it up for you.</span></div>
+      </details>
+      <details class="more"><summary>Ads</summary>
+      <p class="sub">I build and run your Meta ads on Facebook and Instagram. You pay Meta for the ads straight from your card, and I never touch that card.</p>
       <div class="f">
         <span class="lab" id="fba-lab">Are you an admin on your business's Facebook page?</span>
         <div class="chips" role="radiogroup" aria-labelledby="fba-lab">
@@ -430,83 +497,50 @@
         </div>
         <span class="help">On Instagram, Settings, then Account type and tools. Your DM assistant needs one. It's free to switch.</span>
       </div>
-      <div class="navrow"><button type="button" class="btn btn-line back">Back</button><button type="button" class="btn btn-ink nextbtn">Next</button></div>
-      <p class="err" role="alert"></p>
-    </section>
-
-    <!-- 7. Photos, brand and domain -->
-    <section class="panel step" data-step="brand" data-name="Photos and brand" aria-labelledby="h7s">
-      <h2 id="h7s">Photos and brand</h2>
-      <p class="sub">Your site is built from your own work. Send what you have now and text me the rest later.</p>
-      <div class="f drop">
-        <span class="lab">Your logo <span class="opt">(if you have one)</span></span>
-        <label><input type="file" id="fLogo" accept="image/*,application/pdf"><span class="pick">Add your logo</span></label>
-        <div class="thumbs" id="tLogo"></div>
+      </details>
+      <details class="more"><summary>Booking rules</summary>
+      <div class="grid3">
+        <div class="f"><label for="lead">Soonest someone can book</label>
+          <select id="lead"><option value="2">2 hours ahead</option><option value="12">12 hours ahead</option><option value="24" selected>The day before</option><option value="48">2 days ahead</option><option value="72">3 days ahead</option></select></div>
+        <div class="f"><label for="maxJobs">Most jobs a day</label>
+          <select id="maxJobs"><option value="1">1</option><option value="2" selected>2</option><option value="3">3</option><option value="4">4</option><option value="5">5</option><option value="6">6</option><option value="0">No limit</option></select></div>
+        <div class="f"><label for="horizon">Book how far out</label>
+          <select id="horizon"><option value="14">2 weeks</option><option value="30" selected>30 days</option><option value="60">60 days</option><option value="90">90 days</option></select></div>
       </div>
-      <div class="f drop">
-        <span class="lab">Photos of your work <span class="opt">(up to 15)</span></span>
-        <label><input type="file" id="fPhotos" accept="image/*" multiple><span class="pick">Add photos</span></label>
-        <div class="thumbs" id="tPhotos"></div>
-        <span class="hint">Your best ones. Before and afters are great.</span>
-      </div>
-      <label class="check-inline" style="margin-bottom:18px"><input type="checkbox" id="useIg" checked><span>Use the photos on my Instagram too</span></label>
-      <div class="f"><label for="accent">Brand color <span class="opt">(optional)</span></label><input id="accent" autocomplete="off" placeholder="Red, or #d32f2f" maxlength="40"><span class="hint">Leave it blank and I take it from your logo.</span></div>
-      <div class="f"><label for="about">A few lines about you <span class="opt">(optional)</span></label><textarea id="about" placeholder="How long you've been detailing, what you're known for, insured or certified" maxlength="600"></textarea></div>
-
-      <h3>Your web address</h3>
-      <p class="sub">A domain is your web address, like yourshop.com. You never give me a password here.</p>
       <div class="f">
-        <span class="lab" id="dom-lab">Do you have a domain?</span>
-        <div class="choices" role="radiogroup" aria-labelledby="dom-lab">
-          <label><input type="radio" name="dom" value="me"><span>Yes, and I can log in where I bought it</span></label>
-          <label><input type="radio" name="dom" value="other"><span>Yes, but someone else controls it<small>A friend, or whoever built your site.</small></span></label>
-          <label><input type="radio" name="dom" value="none"><span>No, I need one</span></label>
-          <label><input type="radio" name="dom" value="unsure"><span>Not sure</span></label>
+        <span class="lab" id="dep-lab">Take a deposit to hold a booking?</span>
+        <div class="chips" role="radiogroup" aria-labelledby="dep-lab">
+          <label><input type="radio" name="deposit" value="no" checked><span>No</span></label>
+          <label><input type="radio" name="deposit" value="yes"><span>Yes</span></label>
         </div>
       </div>
-      <div class="f" data-show="dom:me,other,unsure" hidden><label for="domain">The domain</label><input id="domain" inputmode="url" autocapitalize="off" autocomplete="off" placeholder="yourshop.com" maxlength="120"></div>
-      <div class="f" data-show="dom:me" hidden><label for="registrar">Where you bought it</label>
-        <select id="registrar"><option value="">Pick one</option><option>GoDaddy</option><option>Namecheap</option><option>Squarespace</option><option>Wix</option><option>Cloudflare</option><option>Bluehost or HostGator</option><option>Other</option><option>Not sure</option></select></div>
-      <div class="f" data-show="dom:other" hidden><label for="holder">Who has it, and their number or email</label><input id="holder" autocomplete="off" maxlength="160" placeholder="My cousin Mike, (916) 555-0188"><span class="hint">I'll text you both the exact steps to hand it over.</span></div>
-      <div class="f" data-show="dom:none" hidden><label for="wants">Names you'd like, best first</label><textarea id="wants" placeholder="yourshopdetailing.com&#10;yourshopmobile.com" maxlength="400"></textarea><span class="hint">I check what's open and set it up for you.</span></div>
-
-      <div class="navrow"><button type="button" class="btn btn-line back">Back</button><button type="button" class="btn btn-ink nextbtn">Next</button></div>
-      <p class="err" role="alert"></p>
-    </section>
-
-    <!-- 8. Send -->
-    <section class="panel step" data-step="send" data-name="Last step" aria-labelledby="h8s">
-      <h2 id="h8s">Last step</h2>
-      <div class="recap" id="recap"></div>
-      <p class="price-line">Your price is the one from our chat. You don't pay anything until I've finished it all, your page and your texts, and you like it. The setup is fully refundable for 30 days.</p>
+      <div class="f" data-show="deposit:yes" hidden><label for="depAmt">Deposit amount</label><div class="money"><input id="depAmt" inputmode="decimal" placeholder="25" maxlength="8"></div><span class="hint">Deposits go to your own Stripe account. I walk you through connecting it.</span></div>
+      <div class="f"><label for="cancel">Cancel and no-show rule <span class="opt">(optional)</span></label><textarea id="cancel" placeholder="24 hours notice to cancel, $50 fee for a no-show" maxlength="600"></textarea><span class="hint">Leave it blank and I'll write a standard one for you to approve.</span></div>
+      <div class="f">
+        <span class="lab" id="pc-lab">Where do your past customers' numbers live? <span class="opt">(pick any)</span></span>
+        <div class="chips" role="group" aria-labelledby="pc-lab" id="pastCust">
+          <label><input type="checkbox" value="My phone"><span>My phone</span></label>
+          <label><input type="checkbox" value="A spreadsheet"><span>A spreadsheet</span></label>
+          <label><input type="checkbox" value="A booking app"><span>A booking app</span></label>
+          <label><input type="checkbox" value="Nowhere yet"><span>Nowhere yet</span></label>
+        </div>
+        <span class="hint">For review asks and come-back texts later.</span>
+      </div>
+      </details>
+      <details class="more"><summary>Your links and anything else</summary>
+      <div class="grid2">
+        <div class="f"><label for="site">Website you have now <span class="opt">(if any)</span></label><input id="site" inputmode="url" autocapitalize="off" autocomplete="off" placeholder="yourshop.com" maxlength="300"></div>
+      </div>
+      <div class="grid2">
+        <div class="f"><label for="fbPage">Facebook page <span class="opt">(if any)</span></label><input id="fbPage" autocapitalize="off" autocomplete="off" placeholder="Page name or link" maxlength="200"></div>
+        <div class="f"><label for="google">Name on Google Maps <span class="opt">(if listed)</span></label><input id="google" autocomplete="off" maxlength="200"><span class="hint">So happy customers get sent to your Google reviews.</span></div>
+      </div>
       <div class="f"><label for="notes">Anything else I should know? <span class="opt">(optional)</span></label><textarea id="notes" placeholder="A deadline, or a service you don't want online" maxlength="2000"></textarea></div>
-      <label class="check-inline" style="margin-bottom:12px"><input type="checkbox" id="smsOk"><span>BoyerScales can text me at my cell about my setup and my bookings. Message and data rates may apply. Reply STOP to opt out.</span></label>
-      <label class="check-inline"><input type="checkbox" id="termsOk"><span>I agree to the <a href="/termsconditions/" target="_blank" rel="noopener">terms</a> and <a href="/privacypolicy/" target="_blank" rel="noopener">privacy policy</a>.</span></label>
-      <div class="navrow"><button type="button" class="btn btn-line back">Back</button><button class="btn btn-ink" id="submitBtn" type="submit">Send it</button></div>
-      <p class="err" id="err" role="alert"></p>
-    </section>
-  </form>
-
-  <section class="panel done" id="done" aria-live="polite" tabindex="-1">
-    <h2>Got it. Your setup is in.</h2>
-    <p class="sub">I build your setup and text you the live link, usually within 48 hours. You don't pay anything until I've finished it all and you like it.</p>
-    <div class="vid" id="vidBox" hidden>
-      <p class="t">One thing to do now: set up your blue texts</p>
-      <p class="s" id="vidSub">Do this on the iPhone you text customers from.</p>
-      <video id="vid" controls playsinline preload="metadata"></video>
-      <a id="vidLink" href="#" target="_blank" rel="noopener">Open the video in its own tab</a>
-    </div>
-    <div class="open-list" id="openList" hidden>
-      <p>Still open</p>
-      <ul id="openItems"></ul>
-    </div>
-    <ol class="next">
-      <li><b>Within 48 hours</b><p>You get a text with the link to your live setup: your site, booking, texts and dashboard.</p></li>
-      <li><b>You look it over</b><p>Anything off, text back and it gets fixed before customers see it.</p></li>
-      <li><b>When it's finished</b><p>Once your page is up, a test text has gone through and you like it, I send you the pay link at the price from our chat.</p></li>
-      <li><b>Your ads</b><p id="doneAds">Once your setup is live, I build your Meta ads from your own photos and prices. You pay Meta directly.</p></li>
-    </ol>
-    <p class="contact-line">Need to change something? Text me at <a id="textMe" href="sms:+19167082759">(916) 708-2759</a>.</p>
+      </details>
+      <div class="navrow"><button class="btn btn-ink" id="extrasBtn" type="submit">Send these too</button></div>
+      <p class="err" id="extrasErr" role="alert"></p>
+    </form>
+    <p class="extras-ok" id="extrasOk" role="status" hidden>Got those too. You're all set.</p>
   </section>
 </main>
 
@@ -522,7 +556,9 @@
    v5 contract in Plans/autopilot-2026-12-21/SPEC.md (filled_by "form"). /onboarding and /setup/details forward here.
    ?for=<slug> prefills from, in order (later wins): setup/prefill/<slug>.json (made from the preview page by
    _tools/setup-prefill.js), the dashboard's public schedule for that slug, and the bot's partial intake row
-   (get_setup_prefill RPC). Answers saved on this phone beat all three. */
+   (get_setup_prefill RPC). Answers saved on this phone beat all three.
+   Dec 30: when that prefill has their services, it is 3 screens (review, you, business details), else 5. Ads, photos,
+   domain and booking rules are asked after sending and land as a second row (form 'setup_extra'). */
 (function(){
   'use strict';
   var SB = 'https://ouyymntxbwamvuzfdnkc.supabase.co';
@@ -544,7 +580,7 @@
   var src = (qs.get('src') || '').replace(/[^\w.-]/g, '').slice(0, 60);
   var forRaw = (qs.get('for') || '').toLowerCase().replace(/[^a-z0-9._-]/g, '').slice(0, 60);
   var slug = ALIAS[forRaw] || forRaw;
-  var SAVE_KEY = 'bsSetupV5:' + (slug || 'any');
+  var SAVE_KEY = 'bsSetupV5:' + (slug || 'any'), SENT_KEY = 'bsSetupSent:' + (slug || 'any');
   var DAYS = [['mon', 'Mon'], ['tue', 'Tue'], ['wed', 'Wed'], ['thu', 'Thu'], ['fri', 'Fri'], ['sat', 'Sat'], ['sun', 'Sun']];
   var DAYNUM = { sun: 0, mon: 1, tue: 2, wed: 3, thu: 4, fri: 5, sat: 6 };
   var LENGTHS = [[30, '30 min'], [45, '45 min'], [60, '1 hour'], [90, '1.5 hours'], [120, '2 hours'], [150, '2.5 hours'], [180, '3 hours'], [240, '4 hours'], [300, '5 hours'], [360, '6 hours'], [480, 'All day']];
@@ -603,6 +639,7 @@
     dayRows().forEach(function(r){ o[r.dataset.day] = $('.on', r).checked ? { open: $('.open', r).value, close: $('.close', r).value } : null; });
     return o;
   }
+  var hoursKnown = false;
   setHours({ mon: { open: '08:00', close: '18:00' }, tue: { open: '08:00', close: '18:00' }, wed: { open: '08:00', close: '18:00' }, thu: { open: '08:00', close: '18:00' }, fri: { open: '08:00', close: '18:00' }, sat: { open: '08:00', close: '18:00' }, sun: null });
 
   /* ---------- Sizes, services, add-ons ---------- */
@@ -789,10 +826,11 @@
     $$('[data-show]').forEach(function(el){ el.hidden = !rule(el, 'data-show'); });
     $('#iosBlock').hidden = !iphone();
     $('#ios').disabled = $('#iosLater').checked;
+    var at = $('#pricesAtOn').checked; $('#pricesAtBox').hidden = !at; $('#svcBody').hidden = at; if (at && !v('pricesAt') && v('ig') && !refresh.seeded){ refresh.seeded = true; set('pricesAt', v('ig')); }
     var ent = radio('entity'), solo = ent === 'sole_prop';
     $('#legalLab').textContent = solo ? 'Your full legal name' : 'Exact legal business name';
     $('#legalName').placeholder = solo ? 'First and last name' : 'Your Shop Name LLC';
-    $('#legalHint').textContent = solo ? 'As it shows on your ID. If you file under a business name too, put it in the notes at the end.' : 'Spelled the way it is on your IRS letter, with the LLC or Inc on the end.';
+    $('#legalHint').textContent = solo ? 'As it shows on your ID. If you file under a business name too, text it to me after.' : 'Spelled the way it is on your IRS letter, with the LLC or Inc on the end.';
     $('#einOpt').hidden = !(solo || ent === 'unsure');
     $('#ein').disabled = $('#einLater').checked;
     $$('#days .day').forEach(function(r){ var on = $('.on', r).checked; $('.open', r).disabled = !on; $('.close', r).disabled = !on; });
@@ -808,6 +846,27 @@
   // The business address usually matches the shop's city and state.
   function seedAddress(){ if (!v('aCity')) set('aCity', v('city')); if (!v('aState')) set('aState', v('state')); }
 
+  // Instagram and Facebook's in-app browsers name the exact iOS version, Safari names its own, which matches it from 26 on.
+  function readPhone(){
+    var u = navigator.userAgent || '', m;
+    if (/Android/i.test(u)) return { phone: 'android' };
+    if (!/iPhone/.test(u)) return {};
+    m = /; iOS (\d{2})[_.](\d{1,2})/.exec(u) || /FBSV\/(\d{2})\.(\d{1,2})/.exec(u) || /Version\/(2[6-9]|3\d)\.(\d{1,2})/.exec(u);
+    return { phone: 'iphone', ios: m ? m[1] + '.' + m[2] : '' };
+  }
+  function seedPhone(){
+    var r = readPhone();
+    if (r.phone && !radio('phone')) setRadio('phone', r.phone);
+    if (r.ios && !v('ios') && !$('#iosLater').checked){ set('ios', r.ios); $('#iosHint').textContent = 'Read from this phone. Change it if you text customers from a different iPhone.'; $('#howIos').hidden = true; $('#iosLaterL').hidden = true; }
+  }
+
+  // A menu has to show something before anyone answers it. Those only go out as an answer once the owner saw them,
+  // changed them, or they came from what I already had. Otherwise they're sent empty and I ask.
+  var known = {};
+  function keyOf(el){ return el.name || el.id || (el.closest('[id]') || {}).id; }
+  function K(k, val){ return known[k] ? val : null; }
+  function sawStep(el){ $$('select[id]', el).forEach(function(x){ if (!x.closest('[hidden]')) known[x.id] = 1; }); }
+
   /* ---------- Fill the form from a v5 details object ---------- */
   function applyV5(d){
     if (!d) return;
@@ -817,7 +876,7 @@
     set('city', b.city); if (b.state) set('state', b.state);
     if (b.service_mode) setRadio('mode', b.service_mode);
     set('shopAddr', b.shop_address);
-    if (b.travel_miles) ensureOption($('#travel'), b.travel_miles, 'Up to ' + b.travel_miles + ' miles');
+    if (b.travel_miles) known.travel = 1, ensureOption($('#travel'), b.travel_miles, 'Up to ' + b.travel_miles + ' miles');
     if (list(b.areas).length) set('areas', b.areas.join(', '));
     set('ig', b.instagram); set('site', b.website); set('fbPage', b.facebook_page); set('google', b.google_name);
     if (Array.isArray(d.sizes) && d.sizes.length){ $('#sizeRows').innerHTML = ''; d.sizes.forEach(function(s){ addSize(s.name, s.add); }); }
@@ -827,30 +886,33 @@
     if (list(d.services).length){ $('#svcRows').innerHTML = ''; d.services.forEach(addSvc); }
     if (list(d.addons).length){ $('#addonRows').innerHTML = ''; d.addons.forEach(addAddon); }
     if (Array.isArray(d.quote_only)) set('quoteOnly', d.quote_only.filter(Boolean).join(', '));
-    if (d.hours && typeof d.hours === 'object') setHours(d.hours);
-    if (k.lead_hours) ensureOption($('#lead'), k.lead_hours, k.lead_hours + ' hours ahead');
-    if ('max_jobs_day' in k) ensureOption($('#maxJobs'), k.max_jobs_day == null ? 0 : k.max_jobs_day);
-    if (k.horizon_days) ensureOption($('#horizon'), k.horizon_days, k.horizon_days + ' days');
-    if (k.deposit){ setRadio('deposit', k.deposit.on ? 'yes' : 'no'); if (k.deposit.amount) set('depAmt', k.deposit.amount); }
+    if (d.prices_at != null){ $('#pricesAtOn').checked = true; set('pricesAt', d.prices_at); }
+    if (list(d.addons).length || v('quoteOnly')) $('#addonBox').open = true;
+    if (d.hours && typeof d.hours === 'object'){ setHours(d.hours); hoursKnown = d.hours_known !== false && Object.keys(d.hours).some(function(x){ return d.hours[x]; }); }
+    if (k.lead_hours) known.lead = 1, ensureOption($('#lead'), k.lead_hours, k.lead_hours + ' hours ahead');
+    if (k.max_jobs_day != null) known.maxJobs = 1, ensureOption($('#maxJobs'), k.max_jobs_day);
+    if (k.horizon_days) known.horizon = 1, ensureOption($('#horizon'), k.horizon_days, k.horizon_days + ' days');
+    if (k.deposit){ known.deposit = 1; setRadio('deposit', k.deposit.on ? 'yes' : 'no'); if (k.deposit.amount) set('depAmt', k.deposit.amount); }
     if (Array.isArray(k.payments)) setChecks('payWays', k.payments);
     set('cancel', k.cancel_policy);
     if (typeof d.past_customers === 'string' && d.past_customers) setChecks('pastCust', d.past_customers.split(/\s*,\s*/));
-    if (t.mode) setRadio('texts', t.mode);
+    // The bot can't know this one, its row always says "pick".
+    if (t.mode && (t.mode !== 'pick' || saved)) setRadio('texts', t.mode);
     if (t.has_iphone === true) setRadio('phone', 'iphone'); else if (t.has_iphone === false) setRadio('phone', 'android');
     set('ios', t.ios_version); if ('ios_later' in t) $('#iosLater').checked = !!t.ios_later;
     if (l.entity) setRadio('entity', l.entity);
     set('legalName', l.legal_name); if ('ein_later' in l) $('#einLater').checked = !!l.ein_later;
     if (l.ein) set('ein', String(l.ein).replace(/^(\d{2})(\d)/, '$1-$2'));
-    if (o.title) ensureOption($('#title'), o.title);
+    set('title', o.title);
     var a = l.address || {}; set('street', a.street); set('street2', a.street2); set('aCity', a.city); if (a.state) set('aState', a.state); set('zip', a.zip);
     if (ad.fb_page_admin) setRadio('fbAdmin', ad.fb_page_admin);
     if (ad.ad_account) setRadio('adAcct', ad.ad_account);
     set('adId', ad.ad_account_id); set('bmId', ad.business_manager_id);
     if (ad.card_on_meta) setRadio('card', ad.card_on_meta);
-    if (ad.daily_budget) setRadio('budget', ad.daily_budget);
+    if (ad.daily_budget) known.budget = 1, setRadio('budget', ad.daily_budget);
     if (ad.avg_ticket) set('ticket', ad.avg_ticket);
     if (dms.ig_professional) setRadio('igPro', dms.ig_professional);
-    if ('use_instagram_photos' in br) $('#useIg').checked = br.use_instagram_photos !== false;
+    if (typeof br.use_instagram_photos === 'boolean') known.useIg = 1, $('#useIg').checked = br.use_instagram_photos !== false;
     set('accent', br.accent || br.colors); set('about', br.about);
     // access says who controls it. A bot row may only have who_controls, a name, which means someone else.
     var other = dm.access ? dm.access === 'someone_else' : !!(dm.who_controls && dm.who_controls !== 'owner');
@@ -863,7 +925,8 @@
   }
 
   /* ---------- Read the form into a v5 details object ---------- */
-  function collect(){
+  function collect(saving){
+    var at = $('#pricesAtOn').checked && !saving;
     var mode = radio('mode'), tmode = radio('texts'), dom = radio('dom'), ent = radio('entity');
     var ios = v('ios'), iosLater = $('#iosLater').checked, hasIphone = tmode === 'blue' ? true : (radio('phone') ? radio('phone') === 'iphone' : null);
     var useIos = hasIphone && !iosLater && ios;
@@ -879,19 +942,21 @@
         name: v('biz'), instagram: handle ? '@' + handle : '', website: v('site'), facebook_page: v('fbPage'), google_name: v('google'),
         city: v('city'), state: v('state'), timezone: tzFor(v('state')),
         service_mode: mode || null, shop_address: mode === 'shop' || mode === 'both' ? v('shopAddr') : '',
-        travel_miles: mode === 'mobile' || mode === 'both' ? +$('#travel').value : 0,
+        travel_miles: mode === 'mobile' || mode === 'both' ? K('travel', +$('#travel').value) : 0,
         areas: v('areas') ? v('areas').split(/\s*,\s*/).filter(Boolean) : []
       },
-      services: services(), sizes: sizes(), addons: addons(), by_size: radio('bySize') || null,
-      size_rows: $$('#sizeRows .row2').map(function(r, i){ return { name: $('.name', r).value.trim(), add: i === 0 ? 0 : num($('.add', r).value) }; }),
-      quote_only: v('quoteOnly') ? v('quoteOnly').split(/\s*,\s*/).filter(Boolean) : [],
-      hours: getHours(),
+      // "Copy them from there" replaces whatever was filled in here.
+      services: at ? [] : services(), sizes: at ? [] : sizes(), addons: at ? [] : addons(), by_size: at ? null : radio('bySize') || null,
+      size_rows: at ? [] : $$('#sizeRows .row2').map(function(r, i){ return { name: $('.name', r).value.trim(), add: i === 0 ? 0 : num($('.add', r).value) }; }),
+      quote_only: !at && v('quoteOnly') ? v('quoteOnly').split(/\s*,\s*/).filter(Boolean) : [],
+      hours: getHours(), hours_known: hoursKnown,
+      prices_at: $('#pricesAtOn').checked ? v('pricesAt') : undefined,
       booking: {
-        max_jobs_day: +v('maxJobs') || null, lead_hours: +v('lead'), horizon_days: +v('horizon'),
-        deposit: { on: radio('deposit') === 'yes', amount: radio('deposit') === 'yes' ? num(v('depAmt')) || 0 : 0 },
+        max_jobs_day: K('maxJobs', +v('maxJobs')), lead_hours: K('lead', +v('lead')), horizon_days: K('horizon', +v('horizon')),
+        deposit: K('deposit', { on: radio('deposit') === 'yes', amount: radio('deposit') === 'yes' ? num(v('depAmt')) || 0 : 0 }),
         payments: checks('payWays'), cancel_policy: v('cancel')
       },
-      brand: { logo: null, photos: [], use_instagram_photos: $('#useIg').checked, accent: hex ? '#' + hex[1].toLowerCase() : null, colors: hex ? '' : v('accent'), about: v('about') },
+      brand: { logo: null, photos: [], use_instagram_photos: K('useIg', $('#useIg').checked), accent: hex ? '#' + hex[1].toLowerCase() : null, colors: hex ? '' : v('accent'), about: v('about') },
       domain: {
         status: dom === 'me' || dom === 'other' ? 'own' : (dom || null), access: dom === 'me' ? 'me' : (dom === 'other' ? 'someone_else' : null),
         name: dom && dom !== 'none' ? v('domain').replace(/^https?:\/\//i, '').replace(/\/.*$/, '').toLowerCase() : '',
@@ -902,7 +967,7 @@
       legal: { entity: ent || null, legal_name: v('legalName'), ein: einLater ? '' : ein, ein_later: einLater,
         address: { street: v('street'), street2: v('street2'), city: v('aCity'), state: v('aState'), zip: v('zip') } },
       ads: { fb_page_admin: radio('fbAdmin') || null, ad_account: radio('adAcct') || null, ad_account_id: radio('adAcct') === 'has' ? digits(v('adId')) : '',
-        business_manager_id: radio('adAcct') === 'has' ? digits(v('bmId')) : '', card_on_meta: radio('card') || null, daily_budget: +radio('budget') || null, avg_ticket: num(v('ticket')) },
+        business_manager_id: radio('adAcct') === 'has' ? digits(v('bmId')) : '', card_on_meta: radio('card') || null, daily_budget: K('budget', +radio('budget') || null), avg_ticket: num(v('ticket')) },
       dms: { ig_professional: radio('igPro') || null, fb_admin: radio('fbAdmin') || null },
       past_customers: checks('pastCust').join(', '),
       consent: { sms: $('#smsOk').checked, terms: $('#termsOk').checked },
@@ -915,11 +980,12 @@
   // Nothing is saved until they touch the form: a blank form saved on open would block the prefill on every later visit.
   var cur = 0, ready = false, touched = false;
   ['input', 'change', 'click'].forEach(function(t){ document.addEventListener(t, function(e){ if (ready && e.isTrusted && e.target.closest && e.target.closest('.panel, form')) touched = true; }, true); });
+  document.addEventListener('change', function(e){ if (e.target.closest('#form, #extras')) known[keyOf(e.target)] = 1; }, true);
   function save(){
     if (!ready || !touched) return;
     try {
-      var d = collect(); d.legal.ein = '';
-      localStorage.setItem(SAVE_KEY, JSON.stringify({ at: Date.now(), step: cur, d: d, hadFiles: files.logo.length + files.photos.length }));
+      var d = collect(true); d.legal.ein = '';
+      localStorage.setItem(SAVE_KEY, JSON.stringify({ at: Date.now(), known: known, flow: flow.join(','), at_step: editing || flow[cur], d: d }));
     } catch (_) {}
   }
   function loadSaved(){
@@ -927,24 +993,113 @@
   }
 
   /* ---------- Steps ---------- */
-  var steps = $$('.step');
-  function show(i, noScroll){
-    cur = Math.max(0, Math.min(steps.length - 1, i));
-    steps.forEach(function(s){ s.classList.toggle('on', s === steps[cur]); });
-    $('#progName').textContent = steps[cur].getAttribute('data-name');
-    $('#progNum').textContent = 'Step ' + (cur + 1) + ' of ' + steps.length;
-    $('#progFill').style.width = Math.round((cur + 1) / steps.length * 100) + '%';
-    $$('.back', steps[cur]).forEach(function(b){ b.hidden = cur === 0; });
-    if (steps[cur].dataset.step === 'legal') seedAddress();
-    if (steps[cur].dataset.step === 'send') drawRecap();
+  // Short: I already have their services, so they check one screen instead of filling three.
+  // Everyone else: shop, services, hours, then the same last two screens.
+  var LONG = ['shop', 'services', 'hours', 'you', 'send'], SHORT = ['review', 'you', 'send'];
+  var flow = LONG, editing = '';
+  function stepEl(k){ return $('.step[data-step="' + k + '"]'); }
+  function paint(k, noScroll){
+    var el = stepEl(k);
+    $$('.step').forEach(function(x){ x.classList.toggle('on', x === el); });
+    $('#progName').textContent = el.getAttribute('data-name');
+    $('#progNum').textContent = editing ? '' : 'Step ' + (cur + 1) + ' of ' + flow.length;
+    $('#progFill').style.width = Math.round((cur + 1) / flow.length * 100) + '%';
+    $$('.back', el).forEach(function(b){ b.hidden = !editing && cur === 0; b.textContent = 'Back'; });
+    $$('.nextbtn', el).forEach(function(b){ b.textContent = editing ? 'Save' : (k === 'review' ? 'Looks right' : 'Next'); });
+    if (k === 'review') drawReview();
+    if (k === 'you') seedPhone();
+    if (k === 'send') seedAddress();
+    refresh();
     if (!noScroll){ var y = $('#intro').getBoundingClientRect().bottom + window.pageYOffset - 140; window.scrollTo(0, Math.max(0, y)); }
     save();
+  }
+  function show(i, noScroll){ editing = ''; cur = Math.max(0, Math.min(flow.length - 1, i)); paint(flow[cur], noScroll); }
+  // Change on the review screen opens that one screen, and Save comes straight back.
+  function edit(k){ if (k === 'review') return show(0); editing = k; paint(k); }
+
+  /* ---------- Review screen ---------- */
+  function clock(t){ var h = +t.slice(0, 2), m = t.slice(3); return ((h + 11) % 12 + 1) + (m === '00' ? '' : ':' + m) + (h < 12 ? ' AM' : ' PM'); }
+  function mins(n){ return n < 60 ? n + ' min' : (n % 60 ? (n / 60).toFixed(1).replace('.0', '') : n / 60) + (n === 60 ? ' hour' : ' hours'); }
+  function hoursLines(){
+    var h = getHours(), out = [];
+    DAYS.forEach(function(d){
+      var x = h[d[0]], t = x ? clock(x.open) + ' to ' + clock(x.close) : 'Closed', last = out[out.length - 1];
+      if (last && last.t === t) last.b = d[1]; else out.push({ a: d[1], b: '', t: t });
+    });
+    return out.map(function(r){ return [r.a + (r.b ? ' to ' + r.b : ''), r.t]; });
+  }
+  var asked = false;
+  // Where each question normally lives, so a second read of the prefill can put them back.
+  var homes = ['cityF', 'stateF', 'modeF', 'shopAddrF', 'travelF', 'sizeQ'].map(function(id){ var el = $('#' + id), at = document.createComment(id); el.parentNode.insertBefore(at, el.nextSibling); return { el: el, at: at }; });
+  // What the bot and their page couldn't tell me is asked right on the review screen, once.
+  function askMissing(){
+    if (asked) return; asked = true;
+    var box = $('#revAsk');
+    if (!v('city')) box.appendChild($('#cityF')); if (!v('state')) box.appendChild($('#stateF'));
+    if (!radio('mode')){ box.appendChild($('#modeF')); }
+    if (radio('mode') !== 'mobile' && !v('shopAddr')) box.appendChild($('#shopAddrF'));
+    if (!known.travel) box.appendChild($('#travelF'));
+    if (!radio('bySize')) box.appendChild($('#sizeQ'));
+  }
+  var LEN_ALL = [[60, '1 hour'], [120, '2 hours'], [180, '3 hours'], [240, '4 hours']];
+  LEN_ALL.forEach(function(l){
+    var b = document.createElement('label'); b.innerHTML = '<input type="radio" name="lenAll" value="' + l[0] + '"><span>' + l[1] + '</span>';
+    $('input', b).addEventListener('change', function(){ svcRows().forEach(function(r){ if (r._askLen){ $('.mins', r).value = String(l[0]); } }); drawLens(); save(); });
+    $('#lenAll').appendChild(b);
+  });
+  function drawLens(){
+    var rows = svcRows().filter(function(r){ return $('.name', r).value.trim() && r._askLen; });
+    var at = $('#pricesAtOn').checked;
+    $('#lenF').hidden = !rows.length || at;
+    if ($('#revAsk').contains($('#sizeQ'))) $('#sizeQ').hidden = at;
+    var box = $('#lenRows'); box.innerHTML = '';
+    if (rows.length < 2 && !radio('lenAll')) return;
+    if (!rows.some(function(r){ return $('.mins', r).value; })) return;
+    rows.forEach(function(r){
+      var l = document.createElement('label'); l.className = 'len';
+      var n = document.createElement('span'); n.textContent = $('.name', r).value.trim();
+      var c = $('.mins', r).cloneNode(true); c.className = ''; c.value = $('.mins', r).value; c.setAttribute('aria-label', 'How long ' + n.textContent + ' takes');
+      c.addEventListener('change', function(){ $('.mins', r).value = c.value; save(); });
+      l.appendChild(n); l.appendChild(c); box.appendChild(l);
+    });
+  }
+  function drawReview(){
+    askMissing();
+    svcRows().forEach(function(r){ if (r._askLen === undefined) r._askLen = !$('.mins', r).value && r.dataset.book !== 'no'; });
+    var d = collect(), sz = d.sizes, box = $('#rev'); box.innerHTML = '';
+    function row(title, step, lines, miss){
+      var r = document.createElement('div'); r.className = 'r';
+      var b = document.createElement('b'); b.textContent = title; r.appendChild(b);
+      var val = document.createElement('div'); val.className = 'v';
+      lines.forEach(function(l){ var x = document.createElement('div'); [].concat(l).forEach(function(t){ var sp = document.createElement('span'); sp.textContent = t; x.appendChild(sp); }); val.appendChild(x); });
+      if (miss){ var m = document.createElement('div'); m.className = 'miss'; m.textContent = miss; val.appendChild(m); }
+      r.appendChild(val);
+      var c = document.createElement('button'); c.type = 'button'; c.textContent = miss && !lines.length ? 'Add' : 'Change'; c.setAttribute('aria-label', c.textContent + ' ' + title.toLowerCase());
+      c.addEventListener('click', function(){ edit(step); }); r.appendChild(c); box.appendChild(r);
+    }
+    var mode = d.business.service_mode, where = mode === 'mobile' ? 'You go to the customer' : mode === 'shop' ? 'They come to your shop' : mode === 'both' ? 'You go to them, or they come to you' : '';
+    var place = [d.business.city, d.business.state].filter(Boolean).join(', ');
+    var far = known.travel && mode && mode !== 'shop' ? 'Up to ' + d.business.travel_miles + ' miles' : '';
+    row('Your shop', 'shop', [d.business.name, place, where, far].filter(Boolean));
+    if (d.prices_at !== undefined) row('Services and prices', 'services', ['I copy them from ' + (d.prices_at || 'your page')]);
+    else row('Services and prices' + (sz.length > 1 ? ' (' + sz[0].name + ')' : ''), 'services', [].concat.apply([], d.services.map(function(x, i){
+      var r = svcRows().filter(function(q){ return $('.name', q).value.trim(); })[i], out = [[x.name + (x.minutes && !(r && r._askLen) ? ' (' + mins(x.minutes) + ')' : ''), x.price > 0 ? (x.from ? 'from ' : '') + money(x.price) : 'No price']];
+      Object.keys(x.size_prices || {}).forEach(function(n){ out.push([x.name + ', ' + n, money(x.size_prices[n])]); });
+      return out;
+    }))
+      .concat(sz.slice(1).filter(function(x){ return x.add != null; }).map(function(x){ return [(d.services.some(function(q){ return q.size_prices; }) ? 'Other ' : '') + x.name, '+' + money(x.add)]; })).concat(d.addons.length ? [d.addons.length + (d.addons.length === 1 ? ' add-on' : ' add-ons')] : []));
+    if (hoursKnown) row('Days and hours', 'hours', hoursLines()); else row('Days and hours', 'hours', [], 'I don\'t have these yet');
+    drawLens();
   }
   function clearBad(){ $$('.f.bad').forEach(function(f){ f.classList.remove('bad'); }); $$('.ferr').forEach(function(m){ m.remove(); }); }
   function fail(step, msg, target){
     clearBad();
-    $('.err', step).textContent = msg;
     var el = typeof target === 'string' ? document.getElementById(target) : target;
+    var home = el && el.closest('.step');
+    // Saving one screen never fails on a question asked on the review screen: that screen asks it.
+    if (home && home !== step && editing) return true;
+    if (home && home !== step){ edit(home.dataset.step); step = home; }
+    $('.err', step).textContent = msg;
     if (el){
       var f = el.closest('.f');
       if (f){ f.classList.add('bad'); var m = document.createElement('span'); m.className = 'ferr'; m.textContent = msg; f.appendChild(m); }
@@ -954,22 +1109,20 @@
     return false;
   }
   var EMAIL = /^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/;
-  function check(step){
-    $('.err', step).textContent = ''; clearBad();
-    var k = step.dataset.step;
-    if (k === 'shop'){
+  // Each group of questions checks itself, so the review screen can check three groups at once.
+  // On the review screen a problem opens the screen that holds the question, unless it's asked right there.
+  var CHECKS = {
+    shop: function(step){
       if (!v('biz')) return fail(step, 'Add your shop name.', 'biz');
-      if (!v('first')) return fail(step, 'Add your first name.', 'first');
-      if (!v('last')) return fail(step, 'Add your last name.', 'last');
-      if (cell10().length !== 10) return fail(step, 'Your cell needs 10 digits.', 'cell');
-      if (!EMAIL.test(v('email'))) return fail(step, 'Add an email you check. It becomes your dashboard login.', 'email');
       if (!v('city')) return fail(step, 'Add the city you work out of.', 'city');
       if (!v('state')) return fail(step, 'Pick your state.', 'state');
       if (!radio('mode')) return fail(step, 'Tell me where you do the work.', $('input[name=mode]'));
       if (radio('mode') !== 'mobile' && v('shopAddr').length < 6) return fail(step, 'Add your shop address so customers can find you.', 'shopAddr');
-    }
-    if (k === 'services'){
-      if (!radio('bySize')) return fail(step, 'Tell me if your prices change by car size.', $('input[name=bySize]'));
+      return true;
+    },
+    services: function(step){
+      if ($('#pricesAtOn').checked) return v('pricesAt').length > 2 ? true : fail(step, 'Tell me where your prices are, like your Instagram name or your website.', 'pricesAt');
+      if (!radio('bySize')){ if (!fail(step, 'Tell me if your prices change by car size.', $('input[name=bySize]'))) return false; }
       if (radio('bySize') === 'yes'){
         var sz = $$('#sizeRows .row2');
         if (sz.filter(function(r){ return $('.name', r).value.trim(); }).length < 2) return fail(step, 'Add at least two sizes, or pick "No, one price".', $('#sizeRows .name') || $('#addSize'));
@@ -980,20 +1133,23 @@
       for (var i = 0; i < rows.length; i++){
         var n = $('.name', rows[i]).value.trim();
         if (!(num($('.price', rows[i]).value) > 0)) return fail(step, 'Add a price for ' + n + '. If it changes, put the lowest and check "Starting price".', $('.price', rows[i]));
-        if (!$('.mins', rows[i]).value && rows[i].dataset.book !== 'no') return fail(step, 'Pick about how long ' + n + ' takes, so the calendar books the right amount of time.', $('.mins', rows[i]));
+        if (!$('.mins', rows[i]).value && rows[i].dataset.book !== 'no' && !editing) return fail(step, 'Pick about how long ' + n + ' takes, so the calendar books the right amount of time.', $('.mins', rows[i]));
       }
-    }
-    if (k === 'services'){
       var ad = $$('#addonRows .row3').filter(function(r){ return $('.name', r).value.trim(); });
       for (var q = 0; q < ad.length; q++){ if (num($('.price', ad[q]).value) == null) return fail(step, 'Add a price for ' + $('.name', ad[q]).value.trim() + '. If it varies, put the lowest. Or remove it.', $('.price', ad[q])); }
-    }
-    if (k === 'hours'){
+      return true;
+    },
+    hours: function(step){
       var on = dayRows().filter(function(r){ return $('.on', r).checked; });
       if (!on.length) return fail(step, 'Turn on at least one day you work.', $('#days .on'));
       for (var h = 0; h < on.length; h++){ if ($('.close', on[h]).value <= $('.open', on[h]).value) return fail(step, 'On ' + $('span', on[h]).textContent + ', done by has to be later than the first job.', $('.close', on[h])); }
-      if (radio('deposit') === 'yes' && !(num(v('depAmt')) > 0)) return fail(step, 'Add the deposit amount, or pick No.', 'depAmt');
-    }
-    if (k === 'texts'){
+      return true;
+    },
+    you: function(step){
+      if (!v('first')) return fail(step, 'Add your first name.', 'first');
+      if (!v('last')) return fail(step, 'Add your last name.', 'last');
+      if (cell10().length !== 10) return fail(step, 'Your cell needs 10 digits.', 'cell');
+      if (!EMAIL.test(v('email'))) return fail(step, 'Add an email you check. It becomes your dashboard login.', 'email');
       if (!radio('texts')) return fail(step, 'Pick where your texts come from. Not sure is fine.', $('input[name=texts]'));
       if (radio('texts') !== 'blue' && !radio('phone')) return fail(step, 'Tell me what phone you use.', $('input[name=phone]'));
       if (iphone() && !$('#iosLater').checked){
@@ -1003,8 +1159,9 @@
         if (maj > 18 && maj < 26) return fail(step, 'iOS went from 18 straight to 26, so ' + maj + ' can\'t be right. Check Settings, General, About once more.', 'ios');
         if (maj < 15 || maj > 40) return fail(step, 'That doesn\'t look like an iOS version. Check Settings, General, About.', 'ios');
       }
-    }
-    if (k === 'legal'){
+      return true;
+    },
+    send: function(step){
       var ent = radio('entity'), loose = ent === 'sole_prop' || ent === 'unsure', later = $('#einLater').checked, ein = digits(v('ein'));
       if (!ent) return fail(step, 'Pick what kind of business it is. Not sure is fine.', 'entFirst');
       if (!v('legalName') && !(later && !loose)) return fail(step, ent === 'sole_prop' ? 'Add your full legal name.' : 'Add the exact legal name. It\'s on your IRS letter.', 'legalName');
@@ -1014,37 +1171,38 @@
       if (!v('aCity')) return fail(step, 'Add the city.', 'aCity');
       if (!v('aState')) return fail(step, 'Pick the state.', 'aState');
       if (!/^\d{5}(-?\d{4})?$/.test(v('zip'))) return fail(step, 'Add the 5 digit ZIP.', 'zip');
-    }
-    // Ads and domain questions never block the form: the page and texts don't need them.
-    if (k === 'send'){
       if (!$('#smsOk').checked) return fail(step, 'Check the box so I can text you about your setup.', 'smsOk');
       if (!$('#termsOk').checked) return fail(step, 'Check the box to agree to the terms.', 'termsOk');
+      return true;
     }
-    return true;
+  };
+  function check(step){
+    $$('.err', step).forEach(function(x){ x.textContent = ''; }); clearBad();
+    var k = step.dataset.step;
+    if (k !== 'review') return CHECKS[k](step);
+    if (!hoursKnown){ edit('hours'); $('.err', stepEl('hours')).textContent = 'Set the days and hours you take jobs, then tap Save.'; return false; }
+    if (svcRows().some(function(r){ return $('.name', r).value.trim() && r._askLen && !$('.mins', r).value; }) && !$('#pricesAtOn').checked) return fail(step, 'Tap about how long a job takes you.', $('input[name=lenAll]'));
+    return CHECKS.shop(step) && CHECKS.services(step) && CHECKS.hours(step);
   }
-  function drawRecap(){
-    var d = collect(), t = d.texts.mode === 'blue' ? 'Blue, from your iPhone' : d.texts.mode === 'green' ? 'Green, from a new business number' : 'You pick';
-    var rows = [
-      ['Shop', d.business.name + (d.business.city ? ', ' + d.business.city : '')],
-      ['Services', d.services.length + (d.services.length === 1 ? ' service' : ' services') + (d.addons.length ? ', ' + d.addons.length + ' add-ons' : '')],
-      ['Days open', Object.keys(d.hours).filter(function(k){ return d.hours[k]; }).length + ' a week'],
-      ['Texts', t],
-      ['Ad budget', d.ads.daily_budget ? money(d.ads.daily_budget) + ' a day, paid to Meta' : '']
-    ];
-    var box = $('#recap'); box.innerHTML = '';
-    rows.forEach(function(r){ if (!r[1]) return; var div = document.createElement('div'), b = document.createElement('b'), s = document.createElement('span'); b.textContent = r[0]; s.textContent = r[1]; div.appendChild(b); div.appendChild(s); box.appendChild(div); });
+  function forward(){
+    if (editing){ var k = editing; if (!check(stepEl(k))) return; if (k === 'hours') hoursKnown = true; sawStep(stepEl(k)); show(0); return; }
+    if (!check(stepEl(flow[cur]))) return;
+    sawStep(stepEl(flow[cur]));
+    if (flow[cur] === 'hours') hoursKnown = true;
+    show(cur + 1);
   }
-  $$('.nextbtn').forEach(function(b){ b.addEventListener('click', function(){ if (check(steps[cur])) show(cur + 1); }); });
-  $$('.back').forEach(function(b){ b.addEventListener('click', function(){ show(cur - 1); }); });
+  $$('.nextbtn').forEach(function(b){ b.addEventListener('click', forward); });
+  $$('.back').forEach(function(b){ b.addEventListener('click', function(){ if (editing) show(0); else show(cur - 1); }); });
   $('#form').addEventListener('input', function(e){
     var st = e.target.closest('.step'); if (st){ $('.err', st).textContent = ''; if (e.target.closest('.f.bad')) clearBad(); }
     refresh(); save();
   });
   $('#form').addEventListener('change', function(){ refresh(); save(); });
+  $('#extras').addEventListener('change', refresh);
   // Enter in a text box moves on instead of sending a half-done form.
   $('#form').addEventListener('keydown', function(e){
     if (e.key !== 'Enter' || e.target.tagName === 'TEXTAREA' || e.target.tagName === 'BUTTON' || e.target.tagName === 'A') return;
-    e.preventDefault(); if (cur < steps.length - 1 && check(steps[cur])) show(cur + 1);
+    e.preventDefault(); if (editing || cur < flow.length - 1) forward();
   });
 
   /* ---------- Prefill ---------- */
@@ -1104,9 +1262,9 @@
     });
     return out;
   }
-  function loadPrefill(){
+  function loadPrefill(quiet){
     if (!slug) return Promise.resolve(null);
-    $('#loading').hidden = false;
+    prefillSources = []; $('#loading').hidden = !!quiet;
     // Each source gets its own time limit, so one slow server never costs the others.
     var pre = timed(getJson('/setup/prefill/' + encodeURIComponent(slug) + '.json', { cache: 'no-cache' }), 4000);
     var dash = timed(getJson(DASH + '/api/public/schedule/' + encodeURIComponent(slug), { credentials: 'omit', cache: 'no-store' }), 4000);
@@ -1137,26 +1295,62 @@
     return major >= 27 ? { url: VIDEO_FALLBACK[27], major: 27 } : { url: VIDEO_FALLBACK[26], major: 26 };
   }
 
+  var lastRow = null, ext = {};
+
   /* ---------- Start ---------- */
   var saved = loadSaved();
   if (saved) touched = true;
+  // Enough to skip the three setup screens: a shop name and at least one service with a price.
+  function enough(d){ return !!(d && d.business && d.business.name && list(d.services).some(function(x){ return x && Number(x.price) > 0; })); }
   function begin(pre){
-    if (saved){ applyV5(saved.d); if (saved.hadFiles) ['logo', 'photos'].forEach(function(k){ fileMsg[k].textContent = 'Photos you added before the page reloaded didn\'t stay. Add them again.'; }); }
-    else if (pre){ applyV5(pre); }
-    if (!$$('#svcRows .svc').length){ addSvc(); addSvc(); addSvc(); }
-    if (!$$('#addonRows .row3').length){ addAddon(); addAddon(); }
+    var d = saved ? saved.d : pre;
+    if (d) applyV5(d);
+    if (saved && saved.known) known = saved.known;
+    // Something was answered in an older version of this page, or nothing is known: the longer way.
+    flow = saved ? (saved.flow === SHORT.join(',') ? SHORT : LONG) : (enough(pre) ? SHORT : LONG);
+    if (!$$('#svcRows .svc').length){ addSvc(); if (flow === LONG){ addSvc(); addSvc(); } }
     if (!$$('#sizeRows .row2').length){ addSize('Sedan', 0); addSize('SUV', null); addSize('Truck', null); drawSizePrices(); }
-    if (pre && !saved){
-      $('#prefill').textContent = 'I filled in what I already have' + (prefillSources.indexOf('bot') !== -1 ? ' from your page and our chat' : ' from your page') + '. Check it and fix anything that\'s off.';
-      $('#prefill').hidden = false;
-      $('#svcSub').textContent = 'This is what I have. Fix any price or time that\'s off, and add anything missing. It goes on your booking page exactly like this.';
-    } else if (saved){ $('#prefill').textContent = 'Picking up where you left off.'; $('#prefill').hidden = false; }
+    if (saved){ $('#prefill').textContent = 'Picking up where you left off.'; $('#prefill').hidden = false; }
+    else if (pre && flow === LONG){ $('#prefill').textContent = 'I filled in what I already have. Check it and fix anything that\'s off.'; $('#prefill').hidden = false; }
+    if (flow === SHORT){
+      $('#lede').textContent = 'Three short screens. It saves as you go, so you can stop and come back on this phone.';
+      $('#revSub').textContent = prefillSources.indexOf('bot') !== -1 ? 'From your page and our chat. Tap Change on anything that\'s off.' : 'From your page. Tap Change on anything that\'s off.';
+    }
+    if (!slug) $('#priceSrc').textContent = 'Your price is the one on the site, or the one from our chat if we talked first.';
     if (saved && saved.d){ prefilledFrom = saved.d.prefilled_from || prefilledFrom; prefillSources = list(saved.d.prefill_sources); }
-    refresh();
+    $('#prog').hidden = false;
     ready = true;
-    show(saved ? Math.min(saved.step || 0, steps.length - 1) : 0, true);
+    var at = saved ? flow.indexOf(saved.at_step) : 0;
+    show(at < 0 ? 0 : at, true);
   }
-  (saved ? Promise.resolve(null) : loadPrefill()).then(begin, function(){ begin(null); });
+  var sentBefore = null;
+  try { sentBefore = JSON.parse(localStorage.getItem(SENT_KEY) || 'null'); } catch (_) {}
+  // Came back after sending: say it's in, never a blank form.
+  if (sentBefore && sentBefore.row && sentBefore.row.details.owner && !saved && Date.now() - sentBefore.at < 60 * 86400000 && !qs.has('again')){
+    lastRow = sentBefore.row;
+    $('#doneH').textContent = 'Your setup is already in.';
+    $('#doneSub').textContent = 'Nothing to fill in again. I check it myself and text you the link to your page. You don\'t pay anything until I\'ve finished it all and you like it.';
+    if (!slug) $('#newShop').hidden = false;
+    if (sentBefore.extrasSent) $('#extras').hidden = true; else restoreExtras(sentBefore.extras);
+    finish(sentBefore.row, true);
+  } else {
+    $('#prog').hidden = true;
+    (saved ? Promise.resolve(null) : loadPrefill()).then(function(pre){
+      begin(pre);
+      // The bot saves the chat right around when it sends this link. If they were faster, look again, and only swap
+      // the screens while they haven't touched anything.
+      var seen = JSON.stringify(pre);
+      if (slug && !saved) [5000, 12000, 25000].forEach(function(ms){ setTimeout(function(){
+        if (touched) return;
+        loadPrefill(true).then(function(p2){
+          if (touched || !enough(p2) || JSON.stringify(p2) === seen) return;
+          seen = JSON.stringify(p2); ready = false; known = {}; hoursKnown = false; $('#svcRows').innerHTML = ''; $('#prefill').hidden = true;
+          if (asked){ asked = false; homes.forEach(function(h){ h.at.parentNode.insertBefore(h.el, h.at); }); }
+          begin(p2);
+        }, function(){});
+      }, ms); });
+    }, function(){ begin(null); });
+  }
 
   /* ---------- Send ---------- */
   function buildRow(d, up, batch){
@@ -1169,7 +1363,7 @@
     return {
       owner_name: (d.owner.first + ' ' + d.owner.last).trim().slice(0, 120), business_name: b.name.slice(0, 160), mobile: d.owner.cell.slice(0, 40),
       city: (b.city + (b.state ? ', ' + b.state : '')).slice(0, 160),
-      travel: (b.service_mode === 'shop' ? 'Shop only' : 'Up to ' + b.travel_miles + ' miles').slice(0, 80),
+      travel: b.service_mode === 'shop' ? 'Shop only' : b.travel_miles ? 'Up to ' + b.travel_miles + ' miles' : null,
       services: d.services, job_minutes: svc0 && svc0.minutes >= 15 && svc0.minutes <= 1440 ? svc0.minutes : null,
       work_days: on.map(function(k){ return DAYNUM[k]; }).sort(), open_at: opens[0] || null, close_at: closes[closes.length - 1] || null,
       instagram: b.instagram || null, website: b.website || null, google_name: b.google_name || null,
@@ -1180,37 +1374,46 @@
   }
   function openItems(d){
     var out = [];
-    if (d.legal.ein_later) out.push('Your EIN' + (d.legal.legal_name ? '' : ' and the exact legal name') + '. Text it to me when the IRS letter is in front of you.');
+    if (d.legal.ein_later) out.push('Your EIN' + (d.legal.legal_name === '' ? ' and the exact legal name' : '') + '. Text it to me when the IRS letter is in front of you.');
     if (d.texts.ios_later) out.push('Your iOS version (Settings, General, About). Text it to me and I send the right setup video.');
     if (d.legal.entity === 'unsure') out.push('What kind of business it is. I\'ll look it up and check with you.');
     if (d.upload_errors.length) out.push(d.upload_errors.length + (d.upload_errors.length === 1 ? ' file' : ' files') + ' didn\'t upload. Text ' + (d.upload_errors.length === 1 ? 'it' : 'them') + ' to me.');
-    if (d.ads.fb_page_admin !== 'yes') out.push('Your Facebook page. I\'ll text you how to get admin on it, or how to make one.');
     return out;
   }
-  function finish(row){
+  function finish(row, again){
     var d = row.details;
-    if (d.texts.video){
+    if (d.texts.video && !again){
       $('#vid').src = d.texts.video; $('#vidLink').href = d.texts.video;
       $('#vidSub').textContent = (d.texts.video_major === d.texts.ios_major ? 'Made for iOS ' + d.texts.ios_major + '.' : 'The closest video to your iOS ' + d.texts.ios_version + '.') + ' Do this on the iPhone you text customers from.';
       $('#vidBox').hidden = false;
     }
-    if (d.ads.daily_budget) $('#doneAds').textContent = 'Once your setup is live, I build your Meta ads from your own photos and prices. You pay Meta directly, about ' + money(d.ads.daily_budget) + ' a day.';
+    // Green numbers wait on the phone companies, so the 48 hours is never promised for those.
+    if (d.texts.mode !== 'blue') $('#doneTexts').textContent = 'I get your texts working and send you a test one. A new business number has to be approved by the phone companies first, and that can take longer than your page.';
+    $('#donePhotos').hidden = !(d.business && d.business.instagram);
     var items = openItems(d);
     if (items.length){ $('#openItems').innerHTML = ''; items.forEach(function(t){ var li = document.createElement('li'); li.textContent = t; $('#openItems').appendChild(li); }); $('#openList').hidden = false; }
     $('#textMe').href = 'sms:' + ELIJAH + '?&body=' + encodeURIComponent('Hey Elijah, I sent the setup form for ' + row.business_name + '.');
-    try { localStorage.removeItem(SAVE_KEY); } catch (_) {}
+    lastRow = row;
+    if (!again) try {
+      localStorage.removeItem(SAVE_KEY);
+      // Only what the extras need to land next to this one. Never the EIN, the legal name or the address.
+      localStorage.setItem(SENT_KEY, JSON.stringify({ at: Date.now(), row: { business_name: row.business_name, owner_name: row.owner_name, mobile: row.mobile, source: row.source, sms_consent: row.sms_consent, timezone: row.timezone,
+        details: { slug: d.slug, lead_handle: d.lead_handle, owner: { first: d.owner.first, last: d.owner.last }, business: { name: d.business.name, instagram: d.business.instagram }, texts: { mode: d.texts.mode, ios_later: d.texts.ios_later }, legal: { ein_later: d.legal.ein_later, entity: d.legal.entity === 'unsure' ? 'unsure' : null }, upload_errors: [] } } }));
+    } catch (_) {}
+    ready = false; busy = false;
     $('#form').hidden = true; $('#intro').hidden = true; $('#done').classList.add('on');
+    refresh();
     window.scrollTo(0, 0); $('#done').focus({ preventScroll: true });
   }
 
-  var sent = null;
+  var sent = null, busy = false;
   $('#form').addEventListener('submit', function(e){
     e.preventDefault();
-    for (var i = 0; i < steps.length; i++){ if (!check(steps[i])){ show(i, true); check(steps[i]); return; } }
+    if (busy) return;
+    for (var i = 0; i < flow.length; i++){ if (!check(stepEl(flow[i]))){ if (!editing && i !== cur){ show(i, true); check(stepEl(flow[i])); } return; } }
     var btn = $('#submitBtn'), err = $('#err'); err.textContent = '';
-    btn.disabled = true; btn.textContent = 'Sending...';
-    var batch = uuid(), count = files.logo.length + files.photos.length;
-    var up = sent ? Promise.resolve(sent.res) : (!count ? Promise.resolve({ files: [], errors: [] }) : uploadAll(batch, function(n, total){ btn.textContent = 'Uploading ' + n + ' of ' + total + '...'; }));
+    busy = true; btn.disabled = true; btn.textContent = 'Sending...';
+    var batch = uuid(), up = Promise.resolve(sent ? sent.res : { files: [], errors: [] });
     up.then(function(res){
       if (!sent) sent = { res: res, batch: batch, alerted: false };
       btn.textContent = 'Sending...';
@@ -1230,12 +1433,78 @@
           });
       });
     }).catch(function(e){
-      btn.disabled = false; btn.textContent = 'Send it';
+      busy = false; btn.disabled = false; btn.textContent = 'Send it';
       var rejected = e && e.status >= 400 && e.status < 500;
       // The text fallback carries the shop name only. Never the EIN or the address.
       var body = 'Hey Elijah, the setup form didn\'t go through for ' + (v('biz') || 'my shop') + '. Can I send you my info here?';
       err.innerHTML = (rejected ? 'Something in the form didn\'t save on my end, and trying again won\'t fix it. Your answers are still saved here. ' : 'That didn\'t go through on my end. Your answers are still saved here, so try once more, or ') +
         '<a href="sms:' + ELIJAH + '?&body=' + encodeURIComponent(body) + '">' + (rejected ? 'Text me and I\'ll sort it out' : 'text me instead') + '</a>.';
+    });
+  });
+
+  /* ---------- Extras, after the setup is in ---------- */
+  // A second row for the same shop. The setup tool merges a shop's rows and skips what's empty, so only answered things go in.
+  function tidy(o){
+    if (Array.isArray(o)) return o.length ? o : undefined;
+    if (typeof o === 'boolean') return o;
+    if (o && typeof o === 'object'){ var out = {}; Object.keys(o).forEach(function(k){ var x = tidy(o[k]); if (x !== undefined) out[k] = x; }); return Object.keys(out).length ? out : undefined; }
+    return o === null || o === '' || o === undefined || o === 0 ? undefined : o;
+  }
+  // Per question, not per group: opening "Booking rules" to add one line never resets the rest of them.
+  function sentRec(fn){ try { var r = JSON.parse(localStorage.getItem(SENT_KEY) || 'null'); if (r){ fn(r); localStorage.setItem(SENT_KEY, JSON.stringify(r)); } } catch (_) {} }
+  function extTouch(e){
+    var k = keyOf(e.target); if (!k || e.target.type === 'file') return;
+    ext[k] = 1; known[k] = 1;
+    sentRec(function(r){ r.extras = {}; Object.keys(ext).forEach(function(x){ var c = $$('#extras [name="' + x + '"]'); r.extras[x] = x === 'pastCust' ? checks(x) : c.length ? c.filter(function(q){ return q.checked; }).map(function(q){ return q.value; }) : $('#' + x).type === 'checkbox' ? $('#' + x).checked : $('#' + x).value; }); });
+  }
+  function restoreExtras(x){
+    Object.keys(x || {}).forEach(function(k){
+      ext[k] = 1; known[k] = 1; var el = document.getElementById(k);
+      if (k === 'pastCust') setChecks(k, x[k]); else if (Array.isArray(x[k])) $$('#extras [name="' + k + '"]').forEach(function(c){ c.checked = x[k].indexOf(c.value) !== -1; }); else if (el && el.type === 'checkbox') el.checked = x[k]; else if (el) el.value = x[k];
+      var det = (el || $('#extras [name="' + k + '"]')); if (det && det.closest('details')) det.closest('details').open = true;
+    });
+  }
+  $('#extras').addEventListener('input', extTouch); $('#extras').addEventListener('change', extTouch);
+  // Enter never sends these: a half-filled group would go out and the form would be gone.
+  $('#extras').addEventListener('keydown', function(e){ if (e.key === 'Enter' && e.target.tagName === 'INPUT') e.preventDefault(); });
+  $('#extras').addEventListener('submit', function(e){
+    e.preventDefault(); if (busy || !lastRow) return;
+    var btn = $('#extrasBtn'), err = $('#extrasErr'); err.textContent = '';
+    var on = Object.keys(ext), has = function(ks){ return ks.split(' ').some(function(k){ return ext[k]; }); };
+    if (has('deposit depAmt') && radio('deposit') === 'yes' && !(num(v('depAmt')) > 0)){ err.textContent = 'Add the deposit amount, or pick No.'; return; }
+    if (!on.length && !files.logo.length && !files.photos.length){ err.textContent = 'Nothing added yet. Open one above, or skip it.'; return; }
+    busy = true; btn.disabled = true; btn.textContent = 'Sending...';
+    var batch = uuid(), count = files.logo.length + files.photos.length;
+    (count ? uploadAll(batch, function(n, total){ btn.textContent = 'Uploading ' + n + ' of ' + total + '...'; }) : Promise.resolve({ files: [], errors: [] })).then(function(up){
+      btn.textContent = 'Sending...';
+      if (count && !up.files.length && !on.length) throw new Error('upload');
+      var c = collect(), b = c.brand; b.logo = (up.files.find(function(f){ return f.kind === 'logo'; }) || {}).path || null; b.photos = up.files.filter(function(f){ return f.kind === 'photos'; }).map(function(f){ return f.path; });
+      var L = lastRow.details, d = { v: 5, form: 'setup_extra', slug: L.slug || undefined, lead_handle: L.lead_handle || undefined, filled_by: 'form', owner: L.owner, business: Object.assign({}, L.business) };
+      function pickKeys(from, map){ var o = {}; Object.keys(map).forEach(function(k){ if (has(map[k])) o[k] = from[k]; }); return o; }
+      d.brand = pickKeys(b, { use_instagram_photos: 'useIg', accent: 'accent', colors: 'accent', about: 'about' });
+      if (b.logo) d.brand.logo = b.logo; if (b.photos.length) d.brand.photos = b.photos;
+      if (has('dom domain registrar holder wants')) d.domain = c.domain;
+      d.ads = pickKeys(c.ads, { fb_page_admin: 'fbAdmin', ad_account: 'adAcct', ad_account_id: 'adId', business_manager_id: 'bmId', card_on_meta: 'card', daily_budget: 'budget', avg_ticket: 'ticket' });
+      d.dms = pickKeys(c.dms, { ig_professional: 'igPro', fb_admin: 'fbAdmin' });
+      d.booking = pickKeys(c.booking, { lead_hours: 'lead', horizon_days: 'horizon', max_jobs_day: 'maxJobs', deposit: 'deposit depAmt', cancel_policy: 'cancel' });
+      if (has('pastCust')) d.past_customers = c.past_customers;
+      if (has('site')) d.business.website = c.business.website; if (has('fbPage')) d.business.facebook_page = c.business.facebook_page; if (has('google')) d.business.google_name = c.business.google_name;
+      if (has('notes')) d.notes = c.notes;
+      var noCap = d.booking.max_jobs_day === 0;
+      if (up.files.length){ d.upload_id = batch; d.files = up.files; } if (up.errors.length) d.upload_errors = up.errors;
+      d = tidy(d);
+      if (has('deposit depAmt')){ d.booking = d.booking || {}; d.booking.deposit = c.booking.deposit; }
+      if (noCap){ d.booking = d.booking || {}; d.booking.max_jobs_day = 0; }
+      var row = { owner_name: lastRow.owner_name, business_name: lastRow.business_name, mobile: lastRow.mobile, instagram: (L.business && L.business.instagram) || null, source: lastRow.source, sms_consent: lastRow.sms_consent === true, timezone: lastRow.timezone, notes: d.notes || null, status: 'new', details: d };
+      return fetch(API, { method: 'POST', headers: { 'Content-Type': 'application/json', apikey: KEY, Authorization: 'Bearer ' + KEY, Prefer: 'return=minimal' }, body: JSON.stringify(row) }).then(function(r){
+        if (!r.ok) throw new Error(r.status);
+        busy = false; $('#extras').hidden = true; sentRec(function(r2){ r2.extrasSent = true; delete r2.extras; });
+        $('#extrasOk').textContent = up.errors.length ? 'Got those too, but ' + up.errors.length + (up.errors.length === 1 ? ' file' : ' files') + ' didn\'t upload. Text ' + (up.errors.length === 1 ? 'it' : 'them') + ' to me.' : 'Got those too. You\'re all set.';
+        $('#extrasOk').hidden = false; $('#extrasOk').scrollIntoView({ block: 'center' });
+      });
+    }).catch(function(){
+      busy = false; btn.disabled = false; btn.textContent = 'Send these too';
+      err.innerHTML = 'Those didn\'t go through. Your setup is still in. Try once more, or <a href="sms:' + ELIJAH + '">text them to me</a>.';
     });
   });
 })();
