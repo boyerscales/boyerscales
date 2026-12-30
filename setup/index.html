@@ -140,7 +140,7 @@
   .rev .r b{font-size:14px;color:var(--muted);font-weight:600}
   .rev .r .v{grid-column:1;font-size:15.5px;line-height:1.5;overflow-wrap:anywhere}
   .rev .r .v div{display:flex;justify-content:space-between;gap:12px}
-  .rev .r .v div span:last-child{white-space:nowrap}
+  .rev .r .v div span + span{white-space:nowrap;text-align:right}
   .rev .r .miss{color:#b42318}
   .rev .r button{grid-column:2;grid-row:1 / span 2;align-self:center;border:1px solid var(--line-2);background:#fff;border-radius:10px;font:inherit;font-size:14.5px;font-weight:600;color:var(--ink);cursor:pointer;min-height:44px;padding:0 14px}
   .len{display:grid;grid-template-columns:minmax(0,1fr) 128px;gap:12px;align-items:center;font-size:15px;margin-top:8px}
@@ -220,7 +220,7 @@
       </div>
       <div class="f" id="shopAddrF" data-show="mode:shop,both" hidden><label for="shopAddr">Shop address</label><input id="shopAddr" autocomplete="off" placeholder="123 Main St, Elk Grove" maxlength="240"><span class="hint">This one shows on your site so customers can find you.</span></div>
       <div class="grid2" data-show="mode:mobile,both" hidden>
-        <div class="f"><label for="travel">How far you'll drive</label>
+        <div class="f" id="travelF" data-show="mode:mobile,both" hidden><label for="travel">How far you'll drive</label>
           <select id="travel"><option value="10">Up to 10 miles</option><option value="15">Up to 15 miles</option><option value="20" selected>Up to 20 miles</option><option value="25">Up to 25 miles</option><option value="40">Up to 40 miles</option><option value="60">60 miles or more</option></select></div>
         <div class="f"><label for="areas">Cities you cover <span class="opt">(optional)</span></label><input id="areas" placeholder="Elk Grove, Sacramento, Galt" maxlength="300"></div>
       </div>
@@ -400,13 +400,14 @@
       <ul id="openItems"></ul>
     </div>
     <ol class="next">
-      <li><b>First</b><p>You get a text with the link to your page. Anything off, text back and it gets fixed before customers see it.</p></li>
+      <li><b>First</b><p>You get a text with the link to your page.<span id="donePhotos" hidden> It has photos from your Instagram unless you send me others below.</span> Anything off, text back and it gets fixed before customers see it.</p></li>
       <li><b>Then your texts</b><p id="doneTexts">I get your texts working and send you a test one.</p></li>
       <li><b>When you like it</b><p>I send you the pay link at the price from our chat. Not before.</p></li>
       <li><b>Your ads</b><p id="doneAds">Once your setup is live, I build your Meta ads from your own photos and prices. You pay Meta directly.</p></li>
     </ol>
     <p class="contact-line">Need to change something? Text me at <a id="textMe" href="sms:+19167082759">(916) 708-2759</a>.</p>
 
+    <p class="contact-line" id="newShop" hidden>Different shop? <a href="?again=1">Start a new setup</a>.</p>
     <form id="extras" class="extras" novalidate>
       <h3>Got a little more time?</h3>
       <p class="sub">All of this is optional, and I can start without it. Open what you want and send it.</p>
@@ -829,7 +830,7 @@
     var ent = radio('entity'), solo = ent === 'sole_prop';
     $('#legalLab').textContent = solo ? 'Your full legal name' : 'Exact legal business name';
     $('#legalName').placeholder = solo ? 'First and last name' : 'Your Shop Name LLC';
-    $('#legalHint').textContent = solo ? 'As it shows on your ID. If you file under a business name too, put it in the notes at the end.' : 'Spelled the way it is on your IRS letter, with the LLC or Inc on the end.';
+    $('#legalHint').textContent = solo ? 'As it shows on your ID. If you file under a business name too, text it to me after.' : 'Spelled the way it is on your IRS letter, with the LLC or Inc on the end.';
     $('#einOpt').hidden = !(solo || ent === 'unsure');
     $('#ein').disabled = $('#einLater').checked;
     $$('#days .day').forEach(function(r){ var on = $('.on', r).checked; $('.open', r).disabled = !on; $('.close', r).disabled = !on; });
@@ -859,6 +860,13 @@
     if (r.ios && !v('ios') && !$('#iosLater').checked){ set('ios', r.ios); $('#iosHint').textContent = 'Read from this phone. Change it if you text customers from a different iPhone.'; $('#howIos').hidden = true; $('#iosLaterL').hidden = true; }
   }
 
+  // A menu has to show something before anyone answers it. Those only go out as an answer once the owner saw them,
+  // changed them, or they came from what I already had. Otherwise they're sent empty and I ask.
+  var known = {};
+  function keyOf(el){ return el.name || el.id || (el.closest('[id]') || {}).id; }
+  function K(k, val){ return known[k] ? val : null; }
+  function sawStep(el){ $$('select[id]', el).forEach(function(x){ if (!x.closest('[hidden]')) known[x.id] = 1; }); }
+
   /* ---------- Fill the form from a v5 details object ---------- */
   function applyV5(d){
     if (!d) return;
@@ -868,7 +876,7 @@
     set('city', b.city); if (b.state) set('state', b.state);
     if (b.service_mode) setRadio('mode', b.service_mode);
     set('shopAddr', b.shop_address);
-    if (b.travel_miles) ensureOption($('#travel'), b.travel_miles, 'Up to ' + b.travel_miles + ' miles');
+    if (b.travel_miles) known.travel = 1, ensureOption($('#travel'), b.travel_miles, 'Up to ' + b.travel_miles + ' miles');
     if (list(b.areas).length) set('areas', b.areas.join(', '));
     set('ig', b.instagram); set('site', b.website); set('fbPage', b.facebook_page); set('google', b.google_name);
     if (Array.isArray(d.sizes) && d.sizes.length){ $('#sizeRows').innerHTML = ''; d.sizes.forEach(function(s){ addSize(s.name, s.add); }); }
@@ -881,14 +889,15 @@
     if (d.prices_at != null){ $('#pricesAtOn').checked = true; set('pricesAt', d.prices_at); }
     if (list(d.addons).length || v('quoteOnly')) $('#addonBox').open = true;
     if (d.hours && typeof d.hours === 'object'){ setHours(d.hours); hoursKnown = d.hours_known !== false && Object.keys(d.hours).some(function(x){ return d.hours[x]; }); }
-    if (k.lead_hours) ensureOption($('#lead'), k.lead_hours, k.lead_hours + ' hours ahead');
-    if ('max_jobs_day' in k) ensureOption($('#maxJobs'), k.max_jobs_day == null ? 0 : k.max_jobs_day);
-    if (k.horizon_days) ensureOption($('#horizon'), k.horizon_days, k.horizon_days + ' days');
-    if (k.deposit){ setRadio('deposit', k.deposit.on ? 'yes' : 'no'); if (k.deposit.amount) set('depAmt', k.deposit.amount); }
+    if (k.lead_hours) known.lead = 1, ensureOption($('#lead'), k.lead_hours, k.lead_hours + ' hours ahead');
+    if (k.max_jobs_day != null) known.maxJobs = 1, ensureOption($('#maxJobs'), k.max_jobs_day);
+    if (k.horizon_days) known.horizon = 1, ensureOption($('#horizon'), k.horizon_days, k.horizon_days + ' days');
+    if (k.deposit){ known.deposit = 1; setRadio('deposit', k.deposit.on ? 'yes' : 'no'); if (k.deposit.amount) set('depAmt', k.deposit.amount); }
     if (Array.isArray(k.payments)) setChecks('payWays', k.payments);
     set('cancel', k.cancel_policy);
     if (typeof d.past_customers === 'string' && d.past_customers) setChecks('pastCust', d.past_customers.split(/\s*,\s*/));
-    if (t.mode) setRadio('texts', t.mode);
+    // The bot can't know this one, its row always says "pick".
+    if (t.mode && (t.mode !== 'pick' || saved)) setRadio('texts', t.mode);
     if (t.has_iphone === true) setRadio('phone', 'iphone'); else if (t.has_iphone === false) setRadio('phone', 'android');
     set('ios', t.ios_version); if ('ios_later' in t) $('#iosLater').checked = !!t.ios_later;
     if (l.entity) setRadio('entity', l.entity);
@@ -900,10 +909,10 @@
     if (ad.ad_account) setRadio('adAcct', ad.ad_account);
     set('adId', ad.ad_account_id); set('bmId', ad.business_manager_id);
     if (ad.card_on_meta) setRadio('card', ad.card_on_meta);
-    if (ad.daily_budget) setRadio('budget', ad.daily_budget);
+    if (ad.daily_budget) known.budget = 1, setRadio('budget', ad.daily_budget);
     if (ad.avg_ticket) set('ticket', ad.avg_ticket);
     if (dms.ig_professional) setRadio('igPro', dms.ig_professional);
-    if ('use_instagram_photos' in br) $('#useIg').checked = br.use_instagram_photos !== false;
+    if (typeof br.use_instagram_photos === 'boolean') known.useIg = 1, $('#useIg').checked = br.use_instagram_photos !== false;
     set('accent', br.accent || br.colors); set('about', br.about);
     // access says who controls it. A bot row may only have who_controls, a name, which means someone else.
     var other = dm.access ? dm.access === 'someone_else' : !!(dm.who_controls && dm.who_controls !== 'owner');
@@ -916,7 +925,8 @@
   }
 
   /* ---------- Read the form into a v5 details object ---------- */
-  function collect(){
+  function collect(saving){
+    var at = $('#pricesAtOn').checked && !saving;
     var mode = radio('mode'), tmode = radio('texts'), dom = radio('dom'), ent = radio('entity');
     var ios = v('ios'), iosLater = $('#iosLater').checked, hasIphone = tmode === 'blue' ? true : (radio('phone') ? radio('phone') === 'iphone' : null);
     var useIos = hasIphone && !iosLater && ios;
@@ -932,20 +942,21 @@
         name: v('biz'), instagram: handle ? '@' + handle : '', website: v('site'), facebook_page: v('fbPage'), google_name: v('google'),
         city: v('city'), state: v('state'), timezone: tzFor(v('state')),
         service_mode: mode || null, shop_address: mode === 'shop' || mode === 'both' ? v('shopAddr') : '',
-        travel_miles: mode === 'mobile' || mode === 'both' ? +$('#travel').value : 0,
+        travel_miles: mode === 'mobile' || mode === 'both' ? K('travel', +$('#travel').value) : 0,
         areas: v('areas') ? v('areas').split(/\s*,\s*/).filter(Boolean) : []
       },
-      services: services(), sizes: sizes(), addons: addons(), by_size: radio('bySize') || null,
-      size_rows: $$('#sizeRows .row2').map(function(r, i){ return { name: $('.name', r).value.trim(), add: i === 0 ? 0 : num($('.add', r).value) }; }),
-      quote_only: v('quoteOnly') ? v('quoteOnly').split(/\s*,\s*/).filter(Boolean) : [],
-      hours: getHours(), hours_known: hoursKnown || undefined,
+      // "Copy them from there" replaces whatever was filled in here.
+      services: at ? [] : services(), sizes: at ? [] : sizes(), addons: at ? [] : addons(), by_size: at ? null : radio('bySize') || null,
+      size_rows: at ? [] : $$('#sizeRows .row2').map(function(r, i){ return { name: $('.name', r).value.trim(), add: i === 0 ? 0 : num($('.add', r).value) }; }),
+      quote_only: !at && v('quoteOnly') ? v('quoteOnly').split(/\s*,\s*/).filter(Boolean) : [],
+      hours: getHours(), hours_known: hoursKnown,
       prices_at: $('#pricesAtOn').checked ? v('pricesAt') : undefined,
       booking: {
-        max_jobs_day: +v('maxJobs') || null, lead_hours: +v('lead'), horizon_days: +v('horizon'),
-        deposit: { on: radio('deposit') === 'yes', amount: radio('deposit') === 'yes' ? num(v('depAmt')) || 0 : 0 },
+        max_jobs_day: K('maxJobs', +v('maxJobs')), lead_hours: K('lead', +v('lead')), horizon_days: K('horizon', +v('horizon')),
+        deposit: K('deposit', { on: radio('deposit') === 'yes', amount: radio('deposit') === 'yes' ? num(v('depAmt')) || 0 : 0 }),
         payments: checks('payWays'), cancel_policy: v('cancel')
       },
-      brand: { logo: null, photos: [], use_instagram_photos: $('#useIg').checked, accent: hex ? '#' + hex[1].toLowerCase() : null, colors: hex ? '' : v('accent'), about: v('about') },
+      brand: { logo: null, photos: [], use_instagram_photos: K('useIg', $('#useIg').checked), accent: hex ? '#' + hex[1].toLowerCase() : null, colors: hex ? '' : v('accent'), about: v('about') },
       domain: {
         status: dom === 'me' || dom === 'other' ? 'own' : (dom || null), access: dom === 'me' ? 'me' : (dom === 'other' ? 'someone_else' : null),
         name: dom && dom !== 'none' ? v('domain').replace(/^https?:\/\//i, '').replace(/\/.*$/, '').toLowerCase() : '',
@@ -956,7 +967,7 @@
       legal: { entity: ent || null, legal_name: v('legalName'), ein: einLater ? '' : ein, ein_later: einLater,
         address: { street: v('street'), street2: v('street2'), city: v('aCity'), state: v('aState'), zip: v('zip') } },
       ads: { fb_page_admin: radio('fbAdmin') || null, ad_account: radio('adAcct') || null, ad_account_id: radio('adAcct') === 'has' ? digits(v('adId')) : '',
-        business_manager_id: radio('adAcct') === 'has' ? digits(v('bmId')) : '', card_on_meta: radio('card') || null, daily_budget: +radio('budget') || null, avg_ticket: num(v('ticket')) },
+        business_manager_id: radio('adAcct') === 'has' ? digits(v('bmId')) : '', card_on_meta: radio('card') || null, daily_budget: K('budget', +radio('budget') || null), avg_ticket: num(v('ticket')) },
       dms: { ig_professional: radio('igPro') || null, fb_admin: radio('fbAdmin') || null },
       past_customers: checks('pastCust').join(', '),
       consent: { sms: $('#smsOk').checked, terms: $('#termsOk').checked },
@@ -969,11 +980,12 @@
   // Nothing is saved until they touch the form: a blank form saved on open would block the prefill on every later visit.
   var cur = 0, ready = false, touched = false;
   ['input', 'change', 'click'].forEach(function(t){ document.addEventListener(t, function(e){ if (ready && e.isTrusted && e.target.closest && e.target.closest('.panel, form')) touched = true; }, true); });
+  document.addEventListener('change', function(e){ if (e.target.closest('#form, #extras')) known[keyOf(e.target)] = 1; }, true);
   function save(){
     if (!ready || !touched) return;
     try {
-      var d = collect(); d.legal.ein = '';
-      localStorage.setItem(SAVE_KEY, JSON.stringify({ at: Date.now(), flow: flow.join(','), at_step: editing || flow[cur], d: d }));
+      var d = collect(true); d.legal.ein = '';
+      localStorage.setItem(SAVE_KEY, JSON.stringify({ at: Date.now(), known: known, flow: flow.join(','), at_step: editing || flow[cur], d: d }));
     } catch (_) {}
   }
   function loadSaved(){
@@ -1003,10 +1015,11 @@
   }
   function show(i, noScroll){ editing = ''; cur = Math.max(0, Math.min(flow.length - 1, i)); paint(flow[cur], noScroll); }
   // Change on the review screen opens that one screen, and Save comes straight back.
-  function edit(k){ editing = k; paint(k); }
+  function edit(k){ if (k === 'review') return show(0); editing = k; paint(k); }
 
   /* ---------- Review screen ---------- */
   function clock(t){ var h = +t.slice(0, 2), m = t.slice(3); return ((h + 11) % 12 + 1) + (m === '00' ? '' : ':' + m) + (h < 12 ? ' AM' : ' PM'); }
+  function mins(n){ return n < 60 ? n + ' min' : (n % 60 ? (n / 60).toFixed(1).replace('.0', '') : n / 60) + (n === 60 ? ' hour' : ' hours'); }
   function hoursLines(){
     var h = getHours(), out = [];
     DAYS.forEach(function(d){
@@ -1016,6 +1029,8 @@
     return out.map(function(r){ return [r.a + (r.b ? ' to ' + r.b : ''), r.t]; });
   }
   var asked = false;
+  // Where each question normally lives, so a second read of the prefill can put them back.
+  var homes = ['cityF', 'stateF', 'modeF', 'shopAddrF', 'travelF', 'sizeQ'].map(function(id){ var el = $('#' + id), at = document.createComment(id); el.parentNode.insertBefore(at, el.nextSibling); return { el: el, at: at }; });
   // What the bot and their page couldn't tell me is asked right on the review screen, once.
   function askMissing(){
     if (asked) return; asked = true;
@@ -1023,6 +1038,7 @@
     if (!v('city')) box.appendChild($('#cityF')); if (!v('state')) box.appendChild($('#stateF'));
     if (!radio('mode')){ box.appendChild($('#modeF')); }
     if (radio('mode') !== 'mobile' && !v('shopAddr')) box.appendChild($('#shopAddrF'));
+    if (!known.travel) box.appendChild($('#travelF'));
     if (!radio('bySize')) box.appendChild($('#sizeQ'));
   }
   var LEN_ALL = [[60, '1 hour'], [120, '2 hours'], [180, '3 hours'], [240, '4 hours']];
@@ -1033,7 +1049,9 @@
   });
   function drawLens(){
     var rows = svcRows().filter(function(r){ return $('.name', r).value.trim() && r._askLen; });
-    $('#lenF').hidden = !rows.length;
+    var at = $('#pricesAtOn').checked;
+    $('#lenF').hidden = !rows.length || at;
+    if ($('#revAsk').contains($('#sizeQ'))) $('#sizeQ').hidden = at;
     var box = $('#lenRows'); box.innerHTML = '';
     if (rows.length < 2 && !radio('lenAll')) return;
     if (!rows.some(function(r){ return $('.mins', r).value; })) return;
@@ -1061,10 +1079,15 @@
     }
     var mode = d.business.service_mode, where = mode === 'mobile' ? 'You go to the customer' : mode === 'shop' ? 'They come to your shop' : mode === 'both' ? 'You go to them, or they come to you' : '';
     var place = [d.business.city, d.business.state].filter(Boolean).join(', ');
-    row('Your shop', 'shop', [d.business.name, place, where].filter(Boolean));
+    var far = known.travel && mode && mode !== 'shop' ? 'Up to ' + d.business.travel_miles + ' miles' : '';
+    row('Your shop', 'shop', [d.business.name, place, where, far].filter(Boolean));
     if (d.prices_at !== undefined) row('Services and prices', 'services', ['I copy them from ' + (d.prices_at || 'your page')]);
-    else row('Services and prices' + (sz.length > 1 ? ' (' + sz[0].name + ')' : ''), 'services', d.services.map(function(x){ return [x.name, x.price > 0 ? (x.from ? 'from ' : '') + money(x.price) : 'No price']; })
-      .concat(sz.slice(1).filter(function(x){ return x.add != null; }).map(function(x){ return [x.name, '+' + money(x.add)]; })).concat(d.addons.length ? [d.addons.length + (d.addons.length === 1 ? ' add-on' : ' add-ons')] : []));
+    else row('Services and prices' + (sz.length > 1 ? ' (' + sz[0].name + ')' : ''), 'services', [].concat.apply([], d.services.map(function(x, i){
+      var r = svcRows().filter(function(q){ return $('.name', q).value.trim(); })[i], out = [[x.name + (x.minutes && !(r && r._askLen) ? ' (' + mins(x.minutes) + ')' : ''), x.price > 0 ? (x.from ? 'from ' : '') + money(x.price) : 'No price']];
+      Object.keys(x.size_prices || {}).forEach(function(n){ out.push([x.name + ', ' + n, money(x.size_prices[n])]); });
+      return out;
+    }))
+      .concat(sz.slice(1).filter(function(x){ return x.add != null; }).map(function(x){ return [(d.services.some(function(q){ return q.size_prices; }) ? 'Other ' : '') + x.name, '+' + money(x.add)]; })).concat(d.addons.length ? [d.addons.length + (d.addons.length === 1 ? ' add-on' : ' add-ons')] : []));
     if (hoursKnown) row('Days and hours', 'hours', hoursLines()); else row('Days and hours', 'hours', [], 'I don\'t have these yet');
     drawLens();
   }
@@ -1073,6 +1096,8 @@
     clearBad();
     var el = typeof target === 'string' ? document.getElementById(target) : target;
     var home = el && el.closest('.step');
+    // Saving one screen never fails on a question asked on the review screen: that screen asks it.
+    if (home && home !== step && editing) return true;
     if (home && home !== step){ edit(home.dataset.step); step = home; }
     $('.err', step).textContent = msg;
     if (el){
@@ -1097,7 +1122,7 @@
     },
     services: function(step){
       if ($('#pricesAtOn').checked) return v('pricesAt').length > 2 ? true : fail(step, 'Tell me where your prices are, like your Instagram name or your website.', 'pricesAt');
-      if (!radio('bySize')) return fail(step, 'Tell me if your prices change by car size.', $('input[name=bySize]'));
+      if (!radio('bySize')){ if (!fail(step, 'Tell me if your prices change by car size.', $('input[name=bySize]'))) return false; }
       if (radio('bySize') === 'yes'){
         var sz = $$('#sizeRows .row2');
         if (sz.filter(function(r){ return $('.name', r).value.trim(); }).length < 2) return fail(step, 'Add at least two sizes, or pick "No, one price".', $('#sizeRows .name') || $('#addSize'));
@@ -1108,7 +1133,7 @@
       for (var i = 0; i < rows.length; i++){
         var n = $('.name', rows[i]).value.trim();
         if (!(num($('.price', rows[i]).value) > 0)) return fail(step, 'Add a price for ' + n + '. If it changes, put the lowest and check "Starting price".', $('.price', rows[i]));
-        if (!$('.mins', rows[i]).value && rows[i].dataset.book !== 'no') return fail(step, 'Pick about how long ' + n + ' takes, so the calendar books the right amount of time.', $('.mins', rows[i]));
+        if (!$('.mins', rows[i]).value && rows[i].dataset.book !== 'no' && !editing) return fail(step, 'Pick about how long ' + n + ' takes, so the calendar books the right amount of time.', $('.mins', rows[i]));
       }
       var ad = $$('#addonRows .row3').filter(function(r){ return $('.name', r).value.trim(); });
       for (var q = 0; q < ad.length; q++){ if (num($('.price', ad[q]).value) == null) return fail(step, 'Add a price for ' + $('.name', ad[q]).value.trim() + '. If it varies, put the lowest. Or remove it.', $('.price', ad[q])); }
@@ -1160,8 +1185,9 @@
     return CHECKS.shop(step) && CHECKS.services(step) && CHECKS.hours(step);
   }
   function forward(){
-    if (editing){ var k = editing; if (!check(stepEl(k))) return; if (k === 'hours') hoursKnown = true; show(0); return; }
+    if (editing){ var k = editing; if (!check(stepEl(k))) return; if (k === 'hours') hoursKnown = true; sawStep(stepEl(k)); show(0); return; }
     if (!check(stepEl(flow[cur]))) return;
+    sawStep(stepEl(flow[cur]));
     if (flow[cur] === 'hours') hoursKnown = true;
     show(cur + 1);
   }
@@ -1269,7 +1295,7 @@
     return major >= 27 ? { url: VIDEO_FALLBACK[27], major: 27 } : { url: VIDEO_FALLBACK[26], major: 26 };
   }
 
-  var lastRow = null;
+  var lastRow = null, ext = {};
 
   /* ---------- Start ---------- */
   var saved = loadSaved();
@@ -1279,6 +1305,7 @@
   function begin(pre){
     var d = saved ? saved.d : pre;
     if (d) applyV5(d);
+    if (saved && saved.known) known = saved.known;
     // Something was answered in an older version of this page, or nothing is known: the longer way.
     flow = saved ? (saved.flow === SHORT.join(',') ? SHORT : LONG) : (enough(pre) ? SHORT : LONG);
     if (!$$('#svcRows .svc').length){ addSvc(); if (flow === LONG){ addSvc(); addSvc(); } }
@@ -1299,10 +1326,12 @@
   var sentBefore = null;
   try { sentBefore = JSON.parse(localStorage.getItem(SENT_KEY) || 'null'); } catch (_) {}
   // Came back after sending: say it's in, never a blank form.
-  if (sentBefore && sentBefore.row && !saved && Date.now() - sentBefore.at < 60 * 86400000 && !qs.has('again')){
+  if (sentBefore && sentBefore.row && sentBefore.row.details.owner && !saved && Date.now() - sentBefore.at < 60 * 86400000 && !qs.has('again')){
     lastRow = sentBefore.row;
     $('#doneH').textContent = 'Your setup is already in.';
     $('#doneSub').textContent = 'Nothing to fill in again. I check it myself and text you the link to your page. You don\'t pay anything until I\'ve finished it all and you like it.';
+    if (!slug) $('#newShop').hidden = false;
+    if (sentBefore.extrasSent) $('#extras').hidden = true; else restoreExtras(sentBefore.extras);
     finish(sentBefore.row, true);
   } else {
     $('#prog').hidden = true;
@@ -1310,9 +1339,15 @@
       begin(pre);
       // The bot saves the chat right around when it sends this link. If they were faster, look again, and only swap
       // the screens while they haven't touched anything.
-      if (slug && !saved && flow === LONG) [5000, 12000, 25000].forEach(function(ms){ setTimeout(function(){
-        if (touched || flow === SHORT) return;
-        loadPrefill(true).then(function(p2){ if (!touched && flow === LONG && enough(p2)){ ready = false; asked = false; $('#svcRows').innerHTML = ''; $('#prefill').hidden = true; begin(p2); } }, function(){});
+      var seen = JSON.stringify(pre);
+      if (slug && !saved) [5000, 12000, 25000].forEach(function(ms){ setTimeout(function(){
+        if (touched) return;
+        loadPrefill(true).then(function(p2){
+          if (touched || !enough(p2) || JSON.stringify(p2) === seen) return;
+          seen = JSON.stringify(p2); ready = false; known = {}; hoursKnown = false; $('#svcRows').innerHTML = ''; $('#prefill').hidden = true;
+          if (asked){ asked = false; homes.forEach(function(h){ h.at.parentNode.insertBefore(h.el, h.at); }); }
+          begin(p2);
+        }, function(){});
       }, ms); });
     }, function(){ begin(null); });
   }
@@ -1354,6 +1389,7 @@
     }
     // Green numbers wait on the phone companies, so the 48 hours is never promised for those.
     if (d.texts.mode !== 'blue') $('#doneTexts').textContent = 'I get your texts working and send you a test one. A new business number has to be approved by the phone companies first, and that can take longer than your page.';
+    $('#donePhotos').hidden = !(d.business && d.business.instagram);
     var items = openItems(d);
     if (items.length){ $('#openItems').innerHTML = ''; items.forEach(function(t){ var li = document.createElement('li'); li.textContent = t; $('#openItems').appendChild(li); }); $('#openList').hidden = false; }
     $('#textMe').href = 'sms:' + ELIJAH + '?&body=' + encodeURIComponent('Hey Elijah, I sent the setup form for ' + row.business_name + '.');
@@ -1362,7 +1398,7 @@
       localStorage.removeItem(SAVE_KEY);
       // Only what the extras need to land next to this one. Never the EIN, the legal name or the address.
       localStorage.setItem(SENT_KEY, JSON.stringify({ at: Date.now(), row: { business_name: row.business_name, owner_name: row.owner_name, mobile: row.mobile, source: row.source, sms_consent: row.sms_consent, timezone: row.timezone,
-        details: { slug: d.slug, lead_handle: d.lead_handle, texts: { mode: d.texts.mode, ios_later: d.texts.ios_later }, legal: { ein_later: d.legal.ein_later, entity: d.legal.entity === 'unsure' ? 'unsure' : null }, upload_errors: [] } } }));
+        details: { slug: d.slug, lead_handle: d.lead_handle, owner: { first: d.owner.first, last: d.owner.last }, business: { name: d.business.name, instagram: d.business.instagram }, texts: { mode: d.texts.mode, ios_later: d.texts.ios_later }, legal: { ein_later: d.legal.ein_later, entity: d.legal.entity === 'unsure' ? 'unsure' : null }, upload_errors: [] } } }));
     } catch (_) {}
     ready = false; busy = false;
     $('#form').hidden = true; $('#intro').hidden = true; $('#done').classList.add('on');
@@ -1410,38 +1446,59 @@
   // A second row for the same shop. The setup tool merges a shop's rows and skips what's empty, so only answered things go in.
   function tidy(o){
     if (Array.isArray(o)) return o.length ? o : undefined;
+    if (typeof o === 'boolean') return o;
     if (o && typeof o === 'object'){ var out = {}; Object.keys(o).forEach(function(k){ var x = tidy(o[k]); if (x !== undefined) out[k] = x; }); return Object.keys(out).length ? out : undefined; }
     return o === null || o === '' || o === undefined || o === 0 ? undefined : o;
   }
-  var extrasTouched = {};
-  $('#extras').addEventListener('input', function(e){ var x = e.target.closest('details'); if (x) extrasTouched[$('summary', x).textContent] = true; });
-  $('#extras').addEventListener('change', function(e){ var x = e.target.closest('details'); if (x) extrasTouched[$('summary', x).textContent] = true; });
+  // Per question, not per group: opening "Booking rules" to add one line never resets the rest of them.
+  function sentRec(fn){ try { var r = JSON.parse(localStorage.getItem(SENT_KEY) || 'null'); if (r){ fn(r); localStorage.setItem(SENT_KEY, JSON.stringify(r)); } } catch (_) {} }
+  function extTouch(e){
+    var k = keyOf(e.target); if (!k || e.target.type === 'file') return;
+    ext[k] = 1; known[k] = 1;
+    sentRec(function(r){ r.extras = {}; Object.keys(ext).forEach(function(x){ var c = $$('#extras [name="' + x + '"]'); r.extras[x] = x === 'pastCust' ? checks(x) : c.length ? c.filter(function(q){ return q.checked; }).map(function(q){ return q.value; }) : $('#' + x).type === 'checkbox' ? $('#' + x).checked : $('#' + x).value; }); });
+  }
+  function restoreExtras(x){
+    Object.keys(x || {}).forEach(function(k){
+      ext[k] = 1; known[k] = 1; var el = document.getElementById(k);
+      if (k === 'pastCust') setChecks(k, x[k]); else if (Array.isArray(x[k])) $$('#extras [name="' + k + '"]').forEach(function(c){ c.checked = x[k].indexOf(c.value) !== -1; }); else if (el && el.type === 'checkbox') el.checked = x[k]; else if (el) el.value = x[k];
+      var det = (el || $('#extras [name="' + k + '"]')); if (det && det.closest('details')) det.closest('details').open = true;
+    });
+  }
+  $('#extras').addEventListener('input', extTouch); $('#extras').addEventListener('change', extTouch);
+  // Enter never sends these: a half-filled group would go out and the form would be gone.
+  $('#extras').addEventListener('keydown', function(e){ if (e.key === 'Enter' && e.target.tagName === 'INPUT') e.preventDefault(); });
   $('#extras').addEventListener('submit', function(e){
     e.preventDefault(); if (busy || !lastRow) return;
     var btn = $('#extrasBtn'), err = $('#extrasErr'); err.textContent = '';
-    var on = Object.keys(extrasTouched), has = function(t){ return on.some(function(x){ return x.indexOf(t) === 0; }); };
-    if (radio('deposit') === 'yes' && !(num(v('depAmt')) > 0)){ err.textContent = 'Add the deposit amount, or pick No.'; return; }
+    var on = Object.keys(ext), has = function(ks){ return ks.split(' ').some(function(k){ return ext[k]; }); };
+    if (has('deposit depAmt') && radio('deposit') === 'yes' && !(num(v('depAmt')) > 0)){ err.textContent = 'Add the deposit amount, or pick No.'; return; }
     if (!on.length && !files.logo.length && !files.photos.length){ err.textContent = 'Nothing added yet. Open one above, or skip it.'; return; }
     busy = true; btn.disabled = true; btn.textContent = 'Sending...';
     var batch = uuid(), count = files.logo.length + files.photos.length;
     (count ? uploadAll(batch, function(n, total){ btn.textContent = 'Uploading ' + n + ' of ' + total + '...'; }) : Promise.resolve({ files: [], errors: [] })).then(function(up){
       btn.textContent = 'Sending...';
-      if (count && !up.files.length && on.length <= 1 && has('Photos')) throw new Error('upload');
+      if (count && !up.files.length && !on.length) throw new Error('upload');
       var c = collect(), b = c.brand; b.logo = (up.files.find(function(f){ return f.kind === 'logo'; }) || {}).path || null; b.photos = up.files.filter(function(f){ return f.kind === 'photos'; }).map(function(f){ return f.path; });
-      var L = lastRow.details, d = { v: 5, form: 'setup_extra', slug: L.slug || undefined, lead_handle: L.lead_handle || undefined, filled_by: 'form' };
-      if (has('Photos')) d.brand = b;
-      if (has('Your web')) d.domain = c.domain;
-      if (has('Ads')){ d.ads = c.ads; d.dms = c.dms; }
-      if (has('Booking')){ d.booking = c.booking; delete d.booking.payments; d.past_customers = c.past_customers; }
-      if (has('Your links')){ d.business = { website: c.business.website, facebook_page: c.business.facebook_page, google_name: c.business.google_name }; d.notes = c.notes; }
+      var L = lastRow.details, d = { v: 5, form: 'setup_extra', slug: L.slug || undefined, lead_handle: L.lead_handle || undefined, filled_by: 'form', owner: L.owner, business: Object.assign({}, L.business) };
+      function pickKeys(from, map){ var o = {}; Object.keys(map).forEach(function(k){ if (has(map[k])) o[k] = from[k]; }); return o; }
+      d.brand = pickKeys(b, { use_instagram_photos: 'useIg', accent: 'accent', colors: 'accent', about: 'about' });
+      if (b.logo) d.brand.logo = b.logo; if (b.photos.length) d.brand.photos = b.photos;
+      if (has('dom domain registrar holder wants')) d.domain = c.domain;
+      d.ads = pickKeys(c.ads, { fb_page_admin: 'fbAdmin', ad_account: 'adAcct', ad_account_id: 'adId', business_manager_id: 'bmId', card_on_meta: 'card', daily_budget: 'budget', avg_ticket: 'ticket' });
+      d.dms = pickKeys(c.dms, { ig_professional: 'igPro', fb_admin: 'fbAdmin' });
+      d.booking = pickKeys(c.booking, { lead_hours: 'lead', horizon_days: 'horizon', max_jobs_day: 'maxJobs', deposit: 'deposit depAmt', cancel_policy: 'cancel' });
+      if (has('pastCust')) d.past_customers = c.past_customers;
+      if (has('site')) d.business.website = c.business.website; if (has('fbPage')) d.business.facebook_page = c.business.facebook_page; if (has('google')) d.business.google_name = c.business.google_name;
+      if (has('notes')) d.notes = c.notes;
+      var noCap = d.booking.max_jobs_day === 0;
       if (up.files.length){ d.upload_id = batch; d.files = up.files; } if (up.errors.length) d.upload_errors = up.errors;
       d = tidy(d);
-      if (d.booking && c.booking.deposit) d.booking.deposit = c.booking.deposit;
-      if (d.brand) d.brand.use_instagram_photos = b.use_instagram_photos;
-      var row = { owner_name: lastRow.owner_name, business_name: lastRow.business_name, mobile: lastRow.mobile, source: lastRow.source, sms_consent: lastRow.sms_consent === true, timezone: lastRow.timezone, notes: d.notes || null, status: 'new', details: d };
+      if (has('deposit depAmt')){ d.booking = d.booking || {}; d.booking.deposit = c.booking.deposit; }
+      if (noCap){ d.booking = d.booking || {}; d.booking.max_jobs_day = 0; }
+      var row = { owner_name: lastRow.owner_name, business_name: lastRow.business_name, mobile: lastRow.mobile, instagram: (L.business && L.business.instagram) || null, source: lastRow.source, sms_consent: lastRow.sms_consent === true, timezone: lastRow.timezone, notes: d.notes || null, status: 'new', details: d };
       return fetch(API, { method: 'POST', headers: { 'Content-Type': 'application/json', apikey: KEY, Authorization: 'Bearer ' + KEY, Prefer: 'return=minimal' }, body: JSON.stringify(row) }).then(function(r){
         if (!r.ok) throw new Error(r.status);
-        busy = false; $('#extras').hidden = true;
+        busy = false; $('#extras').hidden = true; sentRec(function(r2){ r2.extrasSent = true; delete r2.extras; });
         $('#extrasOk').textContent = up.errors.length ? 'Got those too, but ' + up.errors.length + (up.errors.length === 1 ? ' file' : ' files') + ' didn\'t upload. Text ' + (up.errors.length === 1 ? 'it' : 'them') + ' to me.' : 'Got those too. You\'re all set.';
         $('#extrasOk').hidden = false; $('#extrasOk').scrollIntoView({ block: 'center' });
       });
