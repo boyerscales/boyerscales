@@ -1363,7 +1363,7 @@
     return {
       owner_name: (d.owner.first + ' ' + d.owner.last).trim().slice(0, 120), business_name: b.name.slice(0, 160), mobile: d.owner.cell.slice(0, 40),
       city: (b.city + (b.state ? ', ' + b.state : '')).slice(0, 160),
-      travel: (b.service_mode === 'shop' ? 'Shop only' : 'Up to ' + b.travel_miles + ' miles').slice(0, 80),
+      travel: b.service_mode === 'shop' ? 'Shop only' : b.travel_miles ? 'Up to ' + b.travel_miles + ' miles' : null,
       services: d.services, job_minutes: svc0 && svc0.minutes >= 15 && svc0.minutes <= 1440 ? svc0.minutes : null,
       work_days: on.map(function(k){ return DAYNUM[k]; }).sort(), open_at: opens[0] || null, close_at: closes[closes.length - 1] || null,
       instagram: b.instagram || null, website: b.website || null, google_name: b.google_name || null,
