@@ -300,7 +300,7 @@
     <!-- You: how to reach them and where their texts come from -->
     <section class="panel step" data-step="you" data-name="You" aria-labelledby="h4s">
       <h2 id="h4s">How I reach you</h2>
-      <p class="sub">Your cell gets a text every time someone books.</p>
+      <p class="sub">You get a text at your cell every time someone books.</p>
       <div class="grid2">
         <div class="f"><label for="first">Your first name</label><input id="first" autocomplete="given-name" maxlength="60"></div>
         <div class="f"><label for="last">Last name</label><input id="last" autocomplete="family-name" maxlength="60"></div>
@@ -310,7 +310,8 @@
         <div class="f"><label for="email">Email</label><input id="email" type="email" inputmode="email" autocomplete="email" autocapitalize="off" placeholder="you@gmail.com" maxlength="120"><span class="hint">This becomes your dashboard login.</span></div>
       </div>
       <div class="f">
-        <span class="lab" id="txt-lab">Where should those texts come from?</span>
+        <span class="lab" id="txt-lab">Where should your customer texts come from?</span>
+        <span class="hint" style="margin-top:-4px">Confirmations, reminders and review asks.</span>
         <div class="choices" role="radiogroup" aria-labelledby="txt-lab">
           <label><input type="radio" name="texts" value="blue"><span>Blue texts, from my own iPhone number<small>Customers see the same thread they already have with you. A short setup on your iPhone, with a video.</small></span></label>
           <label><input type="radio" name="texts" value="green"><span>Green texts, from a new business number<small>Works with any phone. Nothing to set up on your end.</small></span></label>
@@ -325,7 +326,7 @@
         </div>
       </div>
       <div id="iosBlock" hidden>
-        <div class="f" id="iosF"><label for="ios">Your exact iOS version</label><input id="ios" inputmode="decimal" autocomplete="off" placeholder="27.2" maxlength="8"><span class="hint" id="iosHint">The setup screens changed between versions, so I send you the video made for yours.</span></div>
+        <div class="f" id="iosF"><label for="ios">Your iPhone's iOS version</label><input id="ios" inputmode="decimal" autocomplete="off" placeholder="27.2" maxlength="8"><span class="hint" id="iosHint">The setup screens changed between versions, so I send you the video made for yours.</span></div>
         <details class="how" id="howIos">
           <summary>How do I check?</summary>
           <p>Open <b>Settings</b>, tap <b>General</b>, then <b>About</b>. The number next to <b>iOS Version</b> is the one, like 27.2.</p>
@@ -356,11 +357,11 @@
       <p class="sub">Last one. The phone companies ask every business for these before your texts can go out. They never show on your site.</p>
       <div class="f">
         <span class="lab" id="ent-lab">What kind of business is it?</span>
-        <div class="choices" role="radiogroup" aria-labelledby="ent-lab">
+        <div class="chips" role="radiogroup" aria-labelledby="ent-lab">
           <label><input type="radio" name="entity" id="entFirst" value="llc"><span>LLC</span></label>
-          <label><input type="radio" name="entity" value="corporation"><span>Corporation<small>Inc, Corp, or an S corp.</small></span></label>
+          <label><input type="radio" name="entity" value="sole_prop"><span>Just me, no LLC</span></label>
+          <label><input type="radio" name="entity" value="corporation"><span>Inc or Corp</span></label>
           <label><input type="radio" name="entity" value="partnership"><span>Partnership</span></label>
-          <label><input type="radio" name="entity" value="sole_prop"><span>Just me, no LLC<small>A sole proprietor. Working under your own name counts.</small></span></label>
           <label><input type="radio" name="entity" value="unsure"><span>Not sure</span></label>
         </div>
       </div>
@@ -1235,9 +1236,9 @@
     });
     return out;
   }
-  function loadPrefill(){
+  function loadPrefill(quiet){
     if (!slug) return Promise.resolve(null);
-    $('#loading').hidden = false;
+    prefillSources = []; $('#loading').hidden = !!quiet;
     // Each source gets its own time limit, so one slow server never costs the others.
     var pre = timed(getJson('/setup/prefill/' + encodeURIComponent(slug) + '.json', { cache: 'no-cache' }), 4000);
     var dash = timed(getJson(DASH + '/api/public/schedule/' + encodeURIComponent(slug), { credentials: 'omit', cache: 'no-store' }), 4000);
@@ -1305,7 +1306,15 @@
     finish(sentBefore.row, true);
   } else {
     $('#prog').hidden = true;
-    (saved ? Promise.resolve(null) : loadPrefill()).then(begin, function(){ begin(null); });
+    (saved ? Promise.resolve(null) : loadPrefill()).then(function(pre){
+      begin(pre);
+      // The bot saves the chat right around when it sends this link. If they were faster, look again, and only swap
+      // the screens while they haven't touched anything.
+      if (slug && !saved && flow === LONG) [5000, 12000, 25000].forEach(function(ms){ setTimeout(function(){
+        if (touched || flow === SHORT) return;
+        loadPrefill(true).then(function(p2){ if (!touched && flow === LONG && enough(p2)){ ready = false; asked = false; $('#svcRows').innerHTML = ''; $('#prefill').hidden = true; begin(p2); } }, function(){});
+      }, ms); });
+    }, function(){ begin(null); });
   }
 
   /* ---------- Send ---------- */
@@ -1355,7 +1364,7 @@
       localStorage.setItem(SENT_KEY, JSON.stringify({ at: Date.now(), row: { business_name: row.business_name, owner_name: row.owner_name, mobile: row.mobile, source: row.source, sms_consent: row.sms_consent, timezone: row.timezone,
         details: { slug: d.slug, lead_handle: d.lead_handle, texts: { mode: d.texts.mode, ios_later: d.texts.ios_later }, legal: { ein_later: d.legal.ein_later, entity: d.legal.entity === 'unsure' ? 'unsure' : null }, upload_errors: [] } } }));
     } catch (_) {}
-    ready = false;
+    ready = false; busy = false;
     $('#form').hidden = true; $('#intro').hidden = true; $('#done').classList.add('on');
     refresh();
     window.scrollTo(0, 0); $('#done').focus({ preventScroll: true });
