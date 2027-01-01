@@ -1,0 +1,152 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Mr. Auto Treatment · BoyerScales</title>
+<meta name="robots" content="noindex">
+<meta name="theme-color" content="#f4f2ee">
+<link rel="icon" type="image/webp" href="/home/img/bs-logo.webp">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Geist:wght@400;500;600;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="/home/tour.css?v=20261114a">
+<style>
+  html,body{overflow-x:clip}
+  .start{max-width:560px;margin:0 auto;padding:28px var(--gutter) 64px}
+  .start h1{font-size:clamp(28px,7vw,40px)}
+  .start .lede{margin-top:10px}
+  .panel{background:var(--card);border:1px solid var(--line);border-radius:var(--r-lg);padding:clamp(18px,4vw,28px);margin-top:20px}
+  .f{display:flex;flex-direction:column;gap:7px;margin:0 0 16px;padding:0;border:0;min-width:0}
+  .f label,.f legend{font-size:14.5px;font-weight:600;padding:0}
+  .f legend{margin-bottom:7px}
+  .f .hint{font-size:13px;color:var(--muted);line-height:1.4}
+  .f input[type=text]{font:inherit;font-size:16px;color:var(--ink);background:#fff;border:1px solid var(--line-2);border-radius:12px;padding:12px 14px;width:100%;min-width:0}
+  .f input[type=text]:focus{outline:2px solid var(--ink);outline-offset:1px;border-color:transparent}
+  .f.bad input[type=text]{border-color:#b42318}
+  .ferr{font-size:13.5px;color:#b42318;line-height:1.4}
+  .grid3{display:grid;grid-template-columns:minmax(0,1.6fr) minmax(0,.6fr) minmax(0,.9fr);gap:0 10px}
+  .chips{display:flex;flex-wrap:wrap;gap:8px}
+  .chips label{position:relative;cursor:pointer}
+  .chips input{position:absolute;opacity:0;width:1px;height:1px}
+  .chips span{display:inline-flex;align-items:center;min-height:44px;padding:6px 16px;border:1px solid var(--line-2);border-radius:999px;background:#fff;font-weight:500;font-size:15px}
+  .chips input:checked + span{background:var(--ink);border-color:var(--ink);color:var(--paper)}
+  .chips input:focus-visible + span{outline:2px solid var(--ink);outline-offset:2px}
+  #btn{width:100%;margin-top:4px}
+  #err:not(:empty){margin:12px 0 0}
+  #done:focus{outline:none}
+</style>
+</head>
+<body>
+<header class="nav scrolled">
+  <div class="nav-in">
+    <a class="brand" href="/" aria-label="BoyerScales home">
+      <img src="/home/img/bs-logo.webp" alt="" width="28" height="28">
+      <span>BoyerScales</span>
+    </a>
+  </div>
+</header>
+
+<main class="start" id="main">
+  <form id="form" novalidate>
+    <h1>Hey Emmanuel, just your LLC info.</h1>
+    <p class="lede">This gets your customer texts working again. Takes about a minute.</p>
+    <div class="panel">
+      <div class="f"><label for="name">Your full legal name</label><input type="text" id="name" autocomplete="name" maxlength="120"></div>
+      <div class="f"><label for="llc">LLC name</label><input type="text" id="llc" autocomplete="off" maxlength="160"><span class="hint">Exactly how it is on your IRS letter.</span></div>
+      <div class="f"><label for="ein">EIN</label><input type="text" id="ein" inputmode="numeric" autocomplete="off" maxlength="12" placeholder="12-3456789"><span class="hint">Don't have it on you? Leave it blank and send the rest.</span></div>
+      <div class="f"><label for="street">LLC address</label><input type="text" id="street" autocomplete="street-address" maxlength="160" placeholder="Street and unit"></div>
+      <div class="grid3">
+        <div class="f"><label for="city">City</label><input type="text" id="city" autocomplete="address-level2" maxlength="80"></div>
+        <div class="f"><label for="state">State</label><input type="text" id="state" autocomplete="address-level1" maxlength="2" value="CA" autocapitalize="characters"></div>
+        <div class="f"><label for="zip">ZIP</label><input type="text" id="zip" inputmode="numeric" autocomplete="postal-code" maxlength="10"></div>
+      </div>
+      <fieldset class="f" id="covF"><legend>Which business is the LLC for?</legend>
+        <div class="chips">
+          <label><input type="radio" name="cov" value="Mr. Auto Treatment"><span>Mr. Auto Treatment</span></label>
+          <label><input type="radio" name="cov" value="Anointed Suds"><span>Anointed Suds</span></label>
+          <label><input type="radio" name="cov" value="Both"><span>Both</span></label>
+        </div>
+      </fieldset>
+      <button class="btn btn-ink" id="btn" type="submit">Send it</button>
+      <p class="ferr" id="err" role="alert"></p>
+    </div>
+  </form>
+  <section class="panel" id="done" tabindex="-1" hidden>
+    <h1>Got it, thank you.</h1>
+    <p class="lede" id="doneP">That's all I needed for your texts. I'll text you when your new number is ready. The phone companies have to approve it first, so it can take a few weeks.</p>
+  </section>
+</main>
+
+<footer class="foot">
+  <div class="wrap foot-in">
+    <span>© BoyerScales</span>
+    <nav aria-label="Footer"><a href="/privacypolicy/">Privacy</a><a href="/termsconditions/">Terms</a></nav>
+  </div>
+</footer>
+<script>
+(function(){
+  // One client's short form: only what the carrier registration is missing. Saves to the same table as /setup/.
+  var API = 'https://ouyymntxbwamvuzfdnkc.supabase.co/rest/v1/onboarding_intake';
+  var KEY = 'sb_publishable_2o7ADLSViYLiGUvuuLCZ7g_RrqZjB2e';
+  var ALERT_API = 'https://dashboard.boyerscales.com/api/public/schedule/boyerscales/free-week';
+  var SHOP = 'Mr. Auto Treatment', SLUG = 'mrautotreatment', CELL = '+19166136405', ELIJAH = '+19167082759';
+  var $ = function(id){ return document.getElementById(id); };
+  var v = function(id){ return $(id).value.replace(/\s+/g, ' ').trim(); };
+  var digits = function(s){ return String(s).replace(/\D/g, ''); };
+  function mark(box, msg){
+    var old = box.querySelector('.ferr'); if (old) old.remove();
+    box.classList.toggle('bad', !!msg);
+    if (msg){ var s = document.createElement('span'); s.className = 'ferr'; s.textContent = msg; box.appendChild(s); }
+    return !msg;
+  }
+  var cov = function(){ var c = document.querySelector('[name=cov]:checked'); return c ? c.value : ''; };
+  var rules = {
+    name: function(x){ return /\S+\s+\S+/.test(x) ? '' : 'Put your first and last name.'; },
+    llc: function(x){ return x.length > 1 ? '' : 'Put the LLC name.'; },
+    ein: function(x){ return !x || digits(x).length === 9 ? '' : 'An EIN is 9 numbers. Check it, or leave it blank.'; },
+    street: function(x){ return x.length > 4 ? '' : 'Put the street address.'; },
+    city: function(x){ return x.length > 1 ? '' : 'Put the city.'; },
+    state: function(x){ return /^[a-z]{2}$/i.test(x) ? '' : 'Like CA.'; },
+    zip: function(x){ return /^\d{5}(-?\d{4})?$/.test(x) ? '' : '5 numbers.'; }
+  };
+  Object.keys(rules).forEach(function(id){ $(id).addEventListener('input', function(){ if ($(id).closest('.f').classList.contains('bad')) mark($(id).closest('.f'), rules[id](v(id))); }); });
+  $('covF').addEventListener('change', function(){ mark($('covF'), ''); });
+  $('ein').addEventListener('blur', function(){ var d = digits(v('ein')); if (d.length === 9) $('ein').value = d.slice(0, 2) + '-' + d.slice(2); });
+
+  var busy = false;
+  $('form').addEventListener('submit', function(e){
+    e.preventDefault(); if (busy) return;
+    var first = null;
+    Object.keys(rules).forEach(function(id){ if (!mark($(id).closest('.f'), rules[id](v(id))) && !first) first = $(id); });
+    if (!mark($('covF'), cov() ? '' : 'Tap one.') && !first) first = document.querySelector('[name=cov]');
+    if (first){ first.focus(); return; }
+    busy = true; $('btn').disabled = true; $('btn').textContent = 'Sending...'; $('err').textContent = '';
+    var names = v('name').split(' '), ein = digits(v('ein'));
+    var row = {
+      owner_name: v('name'), business_name: SHOP, mobile: CELL, instagram: '@mrautotreatment_', website: 'mrautotreatment.com',
+      notes: 'The LLC is for: ' + cov(), source: 'client-' + SLUG, timezone: 'America/Los_Angeles', status: 'new',
+      details: { v: 5, form: 'llc_only', slug: SLUG, lead_handle: 'mrautotreatment_', filled_by: 'form',
+        owner: { first: names[0], last: names.slice(1).join(' '), cell: CELL },
+        business: { name: SHOP, instagram: '@mrautotreatment_', website: 'mrautotreatment.com' },
+        texts: { mode: 'green' },
+        legal: { entity: 'llc', legal_name: v('llc'), ein: ein, ein_later: !ein, covers: cov(),
+          address: { street: v('street'), street2: '', city: v('city'), state: v('state').toUpperCase(), zip: v('zip') } } }
+    };
+    fetch(API, { method: 'POST', headers: { 'Content-Type': 'application/json', apikey: KEY, Authorization: 'Bearer ' + KEY, Prefer: 'return=minimal' }, body: JSON.stringify(row) })
+      .then(function(r){
+        if (!r.ok) throw new Error(r.status);
+        // Saved first, then the alert to Elijah's phone. The alert never carries the EIN or the address.
+        try { fetch(ALERT_API, { method: 'POST', keepalive: true, headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ shop: 'Setup form: ' + SHOP, phone: digits(CELL).slice(-10), source: row.source }) }).catch(function(){}); } catch (_) {}
+        if (!ein) $('doneP').textContent = 'Last thing is your EIN. Open this link again when you have your IRS letter and send it with the number. Then I can get your new number started.';
+        $('form').hidden = true; $('done').hidden = false; window.scrollTo(0, 0); $('done').focus({ preventScroll: true });
+      })
+      .catch(function(){
+        busy = false; $('btn').disabled = false; $('btn').textContent = 'Send it';
+        $('err').innerHTML = 'That didn\'t go through. Try once more, or <a href="sms:' + ELIJAH + '?&body=' + encodeURIComponent('Hey Elijah, the LLC form didn\'t go through.') + '">text me</a>.';
+      });
+  });
+})();
+</script>
+</body>
+</html>
