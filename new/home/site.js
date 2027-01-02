@@ -6,7 +6,7 @@
   // The two things in the phone that are the real product, not a recording.
   const LIVE = {
     dash: { url: 'https://dashboard.boyerscales.com/?demo', open: 'https://dashboard.boyerscales.com/?demo', title: 'Demo · sample customers' },
-    page: { url: 'https://valleydetails.site/?demo=1', open: 'https://valleydetails.site/?demo=1', title: 'Demo · nothing gets booked' },
+    page: { url: 'https://valleydetails.site/?demo=1', open: 'https://valleydetails.site/?demo=1', title: 'Demo booking page' },
   };
 
   const $ = (s, r = document) => r.querySelector(s);
@@ -19,30 +19,46 @@
   const root = document.documentElement;
   // One lock for everything that opens over the page, so the page behind can't scroll or bounce.
   let locks = 0;
-  const lock = on => { locks = Math.max(0, locks + (on ? 1 : -1)); root.classList.toggle('lock', locks > 0 && wide()); };
+  const lock = on => {
+    locks = Math.max(0, locks + (on ? 1 : -1)); root.classList.toggle('lock', locks > 0 && wide());
+    $$('.skip, .top, #main, #bar').forEach(n => { n.inert = locks > 0; }); // Tab stays inside what is open
+    if (!on) deadUntil = performance.now() + 450;
+  };
+  // A second tap on Close must not land on whatever was underneath it.
+  let deadUntil = 0;
+  addEventListener('click', e => { if (performance.now() < deadUntil && e.isTrusted) { e.preventDefault(); e.stopPropagation(); } }, true);
   // On a phone, the form and the live demo become the page itself (a fixed layer turns Safari's bars black).
   // The back swipe closes them and puts the visitor back where they were.
-  let solo = null;
-  function enter(close, form) {
+  let solo = null, opened = null, leaving = false;
+  function enter(close, form, y = scrollY) {
+    opened = { close, form, y };
     if (wide()) return;
-    solo = { y: scrollY, close };
+    solo = { y, close }; leaving = false;
     history.pushState({ bs: 1 }, ''); try { history.scrollRestoration = 'manual'; } catch (_) {}
     root.classList.add('solo'); root.classList.toggle('solo-form', !!form); scrollTo(0, 0);
   }
   function leave() { // true when the back step will do the closing
-    if (solo && history.state && history.state.bs) { history.back(); return true; }
+    if (leaving) return true;
+    if (solo && history.state && history.state.bs) { leaving = true; history.back(); return true; }
     return false;
   }
   addEventListener('popstate', () => {
-    if (!solo) return;
+    leaving = false; if (!solo) return;
     const s = solo; solo = null;
     root.classList.remove('solo', 'solo-form'); s.close(); scrollTo(0, s.y);
   });
 
+  // Turning a big phone crosses the two layouts while something is open.
+  matchMedia('(min-width: 900px)').addEventListener('change', () => {
+    if (!locks || !opened) return;
+    root.classList.toggle('lock', wide());
+    if (!wide() && !solo) enter(opened.close, opened.form, opened.y);
+  });
+
   /* ---------- the floating button ---------- */
   // The bar shows once the hero's setup button has scrolled away, and steps aside while another setup button
-  // (the how-it-works section's, the price card's) is on screen, so the same button never shows twice.
-  const bar = $('#bar'), heroBtn = $('.hero .btn-go'), others = $$('.deal .btn-go, .end .btn-go');
+  // or the link under the phone is on screen, so the same button never shows twice.
+  const bar = $('#bar'), heroBtn = $('.hero .btn-go'), others = $$('.stage-foot, .deal .btn-go, .end .btn-go');
   let ticking = false;
   function setBar() {
     ticking = false;
@@ -237,7 +253,7 @@
     if (my !== callRun) return;
     clearInterval(clock);
     $$('.cl', lines).forEach(n => n.classList.add('old'));
-    const b = el('div', 'cl booked'); b.append(el('small', '', 'On the calendar before they hung up'), document.createTextNode('Saturday 9:00 AM · Full detail, 3-row\u00a0·\u00a0$190')); lines.append(b);
+    const b = el('div', 'cl booked'); b.append(el('small', '', 'On the calendar before they hung up'), document.createTextNode('Saturday 9:00 AM · Full detail, 3\u2011row\u00a0·\u00a0$190')); lines.append(b);
   }
 
   /* ---------- booking page: four screens play, and the real page is one tap away ---------- */
@@ -253,7 +269,7 @@
     cap.textContent = SHOT_CAPS[shot];
     clearTimeout(storyTimer); if (!reduce) storyTimer = setTimeout(() => { if (current === 'page' && !usingPage()) show(shot + 1); }, 3400);
   }
-  function startStory() { if (usingPage()) { cap.textContent = 'My real booking page. Book is switched off here, so nothing lands on my calendar.'; return; } show(0); }
+  function startStory() { if (usingPage()) { cap.textContent = 'My real booking page. Book is off here, so nothing gets booked.'; return; } show(0); }
   story.addEventListener('click', e => { if (usingPage()) return; const r = story.getBoundingClientRect(); show(e.clientX - r.left < r.width * .3 ? shot - 1 : shot + 1); track('DemoBookingStory', { screen: shot + 1 }); });
   story.addEventListener('keydown', e => { if (usingPage() || e.target !== story) return; if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); show(shot + 1); } });
 
@@ -286,7 +302,7 @@
     const shop = fShop.value.replace(/\s+/g, ' ').trim();
     let d = fPhone.value.replace(/\D/g, ''); if (d.length === 11 && d[0] === '1') d = d.slice(1);
     if (shop.length < 2) { fail('Type your shop name or Instagram first.'); fShop.focus(); return; }
-    if (d.length !== 10) { fail('That number looks short. Use your 10 digit cell.'); fPhone.focus(); return; }
+    if (!/^[2-9]\d{2}[2-9]\d{6}$/.test(d)) { fail('Use your 10 digit cell number.'); fPhone.focus(); return; }
     err.hidden = true; sending = true; go.disabled = true; go.textContent = 'Sending';
     let ok = false;
     try {
@@ -306,7 +322,7 @@
     }
     track('FreeWeekStart', { via: 'form', from: freeFrom });
     try { window.fbq && window.fbq('track', 'Lead', { content_name: 'free week' }); } catch (_) {}
-    $('#freeDoneP').textContent = 'I have ' + shop + ' and I’ll text ' + pretty(d) + ' within 48 hours. Nothing to pay until it’s live. If I need your prices, I’ll ask you there.';
+    $('#freeDoneP').textContent = 'I have ' + shop + ' and I’ll text ' + pretty(d) + ' within 48 hours. You don’t pay anything until it’s finished and you like it. If I need your prices, I’ll ask you there.';
     ask.hidden = true; done.hidden = false; done.focus({ preventScroll: true }); if (solo) scrollTo(0, 0);
   });
   $$('[data-try]').forEach(n => n.addEventListener('click', () => track('DemoTap', { demo: n.dataset.try })));

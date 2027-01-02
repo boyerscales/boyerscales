@@ -132,6 +132,8 @@ h1,h2,h3{font-weight:800;letter-spacing:-.035em;line-height:1.02;text-wrap:balan
 @keyframes bar{to{width:100%}}
 
 
+.phone-screen:has(#pane-calls:not([hidden])){background:#0b101b}
+
 /* A soft pool of the deep blue under small words on the paint, so a light or a bead passing behind never washes them out. */
 .hero .sub,.hero .cost,.nums span,.proof .fine,.proof .go,.end .or,.foot,.top-acts a{text-shadow:0 0 14px rgba(6,20,150,.75),0 0 4px rgba(6,20,150,.5)}
 
@@ -256,9 +258,9 @@ html.lock .bar{display:none}
   .foot{grid-template-columns:1fr auto;align-items:center;margin-top:110px}
   .bar{display:none!important}
   .free,.sheet{position:fixed;inset:0}
-  .free{align-items:center;padding:20px;overflow-y:auto}
+  .free{align-items:flex-start;padding:20px;overflow-y:auto}
   .free-back{position:fixed;inset:0;background:rgba(4,12,80,.6);animation:fade .3s ease both}
-  .free-card{width:480px;border-radius:30px;padding:36px 34px 32px;animation:freeIn .5s var(--spring) both}
+  .free-card{width:480px;margin:auto;border-radius:30px;padding:36px 34px 32px;animation:freeIn .5s var(--spring) both}
   .free-x{top:30px;right:28px}
 }
 @keyframes fade{from{opacity:0}}

@@ -78,7 +78,7 @@ void main(){
   for(int i=-1;i<=1;i++){
     float cid=floor(p.x/W)+float(i), a=h1(cid+3.), b=h1(cid+17.), e=h1(cid+41.);
     float lim=.70*quiet((cid+.5)*W); if(e>lim) continue;
-    float u=T*(.010+.012*a)+b; u+=.035*sin(u*31.)+.012*sin(u*73.);
+    float u=T*(.010+.012*a)+b; u+=.018*sin(u*31.)+.005*sin(u*73.);
     float head=H*.5+.25-fract(u)*(H+.5), round_=floor(u);
     float side=(h1(cid+round_*9.)-.5)*.35;
     float y=p.y;
