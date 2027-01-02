@@ -130,7 +130,7 @@
     io.observe(el);
   }
   function watchSections(){
-    seen('#pay', 'ViewContent', { content_name: 'Offer: $250 a month, 30 day refund', value: 250, currency: 'USD' });
+    seen('#pay', 'ViewContent', { content_name: 'Offer: $250 setup + $250 a month, 30 day refund', value: 250, currency: 'USD' });
     seen('#book', 'SawBookingCalendar');
     seen('#valley', 'SawValleyDetails');
   }
