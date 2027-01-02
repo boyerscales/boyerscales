@@ -41,7 +41,10 @@
   input:focus,select:focus,textarea:focus{outline:2px solid var(--ink);outline-offset:1px;border-color:transparent}
   input:disabled{background:var(--paper-2);color:var(--faint)}
   .f .hint{font-size:13px;color:var(--faint);line-height:1.4}
-  .f.bad input,.f.bad select,.f.bad textarea{border-color:#b42318}
+  input.badin,select.badin,textarea.badin{border-color:#b42318}
+  .fs{border:0;margin:0;padding:0;min-width:0}
+  .btn.wait{background:#e3e5ea;border-color:#e3e5ea;color:#5b606b;box-shadow:none}
+  .row2 + .ferr,.row3 + .ferr,.svc + .ferr,.day + .ferr{display:block;margin:6px 0 12px}
   .ferr{font-size:13.5px;color:#b42318;line-height:1.4}
 
   .chips{display:flex;flex-wrap:wrap;gap:8px}
@@ -120,18 +123,15 @@
   .done{display:none}
   .done.on{display:block}
   .done video{width:100%;max-height:70vh;border-radius:14px;background:#000;margin-top:12px}
-  .vid{margin:18px 0 0;padding:16px;border:1px solid var(--line-2);border-radius:14px;background:#fff}
-  .vid p{margin:0}
-  .vid .t{font-weight:600}
-  .vid .s{color:var(--muted);font-size:14.5px;margin-top:4px}
-  .vid a{font-size:14.5px;display:inline-block;margin-top:10px}
+  #vidBox a{font-size:14.5px;display:inline-block;margin:10px 0}
   .open-list{margin:18px 0 0;padding:16px 18px;border:1px solid var(--line-2);border-radius:14px;background:#fff}
   .open-list p{margin:0 0 8px;font-weight:600}
   .open-list ul{margin:0;padding-left:20px;list-style:disc;color:var(--ink-2);font-size:15px;display:grid;gap:6px}
-  .next{list-style:none;padding:0;margin:18px 0 0}
-  .next li{display:grid;grid-template-columns:120px 1fr;gap:16px;padding:14px 0;border-top:1px solid var(--line)}
-  .next li b{font-size:14px;color:var(--muted);font-weight:600;padding-top:2px}
-  .next li p{margin:0}
+  .next{list-style:decimal;padding-left:22px;margin:0;display:grid;gap:8px}
+  .ein-btn{display:flex;width:100%;margin-top:18px}
+  details.after{margin-top:22px}
+  .extras-head{margin:32px 0 14px}
+  .extras-head .sub{margin-bottom:0}
   .contact-line{margin-top:20px;font-size:15px;color:var(--muted)}
   .contact-line a{color:var(--ink);white-space:nowrap}
   .rev{display:grid;gap:0;margin:0 0 20px;border:1px solid var(--line-2);border-radius:14px;background:#fff;overflow:hidden}
@@ -147,13 +147,13 @@
   details.more{border-top:1px solid var(--line);padding:4px 0}
   details.more summary{cursor:pointer;font-weight:600;font-size:16px;padding:12px 0;min-height:44px}
   details.more[open] summary{margin-bottom:6px}
-  .extras{margin-top:28px}
+  .extras{margin-top:0}
   .extras-ok{margin-top:24px;font-weight:600}
   [hidden]{display:none!important}
 
   @media (max-width:640px){
     .grid2,.grid3{grid-template-columns:1fr}
-    .next li,.recap div{grid-template-columns:1fr;gap:2px}
+    .recap div{grid-template-columns:1fr;gap:2px}
     .row3{grid-template-columns:minmax(0,1fr) minmax(0,1fr) auto}
     .row3 .name{grid-column:1 / -1}
     .day{grid-template-columns:76px minmax(0,1fr) minmax(0,1fr)}
@@ -186,7 +186,7 @@
   <form id="form" novalidate>
 
     <!-- Review: only when I already have their services. Replaces shop, services and hours. -->
-    <section class="panel step" data-step="review" data-name="Check this" aria-labelledby="h0s">
+    <section class="panel step" data-step="review" data-name="Check this" aria-labelledby="h0s"><fieldset class="fs" role="presentation">
       <h2 id="h0s">Here's what I have</h2>
       <p class="sub" id="revSub">Tap Change on anything that's off.</p>
       <div class="rev" id="rev"></div>
@@ -199,10 +199,10 @@
       </div>
       <div class="navrow"><button type="button" class="btn btn-ink nextbtn">Looks right</button></div>
       <p class="err" role="alert"></p>
-    </section>
+    </fieldset></section>
 
     <!-- 1. Your shop -->
-    <section class="panel step" data-step="shop" data-name="Your shop" aria-labelledby="h1s">
+    <section class="panel step" data-step="shop" data-name="Your shop" aria-labelledby="h1s"><fieldset class="fs" role="presentation">
       <h2 id="h1s">Your shop</h2>
       <p class="sub">The basics customers see.</p>
       <div class="f"><label for="biz">Shop name</label><input id="biz" autocomplete="organization" maxlength="160"><span class="hint">Spelled the way customers know you.</span></div>
@@ -229,10 +229,10 @@
       </div>
       <div class="navrow"><button type="button" class="btn btn-line back">Back</button><button type="button" class="btn btn-ink nextbtn">Next</button></div>
       <p class="err" role="alert"></p>
-    </section>
+    </fieldset></section>
 
     <!-- 2. Services and prices -->
-    <section class="panel step" data-step="services" data-name="Services and prices" aria-labelledby="h2s">
+    <section class="panel step" data-step="services" data-name="Services and prices" aria-labelledby="h2s"><fieldset class="fs" role="presentation">
       <h2 id="h2s">Services and prices</h2>
       <p class="sub" id="svcSub">What you sell, what it costs and how long it takes. These go on your booking page exactly like this.</p>
 
@@ -273,10 +273,10 @@
 
       <div class="navrow"><button type="button" class="btn btn-line back">Back</button><button type="button" class="btn btn-ink nextbtn">Next</button></div>
       <p class="err" role="alert"></p>
-    </section>
+    </fieldset></section>
 
     <!-- 3. Hours and booking rules -->
-    <section class="panel step" data-step="hours" data-name="Your hours" aria-labelledby="h3s">
+    <section class="panel step" data-step="hours" data-name="Your hours" aria-labelledby="h3s"><fieldset class="fs" role="presentation">
       <h2 id="h3s">Your hours</h2>
       <p class="sub">When customers can book you online. Tap a day to turn it on or off.</p>
       <div class="f" id="hoursF">
@@ -295,10 +295,10 @@
       </div>
       <div class="navrow"><button type="button" class="btn btn-line back">Back</button><button type="button" class="btn btn-ink nextbtn">Next</button></div>
       <p class="err" role="alert"></p>
-    </section>
+    </fieldset></section>
 
     <!-- You: how to reach them and where their texts come from -->
-    <section class="panel step" data-step="you" data-name="You" aria-labelledby="h4s">
+    <section class="panel step" data-step="you" data-name="You" aria-labelledby="h4s"><fieldset class="fs" role="presentation">
       <h2 id="h4s">How I reach you</h2>
       <p class="sub">You get a text at your cell every time someone books.</p>
       <div class="grid2">
@@ -349,10 +349,10 @@
       </div>
       <div class="navrow"><button type="button" class="btn btn-line back">Back</button><button type="button" class="btn btn-ink nextbtn">Next</button></div>
       <p class="err" role="alert"></p>
-    </section>
+    </fieldset></section>
 
     <!-- Business details, then send -->
-    <section class="panel step" data-step="send" data-name="Business details" aria-labelledby="h5s">
+    <section class="panel step" data-step="send" data-name="Business details" aria-labelledby="h5s"><fieldset class="fs" role="presentation">
       <h2 id="h5s">Business details</h2>
       <p class="sub">Last one. The phone companies ask every business for these before your texts can go out. They never show on your site.</p>
       <div class="f">
@@ -367,7 +367,7 @@
       </div>
       <div class="f"><label for="legalName" id="legalLab">Exact legal business name</label><input id="legalName" autocomplete="off" maxlength="160" placeholder="Your Shop Name LLC"><span class="hint" id="legalHint">Spelled the way it is on your IRS letter, with the LLC or Inc on the end.</span></div>
       <div class="f" id="einF"><label for="ein">EIN <span class="opt" id="einOpt" hidden>(if you have one)</span></label><input id="ein" inputmode="numeric" autocomplete="off" placeholder="12-3456789" maxlength="13"><span class="hint">The 9 digit tax number the IRS gave your business. It's on your IRS letter (the CP 575).</span></div>
-      <label class="check-inline small" style="margin:-6px 0 18px"><input type="checkbox" id="einLater"><span>I don't have it on me. I'll text it to you.</span></label>
+      <label class="check-inline small" style="margin:-6px 0 18px"><input type="checkbox" id="einLater"><span>I don't have it on me. I'll text it to you.<small style="display:block;margin-top:2px;font-size:14px;color:var(--ink);font-weight:600">That's fine, but I can't start your setup until I have it.</small></span></label>
       <input type="hidden" id="title" value="Owner">
       <h3>Business address</h3>
       <p class="sub">Your home address is fine.</p>
@@ -383,34 +383,41 @@
       <label class="check-inline"><input type="checkbox" id="termsOk"><span>I agree to the <a href="/termsconditions/" target="_blank" rel="noopener">terms</a> and <a href="/privacypolicy/" target="_blank" rel="noopener">privacy policy</a>.</span></label>
       <div class="navrow"><button type="button" class="btn btn-line back">Back</button><button class="btn btn-ink" id="submitBtn" type="submit">Send it</button></div>
       <p class="err" id="err" role="alert"></p>
-    </section>
+    </fieldset></section>
   </form>
 
   <section class="panel done" id="done" aria-live="polite" tabindex="-1">
     <h2 id="doneH">Got it. Your setup is in.</h2>
-    <p class="sub" id="doneSub">That's everything I need to start. I check it myself and text you the link to your page, and I aim for within 48 hours. You don't pay anything until I've finished it all and you like it.</p>
-    <div class="vid" id="vidBox" hidden>
-      <p class="t">When you have a minute: set up your blue texts</p>
-      <p class="s" id="vidSub">Do this on the iPhone you text customers from.</p>
-      <video id="vid" controls playsinline preload="metadata"></video>
-      <a id="vidLink" href="#" target="_blank" rel="noopener">Open the video in its own tab</a>
+    <p class="sub" id="doneSub">I'll text you the link to your page. I aim for within 48 hours.</p>
+    <div id="einAsk" hidden>
+      <a class="btn btn-ink ein-btn" id="einText" href="sms:+19167082759">Text me your EIN</a>
+      <p class="contact-line" id="einSent" hidden>Already texted it? You're good.</p>
     </div>
     <div class="open-list" id="openList" hidden>
-      <p>Still open</p>
+      <p>When you can</p>
       <ul id="openItems"></ul>
     </div>
-    <ol class="next">
-      <li><b>First</b><p>You get a text with the link to your page.<span id="donePhotos" hidden> It has photos from your Instagram unless you send me others below.</span> Anything off, text back and it gets fixed before customers see it.</p></li>
-      <li><b>Then your texts</b><p id="doneTexts">I get your texts working and send you a test one.</p></li>
-      <li><b>When you like it</b><p>I send you the pay link at the price from our chat. Not before.</p></li>
-      <li><b>Your ads</b><p id="doneAds">Once your setup is live, I build your Meta ads from your own photos and prices. You pay Meta directly.</p></li>
-    </ol>
-    <p class="contact-line">Need to change something? Text me at <a id="textMe" href="sms:+19167082759">(916) 708-2759</a>.</p>
+    <details class="more after"><summary>What happens next</summary>
+      <ol class="next">
+        <li>I text you your page. Anything off, text back and I fix it.</li>
+        <li>I get your texts working.<span id="doneTexts"></span></li>
+        <li>You like it, then you pay. Not before.</li>
+        <li>I start your ads.</li>
+      </ol>
+      <p class="contact-line">Need to change something? Text me at <a id="textMe" href="sms:+19167082759">(916) 708-2759</a>.</p>
+    </details>
 
     <p class="contact-line" id="newShop" hidden>Different shop? <a href="?again=1">Start a new setup</a>.</p>
+    <div class="extras-head" id="extrasHead">
+      <h3 id="extrasH">Want a shorter call?</h3>
+      <p class="sub" id="extrasSub">All of this is optional. It's the same stuff we'll go over on the call, so anything you do now makes the call shorter.</p>
+    </div>
+    <details class="more" id="vidBox" hidden><summary>Set up your blue texts</summary>
+      <p class="sub" id="vidSub">Do this on the iPhone you text customers from.</p>
+      <video id="vid" controls playsinline preload="metadata"></video>
+      <a id="vidLink" href="#" target="_blank" rel="noopener">Open the video in its own tab</a>
+    </details>
     <form id="extras" class="extras" novalidate>
-      <h3>Got a little more time?</h3>
-      <p class="sub">All of this is optional, and I can start without it. Open what you want and send it.</p>
       <details class="more"><summary>Photos and logo</summary>
       <div class="f drop">
         <span class="lab">Your logo <span class="opt">(if you have one)</span></span>
@@ -537,7 +544,7 @@
       </div>
       <div class="f"><label for="notes">Anything else I should know? <span class="opt">(optional)</span></label><textarea id="notes" placeholder="A deadline, or a service you don't want online" maxlength="2000"></textarea></div>
       </details>
-      <div class="navrow"><button class="btn btn-ink" id="extrasBtn" type="submit">Send these too</button></div>
+      <div class="navrow"><button class="btn btn-line" id="extrasBtn" type="submit">Send these too</button></div>
       <p class="err" id="extrasErr" role="alert"></p>
     </form>
     <p class="extras-ok" id="extrasOk" role="status" hidden>Got those too. You're all set.</p>
@@ -835,6 +842,7 @@
     $('#ein').disabled = $('#einLater').checked;
     $$('#days .day').forEach(function(r){ var on = $('.on', r).checked; $('.open', r).disabled = !on; $('.close', r).disabled = !on; });
     var b = +radio('budget') || 20; $('#budHelp').textContent = 'About ' + money(b * 30) + ' a month, paid to Meta. You can change it any time.';
+    if (ready) nextState();
   }
   $('#ein').addEventListener('input', function(){
     // Not cut at 9: a longer number has to fail the check, since owners often paste their state filing number here.
@@ -996,11 +1004,13 @@
   // Short: I already have their services, so they check one screen instead of filling three.
   // Everyone else: shop, services, hours, then the same last two screens.
   var LONG = ['shop', 'services', 'hours', 'you', 'send'], SHORT = ['review', 'you', 'send'];
-  var flow = LONG, editing = '';
+  var flow = LONG, editing = '', backTo = 0, tried = '';
   function stepEl(k){ return $('.step[data-step="' + k + '"]'); }
   function paint(k, noScroll){
     var el = stepEl(k);
-    $$('.step').forEach(function(x){ x.classList.toggle('on', x === el); });
+    tried = '';
+    // Only the screen they're on can change. A phone's autofill fills every box in a form, hidden ones too, and used to wipe finished screens.
+    $$('.step').forEach(function(x){ x.classList.toggle('on', x === el); $('.fs', x).disabled = x !== el; });
     $('#progName').textContent = el.getAttribute('data-name');
     $('#progNum').textContent = editing ? '' : 'Step ' + (cur + 1) + ' of ' + flow.length;
     $('#progFill').style.width = Math.round((cur + 1) / flow.length * 100) + '%';
@@ -1015,7 +1025,8 @@
   }
   function show(i, noScroll){ editing = ''; cur = Math.max(0, Math.min(flow.length - 1, i)); paint(flow[cur], noScroll); }
   // Change on the review screen opens that one screen, and Save comes straight back.
-  function edit(k){ if (k === 'review') return show(0); editing = k; paint(k); }
+  // From the last screen, Save goes back to the last screen.
+  function edit(k, from){ backTo = from || 0; if (k === 'review' && !backTo) return show(0); editing = k; paint(k); }
 
   /* ---------- Review screen ---------- */
   function clock(t){ var h = +t.slice(0, 2), m = t.slice(3); return ((h + 11) % 12 + 1) + (m === '00' ? '' : ':' + m) + (h < 12 ? ' AM' : ' PM'); }
@@ -1091,112 +1102,147 @@
     if (hoursKnown) row('Days and hours', 'hours', hoursLines()); else row('Days and hours', 'hours', [], 'I don\'t have these yet');
     drawLens();
   }
-  function clearBad(){ $$('.f.bad').forEach(function(f){ f.classList.remove('bad'); }); $$('.ferr').forEach(function(m){ m.remove(); }); }
-  function fail(step, msg, target){
-    clearBad();
-    var el = typeof target === 'string' ? document.getElementById(target) : target;
-    var home = el && el.closest('.step');
-    // Saving one screen never fails on a question asked on the review screen: that screen asks it.
-    if (home && home !== step && editing) return true;
-    if (home && home !== step){ edit(home.dataset.step); step = home; }
-    $('.err', step).textContent = msg;
-    if (el){
-      var f = el.closest('.f');
-      if (f){ f.classList.add('bad'); var m = document.createElement('span'); m.className = 'ferr'; m.textContent = msg; f.appendChild(m); }
-      try { el.focus({ preventScroll: true }); } catch (_) { el.focus(); }
-      el.scrollIntoView({ block: 'center' });
-    } else $('.err', step).scrollIntoView({ block: 'center' });
-    return false;
-  }
+  function clearBad(){ $$('.badin').forEach(function(x){ x.classList.remove('badin'); }); $$('.ferr').forEach(function(m){ m.remove(); }); $$('.step .err').forEach(function(x){ if (x.id !== 'err' || tried) x.textContent = ''; }); }
   var EMAIL = /^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/;
-  // Each group of questions checks itself, so the review screen can check three groups at once.
-  // On the review screen a problem opens the screen that holds the question, unless it's asked right there.
+  // Each group of questions lists everything that's missing or wrong on it. no(message, box) adds one.
   var CHECKS = {
-    shop: function(step){
-      if (!v('biz')) return fail(step, 'Add your shop name.', 'biz');
-      if (!v('city')) return fail(step, 'Add the city you work out of.', 'city');
-      if (!v('state')) return fail(step, 'Pick your state.', 'state');
-      if (!radio('mode')) return fail(step, 'Tell me where you do the work.', $('input[name=mode]'));
-      if (radio('mode') !== 'mobile' && v('shopAddr').length < 6) return fail(step, 'Add your shop address so customers can find you.', 'shopAddr');
-      return true;
+    shop: function(no){
+      if (!v('biz')) no('Add your shop name.', 'biz');
+      if (!v('city')) no('Add the city you work out of.', 'city');
+      if (!v('state')) no('Pick your state.', 'state');
+      if (!radio('mode')) no('Tell me where you do the work.', $('input[name=mode]'));
+      else if (radio('mode') !== 'mobile' && v('shopAddr').length < 6) no('Add your shop address so customers can find you.', 'shopAddr');
     },
-    services: function(step){
-      if ($('#pricesAtOn').checked) return v('pricesAt').length > 2 ? true : fail(step, 'Tell me where your prices are, like your Instagram name or your website.', 'pricesAt');
-      if (!radio('bySize')){ if (!fail(step, 'Tell me if your prices change by car size.', $('input[name=bySize]'))) return false; }
+    services: function(no){
+      if ($('#pricesAtOn').checked){ if (v('pricesAt').length < 3) no('Tell me where your prices are, like your Instagram name or your website.', 'pricesAt'); return; }
+      if (!radio('bySize')) no('Tell me if your prices change by car size.', $('input[name=bySize]'));
       if (radio('bySize') === 'yes'){
         var sz = $$('#sizeRows .row2');
-        if (sz.filter(function(r){ return $('.name', r).value.trim(); }).length < 2) return fail(step, 'Add at least two sizes, or pick "No, one price".', $('#sizeRows .name') || $('#addSize'));
-        for (var j = 1; j < sz.length; j++){ if ($('.name', sz[j]).value.trim() && num($('.add', sz[j]).value) == null) return fail(step, 'Put how much more a ' + $('.name', sz[j]).value.trim() + ' costs. Put 0 if it\'s the same.', $('.add', sz[j])); }
+        if (sz.filter(function(r){ return $('.name', r).value.trim(); }).length < 2) no('Add at least two sizes, or pick "No, one price".', $('#sizeRows .name') || $('#addSize'));
+        sz.slice(1).forEach(function(r){ var s = $('.name', r).value.trim(); if (s && num($('.add', r).value) == null) no('Put how much more a ' + s + ' costs. Put 0 if it\'s the same.', $('.add', r)); });
       }
-      var rows = svcRows().filter(function(r){ return $('.name', r).value.trim(); });
-      if (!rows.length) return fail(step, 'Add at least one service.', $('#svcRows .name'));
-      for (var i = 0; i < rows.length; i++){
-        var n = $('.name', rows[i]).value.trim();
-        if (!(num($('.price', rows[i]).value) > 0)) return fail(step, 'Add a price for ' + n + '. If it changes, put the lowest and check "Starting price".', $('.price', rows[i]));
-        if (!$('.mins', rows[i]).value && rows[i].dataset.book !== 'no' && !editing) return fail(step, 'Pick about how long ' + n + ' takes, so the calendar books the right amount of time.', $('.mins', rows[i]));
-      }
-      var ad = $$('#addonRows .row3').filter(function(r){ return $('.name', r).value.trim(); });
-      for (var q = 0; q < ad.length; q++){ if (num($('.price', ad[q]).value) == null) return fail(step, 'Add a price for ' + $('.name', ad[q]).value.trim() + '. If it varies, put the lowest. Or remove it.', $('.price', ad[q])); }
-      return true;
+      var rows = svcRows(), named = rows.filter(function(r){ return $('.name', r).value.trim(); });
+      if (!named.length) no('Add at least one service.', $('#svcRows .name'));
+      rows.forEach(function(r){
+        var n = $('.name', r).value.trim();
+        if (!n){ if (named.length && $('.price', r).value.trim()) no('Add the name of this service, or remove it.', $('.name', r)); return; }
+        if (!(num($('.price', r).value) > 0)) no('Add a price for ' + n + '. If it changes, put the lowest and check "Starting price".', $('.price', r));
+        // When I already have their services, the review screen asks for the time instead.
+        if (!$('.mins', r).value && r.dataset.book !== 'no' && !(editing && flow === SHORT && editing !== 'review')) no('Pick about how long ' + n + ' takes, so the calendar books the right amount of time.', $('.mins', r));
+      });
+      $$('#addonRows .row3').forEach(function(r){
+        var n = $('.name', r).value.trim();
+        if (n && num($('.price', r).value) == null) no('Add a price for ' + n + '. If it varies, put the lowest. Or remove it.', $('.price', r));
+        if (!n && $('.price', r).value.trim()) no('Add the name of this add-on, or remove it.', $('.name', r));
+      });
     },
-    hours: function(step){
+    hours: function(no){
       var on = dayRows().filter(function(r){ return $('.on', r).checked; });
-      if (!on.length) return fail(step, 'Turn on at least one day you work.', $('#days .on'));
-      for (var h = 0; h < on.length; h++){ if ($('.close', on[h]).value <= $('.open', on[h]).value) return fail(step, 'On ' + $('span', on[h]).textContent + ', done by has to be later than the first job.', $('.close', on[h])); }
-      return true;
+      if (!on.length) no('Turn on at least one day you work.', $('#days .on'));
+      on.forEach(function(r){ if ($('.close', r).value <= $('.open', r).value) no('On ' + $('span', r).textContent + ', done by has to be later than the first job.', $('.close', r)); });
+      if (flow === LONG && !checks('payWays').length) no('Pick at least one way customers pay you.', $('#payWays input'));
     },
-    you: function(step){
-      if (!v('first')) return fail(step, 'Add your first name.', 'first');
-      if (!v('last')) return fail(step, 'Add your last name.', 'last');
-      if (cell10().length !== 10) return fail(step, 'Your cell needs 10 digits.', 'cell');
-      if (!EMAIL.test(v('email'))) return fail(step, 'Add an email you check. It becomes your dashboard login.', 'email');
-      if (!radio('texts')) return fail(step, 'Pick where your texts come from. Not sure is fine.', $('input[name=texts]'));
-      if (radio('texts') !== 'blue' && !radio('phone')) return fail(step, 'Tell me what phone you use.', $('input[name=phone]'));
+    you: function(no){
+      if (!v('first')) no('Add your first name.', 'first');
+      if (!v('last')) no('Add your last name.', 'last');
+      if (!/^[2-9]\d{9}$/.test(cell10())) no(cell10().length === 10 ? 'That number doesn\'t look right. Check the area code.' : 'Your cell needs 10 digits.', 'cell');
+      if (!EMAIL.test(v('email'))) no('Add an email you check. It becomes your dashboard login.', 'email');
+      if (!radio('texts')) no('Pick where your texts come from. Not sure is fine.', $('input[name=texts]'));
+      else if (radio('texts') !== 'blue' && !radio('phone')) no('Tell me what phone you use.', $('input[name=phone]'));
       if (iphone() && !$('#iosLater').checked){
         var ios = v('ios'), maj = parseInt(ios, 10);
-        if (!ios) return fail(step, 'Add your iOS version, or check the box if you can\'t look right now.', 'ios');
-        if (!/^\d{2}(\.\d{1,2}){0,2}$/.test(ios)) return fail(step, 'Type it like it shows on your phone, for example 27.2.', 'ios');
-        if (maj > 18 && maj < 26) return fail(step, 'iOS went from 18 straight to 26, so ' + maj + ' can\'t be right. Check Settings, General, About once more.', 'ios');
-        if (maj < 15 || maj > 40) return fail(step, 'That doesn\'t look like an iOS version. Check Settings, General, About.', 'ios');
+        if (!ios) no('Add your iOS version, or check the box if you can\'t look right now.', 'ios');
+        else if (!/^\d{2}(\.\d{1,2}){0,2}$/.test(ios)) no('Type it like it shows on your phone, for example 27.2.', 'ios');
+        else if (maj > 18 && maj < 26) no('iOS went from 18 straight to 26, so ' + maj + ' can\'t be right. Check Settings, General, About once more.', 'ios');
+        else if (maj < 15 || maj > 40) no('That doesn\'t look like an iOS version. Check Settings, General, About.', 'ios');
       }
-      return true;
     },
-    send: function(step){
+    send: function(no){
       var ent = radio('entity'), loose = ent === 'sole_prop' || ent === 'unsure', later = $('#einLater').checked, ein = digits(v('ein'));
-      if (!ent) return fail(step, 'Pick what kind of business it is. Not sure is fine.', 'entFirst');
-      if (!v('legalName') && !(later && !loose)) return fail(step, ent === 'sole_prop' ? 'Add your full legal name.' : 'Add the exact legal name. It\'s on your IRS letter.', 'legalName');
-      if (!later && ein.length && ein.length !== 9) return fail(step, ein.length > 9 ? 'An EIN is 9 digits. A longer number is usually your state filing number, not the EIN.' : 'An EIN is 9 digits.', 'ein');
-      if (!later && !loose && ein.length !== 9) return fail(step, 'Add your 9 digit EIN, or check the box if you don\'t have it on you.', 'ein');
-      if (v('street').length < 4) return fail(step, 'Add the street address. Your home address is fine.', 'street');
-      if (!v('aCity')) return fail(step, 'Add the city.', 'aCity');
-      if (!v('aState')) return fail(step, 'Pick the state.', 'aState');
-      if (!/^\d{5}(-?\d{4})?$/.test(v('zip'))) return fail(step, 'Add the 5 digit ZIP.', 'zip');
-      if (!$('#smsOk').checked) return fail(step, 'Check the box so I can text you about your setup.', 'smsOk');
-      if (!$('#termsOk').checked) return fail(step, 'Check the box to agree to the terms.', 'termsOk');
-      return true;
+      if (!ent) no('Pick what kind of business it is. Not sure is fine.', 'entFirst');
+      else {
+        if (!v('legalName') && !(later && !loose)) no(ent === 'sole_prop' ? 'Add your full legal name.' : 'Add the exact legal name. It\'s on your IRS letter.', 'legalName');
+        if (!later && ein.length && ein.length !== 9) no(ein.length > 9 ? 'An EIN is 9 digits. A longer number is usually your state filing number, not the EIN.' : 'An EIN is 9 digits.', 'ein');
+        else if (!later && !loose && ein.length !== 9) no('Add your 9 digit EIN, or check the box if you don\'t have it on you.', 'ein');
+      }
+      if (v('street').length < 4) no('Add the street address. Your home address is fine.', 'street');
+      if (!v('aCity')) no('Add the city.', 'aCity');
+      if (!v('aState')) no('Pick the state.', 'aState');
+      if (!/^\d{5}(-?\d{4})?$/.test(v('zip'))) no('Add the 5 digit ZIP.', 'zip');
+      if (!$('#smsOk').checked) no('Check the box so I can text you about your setup.', 'smsOk');
+      if (!$('#termsOk').checked) no('Check the box to agree to the terms.', 'termsOk');
     }
   };
-  function check(step){
-    $$('.err', step).forEach(function(x){ x.textContent = ''; }); clearBad();
-    var k = step.dataset.step;
-    if (k !== 'review') return CHECKS[k](step);
-    if (!hoursKnown){ edit('hours'); $('.err', stepEl('hours')).textContent = 'Set the days and hours you take jobs, then tap Save.'; return false; }
-    if (svcRows().some(function(r){ return $('.name', r).value.trim() && r._askLen && !$('.mins', r).value; }) && !$('#pricesAtOn').checked) return fail(step, 'Tap about how long a job takes you.', $('input[name=lenAll]'));
-    return CHECKS.shop(step) && CHECKS.services(step) && CHECKS.hours(step);
+  // Everything still wrong on one screen. Each one knows which screen its box is on.
+  function gaps(k){
+    var out = [], step = stepEl(k);
+    function no(msg, target){ var el = typeof target === 'string' ? document.getElementById(target) : target, home = el && el.closest('.step'); out.push({ msg: msg, el: el, on: home ? home.dataset.step : k }); }
+    if (k !== 'review') CHECKS[k](no);
+    else {
+      if (!hoursKnown) out.push({ msg: 'Set the days and hours you take jobs, then tap Save.', el: null, on: 'hours' });
+      // One question sets every job length here, so the service boxes don't each ask for it.
+      var ask = !$('#pricesAtOn').checked && svcRows().some(function(r){ return $('.name', r).value.trim() && r._askLen && !$('.mins', r).value; });
+      if (ask) no('Tap about how long a job takes you.', $('input[name=lenAll]'));
+      CHECKS.shop(no); CHECKS.services(no); CHECKS.hours(no);
+      if (ask) out = out.filter(function(g){ var s = g.el && g.el.closest('.svc'); return !(s && s._askLen && g.el.classList.contains('mins')); });
+    }
+    // Saving one screen never stops on a question the review screen asks.
+    if (editing && editing !== 'review' && k === editing) out = out.filter(function(g){ return g.on === k; });
+    return out;
   }
+  // Mark every box that needs something, right where it is.
+  function mark(k, list){
+    clearBad();
+    var step = stepEl(k), here = list.filter(function(g){ return g.on === k; }), seen = [];
+    here.forEach(function(g){
+      if (!g.el) return;
+      if (!/^(radio|checkbox)$/.test(g.el.type)) g.el.classList.add('badin');
+      var row = g.el.closest('.svc, .row2, .row3, .day'), box = row || g.el.closest('.f') || g.el.closest('label') || g.el;
+      if (seen.indexOf(box) !== -1) return; seen.push(box);
+      var m = document.createElement('span'); m.className = 'ferr'; m.textContent = g.msg;
+      if (row || box.tagName === 'LABEL') box.after(m); else box.appendChild(m);
+    });
+    $('.err', step).textContent = !here.length ? '' : here.length === 1 ? here[0].msg : here.length + ' things left on this page. They\'re marked in red.';
+  }
+  // True when the screen is done. If not, nothing moves and everything missing gets marked.
+  function check(k){
+    var list = gaps(k); if (!list.length){ tried = ''; clearBad(); return true; }
+    var g = list.find(function(x){ return x.on === k; });
+    if (!g){ g = list[0]; edit(g.on, editing ? backTo : cur); list = gaps(g.on); if (!list.length){ $('.err', stepEl(g.on)).textContent = g.msg; return false; } k = g.on; g = list[0]; }
+    tried = k; mark(k, list);
+    if (g.el){ try { g.el.focus({ preventScroll: true }); } catch (_) { g.el.focus(); } g.el.scrollIntoView({ block: 'center' }); }
+    return false;
+  }
+  // Next stays gray until the screen is done. Tapping it while gray shows what's left.
+  function nextState(){
+    var k = editing || flow[cur], el = stepEl(k); if (!el || !el.classList.contains('on')) return;
+    var list = gaps(k), left = list.some(function(g){ return g.on === k; });
+    $$('.nextbtn, #submitBtn', el).forEach(function(b){ b.classList.toggle('wait', left); b.setAttribute('aria-disabled', left ? 'true' : 'false'); });
+    if (tried === k) mark(k, list);
+  }
+  // The first screen before this one that still needs something.
+  function gapBefore(n){ for (var i = 0; i < n; i++) if (gaps(flow[i]).length) return flow[i]; return ''; }
   function forward(){
-    if (editing){ var k = editing; if (!check(stepEl(k))) return; if (k === 'hours') hoursKnown = true; sawStep(stepEl(k)); show(0); return; }
-    if (!check(stepEl(flow[cur]))) return;
+    if (editing){
+      var k = editing; if (!check(k)) return;
+      if (k === 'hours') hoursKnown = true; sawStep(stepEl(k));
+      var to = backTo, more; editing = ''; more = to ? gapBefore(to) : '';
+      if (more){ edit(more, to); check(more); } else show(to);
+      return;
+    }
+    if (!check(flow[cur])) return;
     sawStep(stepEl(flow[cur]));
     if (flow[cur] === 'hours') hoursKnown = true;
     show(cur + 1);
   }
   $$('.nextbtn').forEach(function(b){ b.addEventListener('click', forward); });
-  $$('.back').forEach(function(b){ b.addEventListener('click', function(){ if (editing) show(0); else show(cur - 1); }); });
+  $$('.back').forEach(function(b){ b.addEventListener('click', function(){ if (editing) show(backTo); else show(cur - 1); }); });
   $('#form').addEventListener('input', function(e){
-    var st = e.target.closest('.step'); if (st){ $('.err', st).textContent = ''; if (e.target.closest('.f.bad')) clearBad(); }
+    if (!tried) $('#err').textContent = '';
     refresh(); save();
   });
+  // Add and Remove buttons change what's missing too.
+  $('#form').addEventListener('click', function(e){ if (e.target.closest('.rm, .linkbtn')) setTimeout(nextState, 0); });
   $('#form').addEventListener('change', function(){ refresh(); save(); });
   $('#extras').addEventListener('change', refresh);
   // Enter in a text box moves on instead of sending a half-done form.
@@ -1330,7 +1376,9 @@
     $('#prog').hidden = false;
     ready = true;
     var at = saved ? flow.indexOf(saved.at_step) : 0;
-    show(at < 0 ? 0 : at, true);
+    // Came back to a saved form with a gap in it: open that screen now, not after they tap Send.
+    at = Math.max(0, at); for (var i = 0; i < at; i++) if (gaps(flow[i]).length) at = i;
+    show(at, true);
   }
   var sentBefore = null;
   try { sentBefore = JSON.parse(localStorage.getItem(SENT_KEY) || 'null'); } catch (_) {}
@@ -1338,9 +1386,9 @@
   if (sentBefore && sentBefore.row && sentBefore.row.details.owner && !saved && Date.now() - sentBefore.at < 60 * 86400000 && !qs.has('again')){
     lastRow = sentBefore.row;
     $('#doneH').textContent = 'Your setup is already in.';
-    $('#doneSub').textContent = 'Nothing to fill in again. I check it myself and text you the link to your page. You don\'t pay anything until I\'ve finished it all and you like it.';
+    $('#doneSub').textContent = 'Nothing to fill in again. I\'ll text you the link to your page.';
     if (!slug) $('#newShop').hidden = false;
-    if (sentBefore.extrasSent) $('#extras').hidden = true; else restoreExtras(sentBefore.extras);
+    if (sentBefore.extrasSent) $('#extras').hidden = $('#extrasHead').hidden = true; else restoreExtras(sentBefore.extras);
     finish(sentBefore.row, true);
   } else {
     $('#prog').hidden = true;
@@ -1383,8 +1431,7 @@
   }
   function openItems(d){
     var out = [];
-    if (d.legal.ein_later) out.push('Your EIN' + (d.legal.legal_name === '' ? ' and the exact legal name' : '') + '. Text it to me when the IRS letter is in front of you.');
-    if (d.texts.ios_later) out.push('Your iOS version (Settings, General, About). Text it to me and I send the right setup video.');
+    if (d.texts.ios_later) out.push('Text me your iOS version. It\'s in Settings, General, About.');
     if (d.legal.entity === 'unsure') out.push('What kind of business it is. I\'ll look it up and check with you.');
     if (d.upload_errors.length) out.push(d.upload_errors.length + (d.upload_errors.length === 1 ? ' file' : ' files') + ' didn\'t upload. Text ' + (d.upload_errors.length === 1 ? 'it' : 'them') + ' to me.');
     return out;
@@ -1396,9 +1443,23 @@
       $('#vidSub').textContent = (d.texts.video_major === d.texts.ios_major ? 'Made for iOS ' + d.texts.ios_major + '.' : 'The closest video to your iOS ' + d.texts.ios_version + '.') + ' Do this on the iPhone you text customers from.';
       $('#vidBox').hidden = false;
     }
+    // Nothing can start without the EIN, so when it's missing that's the one thing this page asks for.
+    var need = d.legal.ein_later;
+    $('#einAsk').hidden = !need;
+    if (need){
+      var also = d.legal.legal_name === '' ? ' and legal business name' : '';
+      $('#doneH').textContent = 'One thing left: your EIN.';
+      $('#doneSub').textContent = 'The rest is in, but I can\'t start your setup until I have your EIN' + also + '. It\'s the 9 digit number on your IRS letter.';
+      $('#einText').href = 'sms:' + ELIJAH + '?&body=' + encodeURIComponent('Hey Elijah, for ' + row.business_name + (also ? ', my legal business name and EIN: ' : ', my EIN: '));
+      $('#einSent').hidden = !again;
+    }
     // Green numbers wait on the phone companies, so the 48 hours is never promised for those.
-    if (d.texts.mode !== 'blue') $('#doneTexts').textContent = 'I get your texts working and send you a test one. A new business number has to be approved by the phone companies first, and that can take longer than your page.';
-    $('#donePhotos').hidden = !(d.business && d.business.instagram);
+    $('#doneTexts').textContent = d.texts.mode !== 'blue' ? ' A new number needs phone company approval, so this can take longer than your page.' : '';
+    // Someone who skipped the call isn't told about one.
+    if (!/^(client-|home-call)/.test(row.source || '')){
+      $('#extrasH').textContent = 'Want to save some time?';
+      $('#extrasSub').textContent = 'All of this is optional. I\'d ask you for it later anyway, so anything you do now is one less text.';
+    }
     var items = openItems(d);
     if (items.length){ $('#openItems').innerHTML = ''; items.forEach(function(t){ var li = document.createElement('li'); li.textContent = t; $('#openItems').appendChild(li); }); $('#openList').hidden = false; }
     $('#textMe').href = 'sms:' + ELIJAH + '?&body=' + encodeURIComponent('Hey Elijah, I sent the setup form for ' + row.business_name + '.');
@@ -1419,7 +1480,10 @@
   $('#form').addEventListener('submit', function(e){
     e.preventDefault();
     if (busy) return;
-    for (var i = 0; i < flow.length; i++){ if (!check(stepEl(flow[i]))){ if (!editing && i !== cur){ show(i, true); check(stepEl(flow[i])); } return; } }
+    if (editing) return forward();
+    if (!check(flow[cur])) return;
+    // Nothing should be missing by now. If it is, open just that screen, and Save comes straight back here.
+    var gap = gapBefore(cur); if (gap){ edit(gap, cur); check(gap); return; }
     var btn = $('#submitBtn'), err = $('#err'); err.textContent = '';
     busy = true; btn.disabled = true; btn.textContent = 'Sending...';
     var batch = uuid(), up = Promise.resolve(sent ? sent.res : { files: [], errors: [] });
@@ -1507,7 +1571,7 @@
       var row = { owner_name: lastRow.owner_name, business_name: lastRow.business_name, mobile: lastRow.mobile, instagram: (L.business && L.business.instagram) || null, source: lastRow.source, sms_consent: lastRow.sms_consent === true, timezone: lastRow.timezone, notes: d.notes || null, status: 'new', details: d };
       return fetch(API, { method: 'POST', headers: { 'Content-Type': 'application/json', apikey: KEY, Authorization: 'Bearer ' + KEY, Prefer: 'return=minimal' }, body: JSON.stringify(row) }).then(function(r){
         if (!r.ok) throw new Error(r.status);
-        busy = false; $('#extras').hidden = true; sentRec(function(r2){ r2.extrasSent = true; delete r2.extras; });
+        busy = false; $('#extras').hidden = $('#extrasHead').hidden = true; sentRec(function(r2){ r2.extrasSent = true; delete r2.extras; });
         $('#extrasOk').textContent = up.errors.length ? 'Got those too, but ' + up.errors.length + (up.errors.length === 1 ? ' file' : ' files') + ' didn\'t upload. Text ' + (up.errors.length === 1 ? 'it' : 'them') + ' to me.' : 'Got those too. You\'re all set.';
         $('#extrasOk').hidden = false; $('#extrasOk').scrollIntoView({ block: 'center' });
       });
