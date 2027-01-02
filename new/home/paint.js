@@ -1,5 +1,6 @@
 /* The backdrop: a glossy candy blue panel with water beads on it, the way fresh ceramic looks. One fullscreen
-   WebGL shader, no library. It runs at 30 frames a second, drops its own resolution on a slow phone, and stops
+   WebGL shader, no library. It runs at 60 frames a second, steps down to 30 and then to a
+   softer picture on a slow phone, and stops
    when the tab is hidden, when something opens over the page, or when the visitor asks for less motion. */
 (() => {
   const c = document.getElementById('paint'); if (!c) return;
@@ -13,7 +14,7 @@ vec3 h3(vec2 p){ vec3 q=fract(vec3(p.xyx)*vec3(.1031,.1030,.0973)); q+=dot(q,q.y
 
 // The curve of the panel, as a slope. Long and slow, like a hood.
 vec2 slope(vec2 p){
-  float t=T*.05;
+  float t=T*.15;
   vec2 g=vec2(0.);
   g+=vec2(.80,.55)*cos(dot(p,vec2(.80,.55))*2.1+t*2.2);
   g+=vec2(-.45,.90)*.75*cos(dot(p,vec2(-.45,.90))*2.9-t*1.7+1.3);
@@ -64,7 +65,7 @@ void main(){
     vec3 n=h3(id+float(i)*31.7);
     float lim=(i==0?.42:.30)*quiet((id.x+.5-float(i)*7.3)/s);
     if(n.z<lim){
-      float life=.5+.5*sin(T*(.10+.10*n.x)+n.y*40.);
+      float life=.5+.5*sin(T*(.25+.25*n.x)+n.y*40.);
       float r=mix(.10,i==0?.25:.30,n.x)*mix(.72,1.,life)*smoothstep(0.,.05,lim-n.z);
       vec2 ce=mix(vec2(r+.06,r*1.25+.14),vec2(1.-r*1.25-.10,1.-r-.06),n.xy);
       vec2 q=(uv-ce)/r; q.x*=1.+.10*sin(n.y*20.); 
@@ -77,14 +78,16 @@ void main(){
   float W=.235, H=R.y/m*1.25;
   for(int i=-1;i<=1;i++){
     float cid=floor(p.x/W)+float(i), a=h1(cid+3.), b=h1(cid+17.), e=h1(cid+41.);
-    float lim=.70*quiet((cid+.5)*W); if(e>lim) continue;
-    float u=T*(.010+.012*a)+b; u+=.018*sin(u*31.)+.005*sin(u*73.);
-    float head=H*.5+.25-fract(u)*(H+.5), round_=floor(u);
+    float lim=.74*min(1.,quiet((cid+.5)*W)*mix(2.1,1.15,Q)); if(e>lim) continue;
+    float path=H+1.6, u=T*(.055+.075*a)*mix(1.5,1.,Q)/path+b*7.; u+=.018*sin(u*31.)+.005*sin(u*73.);
+    float head=H*.5+.15-fract(u)*path, round_=floor(u);
     float side=(h1(cid+round_*9.)-.5)*.35;
     float y=p.y;
     float cx=(cid+.5+side+.10*sin(y*6.+b*20.))*W;
     float r=mix(.020,.034,a)*smoothstep(0.,.08,lim-e);
-    // trail
+    // the wet streak it leaves, then the small beads that stay behind
+    float up=y-head;
+    if(up>0.) col+=vec3(.03,.11,.20)*smoothstep(r*.62,r*.25,abs(p.x-cx))*exp(-up*3.2)*smoothstep(0.,r,up);
     float st=.055, j=floor(y/st), nj=h1(j+cid*57.);
     float ty=(j+.5+(nj-.5)*.4)*st, gap=ty-head;
     if(gap>r*1.2&&nj>.35){
@@ -115,6 +118,7 @@ void main(){
   const U = n => gl.getUniformLocation(pr, n), uR = U('R'), uT = U('T'), uD = U('D'), uL = U('L'), uQ = U('Q'), uB = U('B');
 
   const still = matchMedia('(prefers-reduced-motion: reduce)'), hover = matchMedia('(hover: hover)').matches;
+  let step = 15;
   let scale = Math.min(devicePixelRatio || 1, hover ? 1.25 : 1.5), w = 0;
   function size() {
     const W = c.clientWidth, H = c.clientHeight; if (!W || !H) return; w = W;
@@ -135,12 +139,14 @@ void main(){
   function loop(now) {
     requestAnimationFrame(loop);
     if (document.hidden || still.matches || document.documentElement.classList.contains('lock')) { last = now; return; }
-    const dt = now - last; if (dt < 31) return;
+    const dt = now - last; if (dt < step) return;
     last = now; t += Math.min(dt, 100) / 1000;
-    lx += (tx - lx) * .04; ly += (ty - ly) * .04; beads += (want - beads) * .035;
+    // The light leans as the page scrolls, the way it slides over a hood when you walk past it.
+    const k = Math.min(dt, 100) / 1000, s = scrollY / 520;
+    lx += (tx + Math.sin(s) * .9 - lx) * k * 2.6; ly += (ty + Math.sin(s * .7) * .8 - ly) * k * 2.6; beads += (want - beads) * k * 1.2;
     draw();
     // A phone that can't keep up gets a softer picture, never a stuttering page.
-    if (++seen > 20 && dt < 500) { slow += dt > 55 ? 1 : -.5; if (slow < 0) slow = 0; if (slow > 12 && scale > .6) { scale *= .75; slow = 0; size(); } }
+    if (++seen > 20 && dt < 500) { slow += dt > step + 12 ? 1 : -.5; if (slow < 0) slow = 0; if (slow > 14) { slow = 0; if (step < 31) step = 31; else if (scale > .6) { scale *= .75; size(); } } }
   }
   size(); draw(); c.classList.add('on'); requestAnimationFrame(loop);
   c.addEventListener('webglcontextlost', e => { e.preventDefault(); c.classList.remove('on'); });
