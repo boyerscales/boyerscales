@@ -378,7 +378,7 @@
         <div class="f"><label for="aState">State</label><select id="aState" class="st" autocomplete="address-level1"><option value="">Pick</option></select></div>
         <div class="f"><label for="zip">ZIP</label><input id="zip" inputmode="numeric" autocomplete="postal-code" maxlength="10"></div>
       </div>
-      <p class="price-line"><span id="priceSrc">Your price is the one from our chat.</span> You don't pay anything until I've finished it all, your page and your texts, and you like it. The setup is fully refundable for 30 days.</p>
+      <p class="price-line"><span id="priceSrc">Your price is the one from our chat.</span> You don't pay anything until I've finished it all, your page and your texts, and you like it. Your first 30 days are fully refundable.</p>
       <label class="check-inline" style="margin-bottom:12px"><input type="checkbox" id="smsOk"><span>BoyerScales can text me at my cell about my setup and my bookings. Message and data rates may apply. Reply STOP to opt out.</span></label>
       <label class="check-inline"><input type="checkbox" id="termsOk"><span>I agree to the <a href="/termsconditions/" target="_blank" rel="noopener">terms</a> and <a href="/privacypolicy/" target="_blank" rel="noopener">privacy policy</a>.</span></label>
       <div class="navrow"><button type="button" class="btn btn-line back">Back</button><button class="btn btn-ink" id="submitBtn" type="submit">Send it</button></div>
@@ -1305,6 +1305,15 @@
   function begin(pre){
     var d = saved ? saved.d : pre;
     if (d) applyV5(d);
+    // They just booked a call on the homepage: start with the name, shop and cell they typed there.
+    try {
+      var h = JSON.parse(sessionStorage.getItem('bsHandoff') || 'null');
+      if (h){
+        var nm = String(h.name || '').trim().split(/\s+/), put = function(id, t){ var f = $('#' + id); if (f && !f.value && t) f.value = String(t).slice(0, 80); };
+        put('first', nm[0]); put('last', nm.slice(1).join(' ')); put('cell', h.phone);
+        if (/^@|_|\./.test(h.shop || '') && !/\s/.test(h.shop)) put('ig', h.shop); else put('biz', h.shop);
+      }
+    } catch (_) {}
     if (saved && saved.known) known = saved.known;
     // Something was answered in an older version of this page, or nothing is known: the longer way.
     flow = saved ? (saved.flow === SHORT.join(',') ? SHORT : LONG) : (enough(pre) ? SHORT : LONG);
