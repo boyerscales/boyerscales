@@ -114,7 +114,7 @@
       event('Lead', { content_name: kind });
     } else if (href.indexOf('https://buy.stripe.com/') === 0){
       event('InitiateCheckout', { value: 250, currency: 'USD', content_name: '$250 a month', button: label });
-    } else if (href.indexOf('https://ig.me/') === 0 || href.indexOf('instagram.com') > -1){
+    } else if (href.indexOf('https://ig.me/') === 0 || (href.indexOf('instagram.com') > -1 && !a.closest('.me'))){
       event('Lead', { content_name: 'instagram dm', button: label });
     } else if (href.charAt(0) === '#' && a.classList.contains('btn')){
       event('ButtonClick', { button: label, goes_to: href });
@@ -138,6 +138,7 @@
 
   var marks = [25, 50, 75, 90], hitMarks = {};
   addEventListener('scroll', function(){
+    if (document.documentElement.classList.contains('solo')) return; // the form or demo is the page right now
     var h = document.documentElement.scrollHeight - innerHeight; if (h <= 0) return;
     var pct = scrollY / h * 100;
     marks.forEach(function(m){ if (pct >= m && !hitMarks[m]){ hitMarks[m] = 1; event('ScrollDepth', { percent: m }); } });

@@ -3,12 +3,12 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<title>BoyerScales · The front desk I built for my detailing shop. Play with it.</title>
-<meta name="description" content="For owner-run mobile detailers. The live owner dashboard, the texts, the AI receptionist and the booking page, all on one screen to play with. Then get it set up on your shop: $250 a month, first 30 days refundable, ads and posts included.">
+<title>BoyerScales · Booking, DMs, texts and ads for detailing shops</title>
+<meta name="description" content="Your site, booking, texts, DMs, missed calls, ads and posts, set up and run for your detailing shop. $250 a month, first 30 days refundable. Pay nothing until it's finished and you like it.">
 <meta property="og:site_name" content="BoyerScales">
-<meta property="og:title" content="BoyerScales: I built this for my own detailing shop. Play with it.">
-<meta property="og:description" content="The live dashboard, the texts, the AI receptionist and the booking page on one screen. No signup. Then I set it up on your shop and run your ads and posts.">
-<meta property="og:image" content="https://boyerscales.com/home/img/og-boyerscales.jpg">
+<meta property="og:title" content="Customers book while you detail.">
+<meta property="og:description" content="Site, booking, texts, DMs, missed calls, ads and posts for detailing shops. $250 a month, first 30 days refundable.">
+<meta property="og:image" content="https://boyerscales.com/home/img/og-boyerscales-2.jpg">
 <meta property="og:image:width" content="1200">
 <meta property="og:image:height" content="630">
 <meta property="og:type" content="website">
@@ -61,17 +61,16 @@
 </script>
 <link rel="apple-touch-icon" href="home/img/bs-logo.webp">
 <meta name="twitter:card" content="summary_large_image">
-<meta name="theme-color" content="#121a1e" media="(max-width:899px)">
-<meta name="theme-color" content="#070b14" media="(min-width:900px)">
+<meta name="theme-color" content="#1237ff">
 <link rel="icon" type="image/webp" href="home/img/bs-logo.webp">
 <!-- Start fetching the dashboard still picture for this time of day before the stylesheets, so it is there on first paint. -->
-<script>(function(){var h=new Date().getHours(),l=document.createElement('link');l.rel='preload';l.as='image';l.href='home/img/dash4-phone-'+(h<12?'am':h<17?'pm':'eve')+'.webp';document.head.appendChild(l);})();</script>
+<script>(function(){var h=new Date().getHours(),l=document.createElement('link');l.rel='preload';l.as='image';l.href='home/img/dash5-phone-'+(h<12?'am':h<17?'pm':'eve')+'.webp';document.head.appendChild(l);})();</script>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="preconnect" href="https://dashboard.boyerscales.com">
 <link rel="preconnect" href="https://valleydetails.site">
 <link href="https://fonts.googleapis.com/css2?family=Onest:wght@400;500;600;700;800&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="home/try.css?v=20270102a">
+<link rel="stylesheet" href="home/site.css?v=20270102n">
 <!-- Meta Pixel -->
 <script>
   !function(f,b,e,v,n,t,s){if(f.fbq)return;n=f.fbq=function(){n.callMethod?
@@ -87,38 +86,41 @@
 <body>
 <noscript><img height="1" width="1" style="display:none" alt="" src="https://www.facebook.com/tr?id=1995055151120545&amp;ev=PageView&amp;noscript=1"></noscript>
 
-<!-- Backdrop: blurred photos of real Valley Details jobs, drifting behind the page -->
-<div class="bg" aria-hidden="true">
-  <i style="background-image:url(home/img/bg-blur-1.webp)"></i>
-  <i style="background-image:url(home/img/bg-blur-2.webp)"></i>
-  <i style="background-image:url(home/img/bg-blur-3.webp)"></i>
-  <i style="background-image:url(home/img/bg-blur-4.webp)"></i>
-  <b></b>
-</div>
-
+<canvas id="paint" aria-hidden="true"></canvas>
 <a class="skip" href="#main">Skip to content</a>
 
-<header class="top" id="top">
-  <a class="brand" href="#main" aria-label="BoyerScales, back to top"><svg xmlns="http://www.w3.org/2000/svg" viewBox="-30 -756 7066.2 936" role="img" aria-label="BoyerScales"><path d="M82.5 -110.9 L570.7 -599.1 M195.96 -599.1 H570.7 V-224.36" fill="none" class="arrow" stroke="#2f5bff" stroke-width="165" stroke-linecap="round" stroke-linejoin="round"/><path d="M1061.2 0V-710H1348.2Q1482.2 -710 1554.7 -663.5Q1627.2 -617 1627.2 -517Q1627.2 -473 1609.7 -441Q1592.2 -409 1558.7 -390.5Q1525.2 -372 1476.2 -367Q1565.2 -360 1611.2 -315.5Q1657.2 -271 1657.2 -196Q1657.2 -96 1585.2 -48Q1513.2 0 1380.2 0ZM1235.2 -137H1370.2Q1419.2 -137 1450.7 -157Q1482.2 -177 1482.2 -218Q1482.2 -260 1451.2 -280.5Q1420.2 -301 1370.2 -301H1235.2ZM1235.2 -421H1342.2Q1391.2 -421 1421.7 -440Q1452.2 -459 1452.2 -497Q1452.2 -537 1422.2 -555Q1392.2 -573 1342.2 -573H1235.2ZM1982.2 12Q1897.2 12 1833.7 -23Q1770.2 -58 1734.7 -121Q1699.2 -184 1699.2 -269Q1699.2 -354 1734.7 -417Q1770.2 -480 1833.7 -515Q1897.2 -550 1982.2 -550Q2067.2 -550 2130.2 -515Q2193.2 -480 2228.7 -417Q2264.2 -354 2264.2 -269Q2264.2 -184 2228.7 -121Q2193.2 -58 2130.2 -23Q2067.2 12 1982.2 12ZM1982.2 -115Q2032.2 -115 2059.7 -155Q2087.2 -195 2087.2 -269Q2087.2 -342 2059.7 -382.5Q2032.2 -423 1982.2 -423Q1931.2 -423 1903.7 -382.5Q1876.2 -342 1876.2 -269Q1876.2 -195 1903.7 -155Q1931.2 -115 1982.2 -115ZM2350.2 150V26H2424.2Q2449.2 26 2461.2 18.5Q2473.2 11 2480.2 -8L2489.2 -32H2444.2L2257.2 -538H2431.2L2542.2 -194L2646.2 -538H2819.2L2616.2 45Q2596.2 102 2561.2 126Q2526.2 150 2463.2 150ZM3095.2 12Q3011.2 12 2948.2 -23Q2885.2 -58 2850.2 -121Q2815.2 -184 2815.2 -269Q2815.2 -354 2850.2 -416.5Q2885.2 -479 2947.7 -514.5Q3010.2 -550 3094.2 -550Q3178.2 -550 3239.7 -514.5Q3301.2 -479 3334.2 -413Q3367.2 -347 3367.2 -256V-224H2993.2Q2996.2 -168 3024.7 -140.5Q3053.2 -113 3098.2 -113Q3132.2 -113 3155.2 -126.5Q3178.2 -140 3188.2 -171L3360.2 -161Q3338.2 -77 3267.2 -32.5Q3196.2 12 3095.2 12ZM2993.2 -322H3193.2Q3191.2 -375 3164.2 -401.5Q3137.2 -428 3094.2 -428Q3053.2 -428 3025.7 -400Q2998.2 -372 2993.2 -322ZM3422.2 0V-538H3587.2L3593.2 -375L3580.2 -377Q3594.2 -463 3627.2 -500.5Q3660.2 -538 3719.2 -538H3766.2V-399H3718.2Q3675.2 -399 3648.2 -389Q3621.2 -379 3607.7 -356.5Q3594.2 -334 3594.2 -295V0ZM4132.2 16Q4037.2 16 3969.7 -15Q3902.2 -46 3864.7 -102.5Q3827.2 -159 3822.2 -236L3996.2 -244Q4001.2 -206 4018.2 -179Q4035.2 -152 4063.7 -138Q4092.2 -124 4134.2 -124Q4168.2 -124 4191.7 -132Q4215.2 -140 4227.7 -156Q4240.2 -172 4240.2 -196Q4240.2 -218 4229.7 -234.5Q4219.2 -251 4188.7 -264.5Q4158.2 -278 4097.2 -291Q4003.2 -311 3945.7 -337.5Q3888.2 -364 3861.7 -404.5Q3835.2 -445 3835.2 -508Q3835.2 -573 3868.2 -622Q3901.2 -671 3963.2 -698.5Q4025.2 -726 4111.2 -726Q4203.2 -726 4265.7 -694.5Q4328.2 -663 4363.2 -608Q4398.2 -553 4405.2 -481L4233.2 -473Q4230.2 -508 4214.7 -533Q4199.2 -558 4172.7 -572Q4146.2 -586 4109.2 -586Q4063.2 -586 4036.7 -566Q4010.2 -546 4010.2 -514Q4010.2 -489 4022.7 -473Q4035.2 -457 4064.2 -445.5Q4093.2 -434 4145.2 -424Q4247.2 -405 4306.2 -374Q4365.2 -343 4390.2 -301Q4415.2 -259 4415.2 -204Q4415.2 -136 4381.2 -86.5Q4347.2 -37 4283.7 -10.5Q4220.2 16 4132.2 16ZM4757.2 12Q4671.2 12 4608.2 -23Q4545.2 -58 4509.7 -121Q4474.2 -184 4474.2 -269Q4474.2 -354 4509.7 -416.5Q4545.2 -479 4608.2 -514.5Q4671.2 -550 4757.2 -550Q4831.2 -550 4890.2 -523.5Q4949.2 -497 4986.2 -448.5Q5023.2 -400 5030.2 -332L4854.2 -324Q4847.2 -373 4821.2 -397.5Q4795.2 -422 4757.2 -422Q4706.2 -422 4678.7 -382Q4651.2 -342 4651.2 -269Q4651.2 -195 4678.7 -155Q4706.2 -115 4757.2 -115Q4796.2 -115 4822.7 -140Q4849.2 -165 4854.2 -218L5030.2 -212Q5024.2 -143 4988.2 -92.5Q4952.2 -42 4893.2 -15Q4834.2 12 4757.2 12ZM5244.2 12Q5160.2 12 5106.2 -27Q5052.2 -66 5052.2 -135Q5052.2 -206 5098.2 -245Q5144.2 -284 5232.2 -302L5399.2 -336Q5399.2 -383 5378.7 -407.5Q5358.2 -432 5320.2 -432Q5282.2 -432 5260.7 -413.5Q5239.2 -395 5233.2 -361L5061.2 -367Q5077.2 -460 5144.2 -505Q5211.2 -550 5320.2 -550Q5446.2 -550 5508.7 -493Q5571.2 -436 5571.2 -323V-153Q5571.2 -128 5579.7 -120Q5588.2 -112 5603.2 -112H5616.2V0Q5608.2 3 5590.2 5Q5572.2 7 5555.2 7Q5524.2 7 5495.2 -3.5Q5466.2 -14 5447.2 -41.5Q5428.2 -69 5428.2 -121L5441.2 -108Q5431.2 -72 5405.7 -44.5Q5380.2 -17 5340.2 -2.5Q5300.2 12 5244.2 12ZM5289.2 -100Q5321.2 -100 5346.2 -113Q5371.2 -126 5385.2 -151Q5399.2 -176 5399.2 -213V-235L5295.2 -211Q5264.2 -204 5246.7 -189.5Q5229.2 -175 5229.2 -151Q5229.2 -127 5244.2 -113.5Q5259.2 -100 5289.2 -100ZM5800.2 0Q5728.2 0 5688.2 -36Q5648.2 -72 5648.2 -153V-710H5820.2V-172Q5820.2 -146 5832.2 -135Q5844.2 -124 5866.2 -124H5899.2V0ZM6188.2 12Q6104.2 12 6041.2 -23Q5978.2 -58 5943.2 -121Q5908.2 -184 5908.2 -269Q5908.2 -354 5943.2 -416.5Q5978.2 -479 6040.7 -514.5Q6103.2 -550 6187.2 -550Q6271.2 -550 6332.7 -514.5Q6394.2 -479 6427.2 -413Q6460.2 -347 6460.2 -256V-224H6086.2Q6089.2 -168 6117.7 -140.5Q6146.2 -113 6191.2 -113Q6225.2 -113 6248.2 -126.5Q6271.2 -140 6281.2 -171L6453.2 -161Q6431.2 -77 6360.2 -32.5Q6289.2 12 6188.2 12ZM6086.2 -322H6286.2Q6284.2 -375 6257.2 -401.5Q6230.2 -428 6187.2 -428Q6146.2 -428 6118.7 -400Q6091.2 -372 6086.2 -322ZM6756.2 12Q6665.2 12 6607.7 -11.5Q6550.2 -35 6521.2 -76Q6492.2 -117 6488.2 -169L6662.2 -175Q6668.2 -139 6690.2 -121Q6712.2 -103 6757.2 -103Q6792.2 -103 6810.7 -115Q6829.2 -127 6829.2 -150Q6829.2 -165 6821.7 -175Q6814.2 -185 6792.7 -193Q6771.2 -201 6730.2 -208Q6643.2 -222 6593.2 -242.5Q6543.2 -263 6523.2 -295Q6503.2 -327 6503.2 -375Q6503.2 -454 6565.7 -502Q6628.2 -550 6754.2 -550Q6839.2 -550 6893.2 -526Q6947.2 -502 6975.2 -459.5Q7003.2 -417 7006.2 -361L6835.2 -355Q6834.2 -380 6825.2 -398Q6816.2 -416 6798.2 -425.5Q6780.2 -435 6752.2 -435Q6719.2 -435 6699.7 -420.5Q6680.2 -406 6680.2 -381Q6680.2 -364 6688.2 -352.5Q6696.2 -341 6715.7 -334Q6735.2 -327 6769.2 -322Q6855.2 -311 6907.2 -289.5Q6959.2 -268 6982.7 -234.5Q7006.2 -201 7006.2 -153Q7006.2 -73 6939.7 -30.5Q6873.2 12 6756.2 12Z" fill="#ffffff"/></svg></a>
-  <span class="top-acts"><a class="top-dash" href="https://dashboard.boyerscales.com/" aria-label="Dashboard"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round" aria-hidden="true"><rect x="3.5" y="3.5" width="7" height="9" rx="1.8"/><rect x="13.5" y="3.5" width="7" height="5" rx="1.8"/><rect x="13.5" y="11.5" width="7" height="9" rx="1.8"/><rect x="3.5" y="15.5" width="7" height="5" rx="1.8"/></svg><span>Dashboard</span></a>
-  <button class="btn btn-go btn-sm" type="button" data-free="header">Get set up</button></span>
-</header>
+<header class="top" id="top"><div class="wrap">
+  <a class="brand" href="/" aria-label="BoyerScales"><svg xmlns="http://www.w3.org/2000/svg" viewBox="-30 -756 7066.2 936" role="img" aria-label="BoyerScales"><path d="M82.5 -110.9 L570.7 -599.1 M195.96 -599.1 H570.7 V-224.36" fill="none" class="arrow" stroke="#2f5bff" stroke-width="165" stroke-linecap="round" stroke-linejoin="round"/><path d="M1061.2 0V-710H1348.2Q1482.2 -710 1554.7 -663.5Q1627.2 -617 1627.2 -517Q1627.2 -473 1609.7 -441Q1592.2 -409 1558.7 -390.5Q1525.2 -372 1476.2 -367Q1565.2 -360 1611.2 -315.5Q1657.2 -271 1657.2 -196Q1657.2 -96 1585.2 -48Q1513.2 0 1380.2 0ZM1235.2 -137H1370.2Q1419.2 -137 1450.7 -157Q1482.2 -177 1482.2 -218Q1482.2 -260 1451.2 -280.5Q1420.2 -301 1370.2 -301H1235.2ZM1235.2 -421H1342.2Q1391.2 -421 1421.7 -440Q1452.2 -459 1452.2 -497Q1452.2 -537 1422.2 -555Q1392.2 -573 1342.2 -573H1235.2ZM1982.2 12Q1897.2 12 1833.7 -23Q1770.2 -58 1734.7 -121Q1699.2 -184 1699.2 -269Q1699.2 -354 1734.7 -417Q1770.2 -480 1833.7 -515Q1897.2 -550 1982.2 -550Q2067.2 -550 2130.2 -515Q2193.2 -480 2228.7 -417Q2264.2 -354 2264.2 -269Q2264.2 -184 2228.7 -121Q2193.2 -58 2130.2 -23Q2067.2 12 1982.2 12ZM1982.2 -115Q2032.2 -115 2059.7 -155Q2087.2 -195 2087.2 -269Q2087.2 -342 2059.7 -382.5Q2032.2 -423 1982.2 -423Q1931.2 -423 1903.7 -382.5Q1876.2 -342 1876.2 -269Q1876.2 -195 1903.7 -155Q1931.2 -115 1982.2 -115ZM2350.2 150V26H2424.2Q2449.2 26 2461.2 18.5Q2473.2 11 2480.2 -8L2489.2 -32H2444.2L2257.2 -538H2431.2L2542.2 -194L2646.2 -538H2819.2L2616.2 45Q2596.2 102 2561.2 126Q2526.2 150 2463.2 150ZM3095.2 12Q3011.2 12 2948.2 -23Q2885.2 -58 2850.2 -121Q2815.2 -184 2815.2 -269Q2815.2 -354 2850.2 -416.5Q2885.2 -479 2947.7 -514.5Q3010.2 -550 3094.2 -550Q3178.2 -550 3239.7 -514.5Q3301.2 -479 3334.2 -413Q3367.2 -347 3367.2 -256V-224H2993.2Q2996.2 -168 3024.7 -140.5Q3053.2 -113 3098.2 -113Q3132.2 -113 3155.2 -126.5Q3178.2 -140 3188.2 -171L3360.2 -161Q3338.2 -77 3267.2 -32.5Q3196.2 12 3095.2 12ZM2993.2 -322H3193.2Q3191.2 -375 3164.2 -401.5Q3137.2 -428 3094.2 -428Q3053.2 -428 3025.7 -400Q2998.2 -372 2993.2 -322ZM3422.2 0V-538H3587.2L3593.2 -375L3580.2 -377Q3594.2 -463 3627.2 -500.5Q3660.2 -538 3719.2 -538H3766.2V-399H3718.2Q3675.2 -399 3648.2 -389Q3621.2 -379 3607.7 -356.5Q3594.2 -334 3594.2 -295V0ZM4132.2 16Q4037.2 16 3969.7 -15Q3902.2 -46 3864.7 -102.5Q3827.2 -159 3822.2 -236L3996.2 -244Q4001.2 -206 4018.2 -179Q4035.2 -152 4063.7 -138Q4092.2 -124 4134.2 -124Q4168.2 -124 4191.7 -132Q4215.2 -140 4227.7 -156Q4240.2 -172 4240.2 -196Q4240.2 -218 4229.7 -234.5Q4219.2 -251 4188.7 -264.5Q4158.2 -278 4097.2 -291Q4003.2 -311 3945.7 -337.5Q3888.2 -364 3861.7 -404.5Q3835.2 -445 3835.2 -508Q3835.2 -573 3868.2 -622Q3901.2 -671 3963.2 -698.5Q4025.2 -726 4111.2 -726Q4203.2 -726 4265.7 -694.5Q4328.2 -663 4363.2 -608Q4398.2 -553 4405.2 -481L4233.2 -473Q4230.2 -508 4214.7 -533Q4199.2 -558 4172.7 -572Q4146.2 -586 4109.2 -586Q4063.2 -586 4036.7 -566Q4010.2 -546 4010.2 -514Q4010.2 -489 4022.7 -473Q4035.2 -457 4064.2 -445.5Q4093.2 -434 4145.2 -424Q4247.2 -405 4306.2 -374Q4365.2 -343 4390.2 -301Q4415.2 -259 4415.2 -204Q4415.2 -136 4381.2 -86.5Q4347.2 -37 4283.7 -10.5Q4220.2 16 4132.2 16ZM4757.2 12Q4671.2 12 4608.2 -23Q4545.2 -58 4509.7 -121Q4474.2 -184 4474.2 -269Q4474.2 -354 4509.7 -416.5Q4545.2 -479 4608.2 -514.5Q4671.2 -550 4757.2 -550Q4831.2 -550 4890.2 -523.5Q4949.2 -497 4986.2 -448.5Q5023.2 -400 5030.2 -332L4854.2 -324Q4847.2 -373 4821.2 -397.5Q4795.2 -422 4757.2 -422Q4706.2 -422 4678.7 -382Q4651.2 -342 4651.2 -269Q4651.2 -195 4678.7 -155Q4706.2 -115 4757.2 -115Q4796.2 -115 4822.7 -140Q4849.2 -165 4854.2 -218L5030.2 -212Q5024.2 -143 4988.2 -92.5Q4952.2 -42 4893.2 -15Q4834.2 12 4757.2 12ZM5244.2 12Q5160.2 12 5106.2 -27Q5052.2 -66 5052.2 -135Q5052.2 -206 5098.2 -245Q5144.2 -284 5232.2 -302L5399.2 -336Q5399.2 -383 5378.7 -407.5Q5358.2 -432 5320.2 -432Q5282.2 -432 5260.7 -413.5Q5239.2 -395 5233.2 -361L5061.2 -367Q5077.2 -460 5144.2 -505Q5211.2 -550 5320.2 -550Q5446.2 -550 5508.7 -493Q5571.2 -436 5571.2 -323V-153Q5571.2 -128 5579.7 -120Q5588.2 -112 5603.2 -112H5616.2V0Q5608.2 3 5590.2 5Q5572.2 7 5555.2 7Q5524.2 7 5495.2 -3.5Q5466.2 -14 5447.2 -41.5Q5428.2 -69 5428.2 -121L5441.2 -108Q5431.2 -72 5405.7 -44.5Q5380.2 -17 5340.2 -2.5Q5300.2 12 5244.2 12ZM5289.2 -100Q5321.2 -100 5346.2 -113Q5371.2 -126 5385.2 -151Q5399.2 -176 5399.2 -213V-235L5295.2 -211Q5264.2 -204 5246.7 -189.5Q5229.2 -175 5229.2 -151Q5229.2 -127 5244.2 -113.5Q5259.2 -100 5289.2 -100ZM5800.2 0Q5728.2 0 5688.2 -36Q5648.2 -72 5648.2 -153V-710H5820.2V-172Q5820.2 -146 5832.2 -135Q5844.2 -124 5866.2 -124H5899.2V0ZM6188.2 12Q6104.2 12 6041.2 -23Q5978.2 -58 5943.2 -121Q5908.2 -184 5908.2 -269Q5908.2 -354 5943.2 -416.5Q5978.2 -479 6040.7 -514.5Q6103.2 -550 6187.2 -550Q6271.2 -550 6332.7 -514.5Q6394.2 -479 6427.2 -413Q6460.2 -347 6460.2 -256V-224H6086.2Q6089.2 -168 6117.7 -140.5Q6146.2 -113 6191.2 -113Q6225.2 -113 6248.2 -126.5Q6271.2 -140 6281.2 -171L6453.2 -161Q6431.2 -77 6360.2 -32.5Q6289.2 12 6188.2 12ZM6086.2 -322H6286.2Q6284.2 -375 6257.2 -401.5Q6230.2 -428 6187.2 -428Q6146.2 -428 6118.7 -400Q6091.2 -372 6086.2 -322ZM6756.2 12Q6665.2 12 6607.7 -11.5Q6550.2 -35 6521.2 -76Q6492.2 -117 6488.2 -169L6662.2 -175Q6668.2 -139 6690.2 -121Q6712.2 -103 6757.2 -103Q6792.2 -103 6810.7 -115Q6829.2 -127 6829.2 -150Q6829.2 -165 6821.7 -175Q6814.2 -185 6792.7 -193Q6771.2 -201 6730.2 -208Q6643.2 -222 6593.2 -242.5Q6543.2 -263 6523.2 -295Q6503.2 -327 6503.2 -375Q6503.2 -454 6565.7 -502Q6628.2 -550 6754.2 -550Q6839.2 -550 6893.2 -526Q6947.2 -502 6975.2 -459.5Q7003.2 -417 7006.2 -361L6835.2 -355Q6834.2 -380 6825.2 -398Q6816.2 -416 6798.2 -425.5Q6780.2 -435 6752.2 -435Q6719.2 -435 6699.7 -420.5Q6680.2 -406 6680.2 -381Q6680.2 -364 6688.2 -352.5Q6696.2 -341 6715.7 -334Q6735.2 -327 6769.2 -322Q6855.2 -311 6907.2 -289.5Q6959.2 -268 6982.7 -234.5Q7006.2 -201 7006.2 -153Q7006.2 -73 6939.7 -30.5Q6873.2 12 6756.2 12Z" fill="#ffffff"/></svg></a>
+  <nav class="top-acts" aria-label="Main"><a href="#price">Price</a><a class="top-dash" href="https://dashboard.boyerscales.com/">Dashboard</a></nav>
+</div></header>
 
 <main id="main">
 
-<!-- ============ 1. FIRST SCREEN: THE PRODUCT ITSELF, IN ONE PHONE ============ -->
-<section class="hero">
-  <h1>I built this for my own detailing shop. <em>Play with it.</em></h1>
+<section class="hero on-paint wrap">
+  <div>
+    <h1>Customers book while you detail.</h1>
+    <p class="sub">Site, booking, texts, DMs, missed calls, ads and posts. Built for my own detailing shop. I set it up and run it for yours.</p>
+    <p class="cost"><b>$250 a month. First 30 days refundable.</b><br>Pay nothing until it's finished and you like it.</p>
+    <button class="btn btn-go" type="button" data-free="hero">Get it on my shop</button>
+    <details class="me">
+      <summary><img src="home/img/elijah.webp" width="44" height="44" alt=""><span>Who am I?</span></summary>
+      <div>
+        <p><b>Elijah Boyer, 19.</b> I started Valley Details, a mobile detailing shop in Elk Grove, California, with my friend, and we still run it. I built everything it runs on, and now I set up the same thing for other shops.</p>
+        <p>I started BoyerScales almost 2 years ago. I'm also a student at Sac State, I work a part-time job, and I make gaming content in my free time.</p>
+        <p>It's just me here, so when you text, I'm the one who answers.</p>
+        <p><a href="sms:+19167082759">Text (916) 708-2759</a><a href="https://www.instagram.com/elijahboyerrr/" target="_blank" rel="noopener">My Instagram</a></p>
+      </div>
+    </details>
+  </div>
 
   <div class="stage">
-    <div class="seg" role="tablist" aria-label="What to look at">
-      <button type="button" role="tab" id="tab-dash" aria-controls="pane-dash" aria-selected="true" data-tab="dash"><b>Dashboard</b><span>Today's jobs, the money and who is waiting on a text.</span></button>
-      <button type="button" role="tab" id="tab-texts" aria-controls="pane-texts" aria-selected="false" data-tab="texts"><b>Texts</b><span>Answers price and time questions and books the job.</span></button>
-      <button type="button" role="tab" id="tab-calls" aria-controls="pane-calls" aria-selected="false" data-tab="calls"><b>Calls</b><span>Picks up when you can't, quotes and books.</span></button>
-      <button type="button" role="tab" id="tab-page" aria-controls="pane-page" aria-selected="false" data-tab="page"><b>Booking</b><span>Customers pick a time and book without calling you.</span></button>
+    <div class="seg" role="tablist" aria-label="See it working">
+      <button type="button" role="tab" id="tab-dash" aria-controls="pane-dash" aria-selected="true" data-tab="dash">Dashboard</button>
+      <button type="button" role="tab" id="tab-texts" aria-controls="pane-texts" aria-selected="false" data-tab="texts">Texts</button>
+      <button type="button" role="tab" id="tab-calls" aria-controls="pane-calls" aria-selected="false" data-tab="calls">Calls</button>
+      <button type="button" role="tab" id="tab-page" aria-controls="pane-page" aria-selected="false" data-tab="page">Booking</button>
       <i class="seg-thumb" aria-hidden="true"></i>
     </div>
-
     <figure class="phone" id="phone">
       <div class="phone-screen">
 
@@ -126,8 +128,8 @@
         <div class="pane on" id="pane-dash" role="tabpanel" aria-labelledby="tab-dash">
           <img class="dash-poster" id="dashPoster" alt="The owner dashboard: 3 jobs today, $650 on the books, 2 texts waiting and a chart of money earned over the last 30 days." width="390" height="844">
           <!-- The still picture shown for a second before the live dashboard loads. Picked by the hour so its greeting matches the live one. -->
-          <script>(function(){var h=new Date().getHours();document.getElementById('dashPoster').src='home/img/dash4-phone-'+(h<12?'am':h<17?'pm':'eve')+'.webp';})();</script>
-          <noscript><img class="dash-poster" src="home/img/dash4-phone-pm.webp" alt="" width="390" height="844"></noscript>
+          <script>(function(){var h=new Date().getHours();document.getElementById('dashPoster').src='home/img/dash5-phone-'+(h<12?'am':h<17?'pm':'eve')+'.webp';})();</script>
+          <noscript><img class="dash-poster" src="home/img/dash5-phone-pm.webp" alt="" width="390" height="844"></noscript>
           <div class="dash-live" id="dashLive"></div>
         </div>
 
@@ -167,117 +169,92 @@
       <p class="stage-cap" id="stageCap">The real owner dashboard, on sample customers.</p>
     </div>
   </div>
-
-  <div class="hero-foot">
-    <p class="hero-proof"><b>37 of the 49 jobs</b> my shop, Valley Details, finished from Sep 1 to Nov 28, 2026 were booked by the customer on the website. Nobody picked up a phone.</p>
-    <button class="btn btn-go" type="button" data-free="hero">Get it on my shop</button>
-  </div>
 </section>
 
-<!-- ============ 2. PROOF: WHAT IT DID FOR MY OWN SHOP ============ -->
-<section class="proof glass rv" id="proof" aria-labelledby="proofH">
-  <h2 id="proofH">What it did for my own shop.</h2>
-  <p class="lede">Valley Details, my mobile detailing shop in Elk Grove. One Meta ad sent people to the booking page and they booked themselves. Jobs from my dashboard, November 1 to 22, 2026. Ad cost from Meta's bill.</p>
-  <div class="stats">
-    <div class="stat"><b>$1,990</b><span>in finished jobs from the ad</span></div>
-    <div class="stat"><b>12</b><span>ad jobs, all booked by the customer</span></div>
-    <div class="stat"><b>$590</b><span>Meta's bill, about $49 a job</span></div>
+<section class="sheet-w" id="get"><div class="wrap">
+  <h2>What you get</h2>
+  <div class="more two">
+    <div>
+      <details><summary><b>Website and booking page</b><span>Customers pick a time and book it themselves.</span></summary><p>Your services, prices and open times, on your own domain. At my shop, 37 of the 49 jobs finished from Sep 1 to Nov 28, 2026 were booked by the customer on the website.</p><p>Already have a site you like? Keep it. Nothing on it changes until you pay. After that, its Book button points to your new booking page.</p></details>
+      <details><summary><b>DMs and missed calls</b><span>Answered with your prices, then booked.</span></summary><p>An AI assistant answers your Instagram DMs, Facebook messages and missed calls, quotes your real prices and books the job. If you want calls answered out loud, the AI receptionist can pick up too.</p></details>
+      <details><summary><b>Customer texts</b><span>Confirmations, reminders and a review ask.</span></summary><p>They come from your number. On an iPhone they send through your own phone, so customers see the same blue thread they already have with you. On a business line they send from that number.</p><p>Texts only go to customers who book and agree to them. Anyone can reply STOP.</p></details>
+    </div>
+    <div>
+      <details><summary><b>Meta ads</b><span>I build them and run them.</span></summary><p>Made from your own job photos and prices, the way I ran my shop's. You pay Meta directly, about $15 to $20 a day. You pick the daily amount and can pause it any time.</p></details>
+      <details><summary><b>Instagram posts</b><span>Made from your photos and clips.</span></summary><p>You send me photos and clips from your jobs. I turn them into posts.</p></details>
+      <details><summary><b>Owner dashboard</b><span>Today's jobs, the money and who needs a reply.</span></summary><p>It also shows which jobs came from the ads. The one in the phone at the top is real, running on sample customers.</p></details>
+    </div>
   </div>
-  <div class="proof-foot">
-    <a class="stage-act" href="/valley/">See every job and the texts they got</a>
-    <p class="fine">One shop, 22 days, with ads running. Your results will be different.</p>
+</div></section>
+
+<section class="proof on-paint" id="proof"><div class="wrap">
+  <h2>One ad at my own shop. 22 days.</h2>
+  <div class="nums">
+    <div><b>$1,990</b><span>in finished jobs</span></div>
+    <div><b>12</b><span>jobs, all booked by the customer</span></div>
+    <div><b>$590</b><span>charged by Meta, about $49 a job</span></div>
   </div>
-</section>
+  <a class="go" href="/valley/">See every job</a>
+  <p class="fine">Valley Details, Elk Grove, November 1 to 22, 2026. One shop, with ads running. Your results will be different.</p>
+</div></section>
 
-<!-- ============ 3. HOW IT WORKS ============ -->
-<section class="week glass rv" id="how">
-  <h2>See it live on your shop, then pay.</h2>
-  <p class="lede">I build your whole setup first. You try it on your own phone, and you don't pay anything until I've finished it all and you like it.</p>
-
-  <ol class="steps">
-    <li><b>Today</b><span>You send your shop name and your cell. That's the whole form.</span></li>
-    <li><b>Within 48 hours</b><span>I build your site, booking, texts and dashboard and text you the link to see it working.</span></li>
-    <li><b>When it's finished</b><span>I finish all of it, page and texts, before you pay anything. Once you like it, you pay the $250 a month. Your first 30 days are fully refundable.</span></li>
-    <li><b>Then the ads and posts</b><span>I run your Meta ads from your own photos and prices, and make your Instagram posts from the photos and clips you send. You pay Meta directly for the ads, about $15 to $20 a day.</span></li>
-  </ol>
-
-  <div class="week-go">
-    <button class="btn btn-go" type="button" data-free="week">Get it on my shop</button>
-    <p class="fine">Two boxes: your shop and your cell. Have 5 minutes? <a href="/setup/?src=home-how">Fill in your whole setup now</a>.</p>
-  </div>
-</section>
-
-<!-- ============ 4. PRICE: ONE OFFER, EVERYTHING INCLUDED ============ -->
-<section class="plans" id="price" aria-labelledby="priceH">
-  <h2 id="priceH" class="rv">One price. Everything included.</h2>
-  <div class="price one">
-    <article class="glass rv main" id="pay">
-      <p class="tag">Everything Valley Details runs on</p>
-      <h3>Your setup, your ads and your posts</h3>
-      <p class="big"><b>$250 a month</b></p>
-      <p class="note">Your first 30 days are fully refundable. No setup fee. The $250 a month is for the first 5 shops. Shops that start after that pay $500 a month.</p>
-      <ul>
-        <li>Your site and booking page with your services, prices and open times, on your own domain.</li>
-        <li>Confirmation and reminder texts to customers who agree to texts when they book, plus a review ask after each job. Anyone can reply STOP.</li>
-        <li>Your Instagram DMs, Facebook messages and missed calls answered by an AI assistant that quotes your real prices and books the job. If you want calls answered out loud, the AI receptionist can pick up too.</li>
-        <li>The owner dashboard: today's jobs, the money, who is waiting on a reply and which jobs came from the ads.</li>
-        <li>I build and run your Meta ads from your own job photos and prices, the way I ran Valley's. You pay Meta for the ads straight from your card, about $15 to $20 a day.</li>
-        <li>I make your Instagram posts from the photos and clips of your work you send me.</li>
+<section class="sheet-w" id="price"><div class="wrap">
+  <div class="deal">
+    <div id="pay">
+      <h2>What it costs</h2>
+      <div class="sum">
+        <p><b>$250</b><span>a month</span></p>
+      </div>
+      <ul class="terms">
+        <li><b>Everything above is included.</b></li>
+        <li>You pay once it's finished and you like it.</li>
+        <li>Your first 30 days are fully refundable.</li>
+        <li>No setup fee.</li>
         <li>As many changes as you need. You text me, I do it.</li>
-        <li>You don't pay anything until I've finished setting it all up and you like it. Month to month, cancel anytime.</li>
-        <li><b>30 day refund.</b> If you don't like it in the first 30 days, you get your money back.</li>
+        <li>Month to month. Cancel anytime.</li>
+        <li>Ad money goes straight to Meta, about $15 to $20 a day.</li>
       </ul>
-      <p class="note">Ad spend goes to Meta, never through me, so the refund covers the setup.</p>
       <button class="btn btn-go" type="button" data-free="price">Get it on my shop</button>
-    </article>
+      <p class="fine">$250 a month is for the first 5 shops. Shops that start after that pay $500 a month.</p>
+    </div>
+    <div id="how">
+      <h2>How it starts</h2>
+      <ol class="steps">
+        <li><b>Pick a time to talk</b><span>10 to 15 minutes by phone. No card.</span></li>
+        <li><b>Fill out the form</b><span>About 5 minutes, right after you book.</span></li>
+        <li><b>I build it and text you the link</b><span>Within 48 hours of your form. Your site, booking, texts and dashboard, working on your phone.</span></li>
+        <li><b>You like it, you pay</b><span>Then I start your ads and posts.</span></li>
+      </ol>
+    </div>
   </div>
-</section>
+  <div class="qs" id="answers">
+    <h2>Questions</h2>
+    <div class="more">
+      <details><summary><b>Is there a catch?</b></summary><p>No card up front. You see it working on your own phone before you pay anything. If you don't want it, you owe nothing. I won't promise you a number of jobs.</p></details>
+      <details><summary><b>What do I pay in total with ads?</b></summary><p>$250 a month to me covers everything on this page. Ads go from your card straight to Meta, about $15 to $20 a day, so roughly $450 to $600 a month. The refund covers what you pay me, not the ad money.</p></details>
+      <details><summary><b>Do I have to get on a call?</b></summary><p>No. It's the quickest way to get your questions answered, but you can <a href="/setup/?src=home-faq">just fill out the form</a> or text me.</p></details>
+      <details><summary><b>What if I need something changed?</b></summary><p>Text me and I do it. As many changes as you need, and it's me helping you, not a support line.</p></details>
+    </div>
+  </div>
+</div></section>
 
-<!-- ============ 5. STRAIGHT ANSWERS ============ -->
-<section class="qa" id="answers">
-  <h2 class="rv">Straight answers</h2>
-  <details class="glass rv">
-    <summary>Is there a catch?</summary>
-    <p>No card up front. I build your setup first and you see it working on your own phone before you pay anything. If you don't want it, you owe nothing. Once you pay, your first 30 days are fully refundable. I won't promise you a number of jobs. Valley's numbers are above, and your results will be different.</p>
-  </details>
-  <details class="glass rv">
-    <summary>Do I have to get on a call?</summary>
-    <p>No. If you'd rather talk first, I'll walk you through it in 10 minutes. If not, I set it live and you look at it yourself.</p>
-  </details>
-  <details class="glass rv">
-    <summary>What if I already have a website?</summary>
-    <p>Keep it if you like it. Until you pay, your setup lives on a BoyerScales link, so nothing on your site changes. After that, the booking page goes on your own domain and your site's Book button points to it. The texts, the assistant and the dashboard work with the site you have.</p>
-  </details>
-  <details class="glass rv">
-    <summary>Do the texts really come from my number?</summary>
-    <p>Yes. On an iPhone they send through your own phone, so customers see the same blue thread they already have with you. On a business line they send from that number instead. Texts only go to customers who book and agree to texts on your page, and anyone can reply STOP.</p>
-  </details>
-  <details class="glass rv">
-    <summary>What do the ads cost me?</summary>
-    <p>Two separate things. Your $250 a month to me covers everything on this page, including running the ads and the posts. The ad spend goes from your card straight to Meta, about $15 to $20 a day, so roughly $450 to $600 a month. You pick the daily amount and can change or pause it any time.</p>
-  </details>
-  <details class="glass rv">
-    <summary>Who are you?</summary>
-    <p>Elijah Boyer. BoyerScales is one person, me. Valley Details is my own mobile detailing business in Elk Grove, California, and I built everything it runs on. I build your setup myself, and I'm the one who texts you. My number is <a href="sms:+19167082759">(916) 708-2759</a>.</p>
-  </details>
-  <div class="qa-go rv"><button class="btn btn-go" type="button" data-free="end">Get it on my shop</button></div>
-</section>
+<section class="end on-paint"><div class="wrap">
+  <h2>Want it on your shop?</h2>
+  <button class="btn btn-go" type="button" data-free="end">Get it on my shop</button>
+  <p class="or">Or text me, <a href="sms:+19167082759">(916) 708-2759</a>.</p>
+  <footer class="foot">
+    <span>© BoyerScales</span>
+    <nav aria-label="Footer">
+      <a href="https://valleydetails.site" target="_blank" rel="noopener">My detailing shop</a>
+      <a href="/privacypolicy/">Privacy policy</a>
+      <a href="/termsconditions/">Terms</a>
+    </nav>
+  </footer>
+</div></section>
 
 </main>
 
-<footer class="foot">
-  <span>© BoyerScales. I built this page too.</span>
-  <nav aria-label="Footer">
-    <a href="https://valleydetails.site" target="_blank" rel="noopener">valleydetails.site</a>
-    <a href="https://dashboard.boyerscales.com/">Client login</a>
-    <a href="/privacypolicy/">Privacy policy</a>
-    <a href="/termsconditions/">Terms</a>
-  </nav>
-</footer>
-
-<div class="bar" id="bar">
-  <button class="btn btn-go" type="button" data-free="bar">Get it on my shop</button>
-</div>
+<div class="bar" id="bar"><button class="btn btn-go" type="button" data-free="bar">Get it on my shop</button></div>
 
 <!-- The live dashboard and the live booking page open full screen here on phones -->
 <div class="sheet" id="sheet" role="dialog" aria-modal="true" aria-labelledby="sheetTitle" hidden>
@@ -294,35 +271,44 @@
   <div class="free-back" data-free-close></div>
   <div class="free-card">
     <button class="free-x" type="button" data-free-close aria-label="Close">Close</button>
-    <div id="freeAsk">
-      <h2 id="freeH">Let's get your shop set up.</h2>
-      <p class="free-lede">Two boxes and I start building. No card.</p>
-      <form id="freeForm" novalidate>
-        <label for="fShop">Shop name or Instagram</label>
-        <input id="fShop" name="shop" type="text" autocomplete="organization" autocapitalize="off" autocorrect="off" spellcheck="false" maxlength="80" enterkeyhint="next" required>
-        <label for="fPhone">Your cell, so I can text you the link</label>
-        <input id="fPhone" name="phone" type="tel" inputmode="tel" autocomplete="tel" maxlength="20" enterkeyhint="send" required>
-        <p class="err" id="freeErr" role="alert" hidden></p>
-        <button class="btn btn-go" type="submit" id="freeGo">Send it</button>
-      </form>
-      <p class="fine">I'm Elijah. I text you from (916) 708-2759 within 48 hours with your setup live. You don't pay anything until it's finished and you like it. <a href="/privacypolicy/">Privacy policy</a>.</p>
-      <p class="free-alt">Rather talk first? <a href="https://preview.boyerscales.com/call" data-try="call-elijah">Pick a 5 minute call</a>, or <a href="https://ig.me/m/boyerscales" target="_blank" rel="noopener" data-try="start-instagram">DM me on Instagram</a>.</p>
+
+    <div id="bkPick">
+      <h2 id="freeH">Pick a time to talk.</h2>
+      <p class="free-lede">10 to 15 minutes by phone. I'll show you how it would work at your shop and answer your questions.</p>
+      <div class="bk-days" id="bkDays" role="group" aria-label="Day"></div>
+      <div class="bk-row"><b id="bkDay"></b><select id="bkTz" aria-label="Your time zone"></select></div>
+      <div class="bk-times" id="bkTimes" aria-live="polite"><p class="bk-wait">Loading open times</p></div>
+      <p class="err" id="bkErr" role="alert" hidden></p>
+      <p class="free-alt">Rather not talk? <a href="/setup/?src=home-skip-call" data-try="form-only">Just fill out the form</a>, or text me at <a href="sms:+19167082759">(916)&nbsp;708&#8209;2759</a>.</p>
     </div>
+
+    <form id="freeForm" novalidate hidden>
+      <h2>Who am I calling?</h2>
+      <p class="bk-when"><b id="bkWhen"></b><button type="button" id="bkBack">Change</button></p>
+      <label for="fName">Your name</label>
+      <input id="fName" name="name" type="text" autocomplete="name" maxlength="80" enterkeyhint="next" required>
+      <label for="fShop">Shop name or Instagram</label>
+      <input id="fShop" name="shop" type="text" autocomplete="organization" autocapitalize="off" autocorrect="off" spellcheck="false" maxlength="80" enterkeyhint="next" required>
+      <label for="fPhone">Your cell</label>
+      <input id="fPhone" name="phone" type="tel" inputmode="tel" autocomplete="tel" maxlength="20" enterkeyhint="send" required>
+      <p class="err" id="freeErr" role="alert" hidden></p>
+      <button class="btn btn-go" type="submit" id="freeGo">Book my call</button>
+      <p class="fine">You'll get a text to confirm and a reminder before we talk. <a href="/privacypolicy/">Privacy policy</a>.</p>
+    </form>
+
     <div id="freeDone" hidden tabindex="-1">
-      <h2>Got it. I'm on it.</h2>
+      <h2>You're booked.</h2>
+      <p class="bk-when"><b id="bkDoneWhen"></b></p>
       <p class="free-lede" id="freeDoneP"></p>
-      <ol class="free-next">
-        <li>I build your setup from your Instagram.</li>
-        <li>I text you the link from (916) 708-2759.</li>
-        <li>You look it over, and pay once it's finished and you like it.</li>
-      </ol>
-      <a class="btn btn-go" href="/setup/?src=home-modal" data-try="onboarding">Have 5 minutes? Fill in your whole setup</a>
-      <button class="btn btn-white" type="button" data-free-close>Keep playing with the demo</button>
+      <h3>Last step: fill out the form</h3>
+      <p class="free-lede">About 5 minutes. It's your services, prices and hours, so I can start on your setup.</p>
+      <a class="btn btn-go" href="/setup/?src=home-call" data-try="onboarding">Fill out the form</a>
     </div>
   </div>
 </div>
 
-<script src="home/track.js?v=20270102b" defer></script>
-<script src="home/try.js?v=20261221a" defer></script>
+<script src="home/track.js?v=20270102n" defer></script>
+<script src="home/site.js?v=20270102n" defer></script>
+<script src="home/paint.js?v=20270102n" defer></script>
 </body>
 </html>

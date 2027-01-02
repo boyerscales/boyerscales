@@ -38,6 +38,7 @@ h1,h2,h3{font-weight:800;letter-spacing:-.035em;line-height:1.02;text-wrap:balan
 .brand .arrow{stroke:var(--go)}
 .top-acts{display:flex;align-items:center;gap:6px;flex:none}
 .top-acts a{display:inline-flex;align-items:center;min-height:44px;padding:0 12px;font-weight:600;font-size:15.5px;text-decoration:none;color:#fff}
+.top-acts a.top-dash{padding:0 16px;border-radius:13px;background:#fff;color:#0a1030;text-shadow:none}
 
 /* ---------- first screen ---------- */
 .hero{color:#fff;padding-top:92px;padding-bottom:56px}
@@ -183,7 +184,9 @@ h1,h2,h3{font-weight:800;letter-spacing:-.035em;line-height:1.02;text-wrap:balan
 .end .or{margin-top:16px;font-size:16.5px}
 .foot{margin-top:72px;font-size:14.5px;display:grid;gap:10px}
 .foot nav{display:flex;flex-wrap:wrap;gap:0 18px}.foot nav a{display:inline-flex;align-items:center;min-height:36px;text-decoration:none}
-@media (hover:hover){.foot nav a:hover,.top-acts a:hover{text-decoration:underline}}
+@media (max-width:430px){.top-acts{gap:2px}.top-acts a{padding:0 9px;font-size:15px}.top-acts a.top-dash{padding:0 13px}}
+@media (max-width:359px){.top-acts a:not(.top-dash){display:none}[role=tab]{font-size:13.5px!important}}
+@media (hover:hover){.foot nav a:hover,.top-acts a:hover{text-decoration:underline}.top-acts a.top-dash:hover{text-decoration:none;background:#e6ebff}}
 
 /* The same button, floating, once the first one is out of sight. Nothing behind it, and well short of full width:
    Safari paints its toolbar strip in the color of any fixed thing that nearly spans the page. */
