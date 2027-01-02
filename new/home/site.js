@@ -1,7 +1,7 @@
 /* boyerscales.com homepage: one phone that holds the live dashboard, a text thread, a call and the booking page,
-   and a two box setup form that never leaves the page. */
+   and the calendar to book a call with Elijah. */
 (() => {
-  const FREE_API = 'https://dashboard.boyerscales.com/api/public/schedule/boyerscales/free-week';
+  const CALL_API = 'https://preview.boyerscales.com/call';
   const ELIJAH_SMS = '+19167082759';
   // The two things in the phone that are the real product, not a recording.
   const LIVE = {
@@ -275,18 +275,88 @@
 
   select('dash', false);
 
-  /* ---------- setup request: two boxes, sent from this page. Nobody leaves the site. ---------- */
-  const free = $('#free'), form = $('#freeForm'), fShop = $('#fShop'), fPhone = $('#fPhone'), err = $('#freeErr'), go = $('#freeGo');
-  const ask = $('#freeAsk'), done = $('#freeDone');
-  let freeFrom = 'page', freeFocus = null, sending = false;
+  /* ---------- book a call, then the form. The same calendar as preview.boyerscales.com/call, so a time
+     booked there, in the DMs or in Elijah's own calendar is gone here too. ---------- */
+  const free = $('#free'), form = $('#freeForm'), fName = $('#fName'), fShop = $('#fShop'), fPhone = $('#fPhone'), err = $('#freeErr'), go = $('#freeGo');
+  const pick = $('#bkPick'), done = $('#freeDone'), daysEl = $('#bkDays'), timesEl = $('#bkTimes'), tzEl = $('#bkTz'), bkErr = $('#bkErr');
+  let freeFrom = 'page', freeFocus = null, sending = false, slots = null, loadedAt = 0, picked = null, dayOn = '';
   const coarse = matchMedia('(pointer: coarse)').matches;
+  const TEXT_ME = 'Text me at <a href="sms:' + ELIJAH_SMS + '">(916) 708-2759</a> and we’ll find a time.';
+
+  // Open times are Elijah's Pacific wall clock. They show in the visitor's own zone and book as the Pacific time.
+  const PT = 'America/Los_Angeles', pad = n => String(n).padStart(2, '0'), hm = t => +t.slice(0, 2) * 60 + +t.slice(3, 5);
+  const ZONES = { 'America/Los_Angeles': 'Pacific', 'America/Denver': 'Mountain', 'America/Phoenix': 'Arizona', 'America/Chicago': 'Central', 'America/New_York': 'Eastern', 'America/Anchorage': 'Alaska', 'Pacific/Honolulu': 'Hawaii' };
+  let tz = PT; try { tz = Intl.DateTimeFormat().resolvedOptions().timeZone || PT; } catch (_) {}
+  if (!ZONES[tz]) ZONES[tz] = tz.split('/').pop().replace(/_/g, ' ');
+  Object.keys(ZONES).forEach(z => { const o = el('option', '', ZONES[z] + ' time'); o.value = z; tzEl.append(o); });
+  tzEl.value = tz; tzEl.addEventListener('change', () => { tz = tzEl.value; dayOn = ''; drawDays(); });
+  const parts = (ms, zone) => { const p = {}; for (const x of new Intl.DateTimeFormat('en-US', { timeZone: zone, year: 'numeric', month: '2-digit', day: '2-digit', hour: '2-digit', minute: '2-digit', hourCycle: 'h23' }).formatToParts(ms)) p[x.type] = +x.value; return p; };
+  const dayOf = ms => { const p = parts(ms, tz); return p.year + '-' + pad(p.month) + '-' + pad(p.day); };
+  const instant = key => {
+    const wall = Date.UTC(+key.slice(0, 4), +key.slice(5, 7) - 1, +key.slice(8, 10), +key.slice(11, 13), +key.slice(14, 16)); let ms = wall;
+    for (let i = 0; i < 2; i++) { const p = parts(ms, PT); ms = wall - (Date.UTC(p.year, p.month - 1, p.day, p.hour, p.minute) - ms); }
+    return ms;
+  };
+  const timeOf = ms => new Intl.DateTimeFormat('en-US', { timeZone: tz, hour: 'numeric', minute: '2-digit' }).format(ms);
+  const whenOf = ms => new Intl.DateTimeFormat('en-US', { timeZone: tz, weekday: 'long', month: 'long', day: 'numeric' }).format(ms) + ' at ' + timeOf(ms) + ' ' + ZONES[tz] + ' time';
+
+  function allSlots() {
+    const c = slots, out = [], now = parts(Date.now(), PT), floor = Date.now() + c.lead_hours * 36e5, held = new Set(c.held || []);
+    for (let i = c.min_days_ahead || 0; i < 15; i++) {
+      const d = new Date(Date.UTC(now.year, now.month - 1, now.day + i, 12)), day = d.toISOString().slice(0, 10);
+      for (const [a, b] of c.windows[d.getUTCDay()] || []) for (let m = hm(a); m + c.minutes <= hm(b); m += c.step) {
+        const key = day + 'T' + pad(Math.floor(m / 60)) + ':' + pad(m % 60), at = instant(key);
+        if (at < floor) continue;
+        const taken = c.booked.some(x => x.start.slice(0, 10) === day && m < hm(x.start.slice(11)) + (x.minutes || c.minutes) && hm(x.start.slice(11)) < m + c.minutes);
+        out.push({ key, at, day: dayOf(at), state: taken ? 'Taken' : held.has(key) ? 'Not open' : '' });
+      }
+    }
+    return out;
+  }
+  function drawDays() {
+    const by = new Map(); allSlots().forEach(s => { if (!by.has(s.day)) by.set(s.day, []); by.get(s.day).push(s); });
+    const days = [...by.keys()].sort().filter(k => by.get(k).some(s => !s.state)).slice(0, slots.horizon_days);
+    daysEl.textContent = ''; timesEl.textContent = '';
+    if (!days.length) { $('#bkDay').textContent = ''; timesEl.innerHTML = '<p class="bk-wait">Nothing open in the next few days. ' + TEXT_ME + '</p>'; return; }
+    if (!days.includes(dayOn)) dayOn = days[0];
+    const today = dayOf(Date.now()), tmrw = dayOf(Date.now() + 864e5);
+    days.forEach(k => {
+      const d = new Date(k + 'T12:00:00Z'), f = o => d.toLocaleDateString('en-US', { timeZone: 'UTC', ...o });
+      const b = el('button'); b.type = 'button'; b.setAttribute('aria-pressed', k === dayOn);
+      b.append(el('span', '', k === today ? 'Today' : k === tmrw ? 'Tomorrow' : f({ weekday: 'short' })), el('b', '', f({ month: 'short', day: 'numeric' })));
+      b.addEventListener('click', () => { dayOn = k; drawDays(); daysEl.children[days.indexOf(k)].focus({ preventScroll: true }); });
+      daysEl.append(b);
+      if (k === dayOn) $('#bkDay').textContent = f({ weekday: 'long' });
+    });
+    by.get(dayOn).forEach(s => {
+      const b = el('button', s.state ? 'off' : '', null); b.type = 'button'; b.append(el(s.state ? 's' : 'span', '', timeOf(s.at)));
+      if (s.state) { b.disabled = true; b.append(el('small', '', s.state)); }
+      else b.addEventListener('click', () => { picked = s; bkErr.hidden = true; $('#bkWhen').textContent = whenOf(s.at); step(form); track('CallTimePicked', { from: freeFrom }); });
+      timesEl.append(b);
+    });
+  }
+  async function loadSlots() {
+    try {
+      const j = await (await fetch(CALL_API + '/slots', { cache: 'no-store', credentials: 'omit' })).json();
+      if (!j || j.ok !== true) throw 0;
+      slots = j; loadedAt = Date.now(); drawDays();
+    } catch (_) { if (!slots) { daysEl.textContent = ''; timesEl.innerHTML = '<p class="bk-wait">Open times didn’t load. ' + TEXT_ME + '</p>'; } }
+  }
+  // One thing on screen at a time: the time, then who it's for, then the form.
+  function step(to) {
+    [pick, form, done].forEach(n => { n.hidden = n !== to; });
+    if (solo) scrollTo(0, 0); else free.scrollTop = 0;
+    if (to === form && !coarse) fName.focus({ preventScroll: true }); else if (to === done) done.focus({ preventScroll: true });
+  }
+  $('#bkBack').addEventListener('click', () => { step(pick); const b = $('button:not(.off)', timesEl); if (b) b.focus({ preventScroll: true }); });
+
   function openFree(from) {
     if (!free.hidden) return;
     freeFrom = from || 'page'; freeFocus = document.activeElement;
     free.hidden = false; lock(true); bar.classList.remove('on'); enter(shutFree, true);
     track('FreeWeekOpen', { from: freeFrom });
-    // On a phone the keyboard jumping up by itself is jarring, so they tap the box. On a computer the cursor is ready.
-    if (!coarse && !ask.hidden) fShop.focus(); else $('.free-x', free).focus({ preventScroll: true });
+    if (Date.now() - loadedAt > 45e3 && done.hidden) loadSlots();
+    $('.free-x', free).focus({ preventScroll: true });
   }
   function closeFree() { if (!free.hidden && !leave()) shutFree(); }
   function shutFree() { if (free.hidden) return; free.hidden = true; lock(false); setBar(); if (freeFocus && freeFocus.focus) freeFocus.focus({ preventScroll: true }); }
@@ -295,35 +365,33 @@
   document.addEventListener('keydown', e => { if (e.key !== 'Escape') return; if (!free.hidden) closeFree(); else closeSheet(); });
   const fail = html => { err.innerHTML = html; err.hidden = false; };
   const pretty = d => '(' + d.slice(0, 3) + ') ' + d.slice(3, 6) + '-' + d.slice(6);
-  [fShop, fPhone].forEach(i => i.addEventListener('input', () => { err.hidden = true; }));
+  [fName, fShop, fPhone].forEach(i => i.addEventListener('input', () => { err.hidden = true; }));
   form.addEventListener('submit', async e => {
     e.preventDefault();
     if (sending) return;
-    const shop = fShop.value.replace(/\s+/g, ' ').trim();
+    const clean = i => i.value.replace(/\s+/g, ' ').trim(), name = clean(fName), shop = clean(fShop);
     let d = fPhone.value.replace(/\D/g, ''); if (d.length === 11 && d[0] === '1') d = d.slice(1);
-    if (shop.length < 2) { fail('Type your shop name or Instagram first.'); fShop.focus(); return; }
+    if (name.length < 2) { fail('Type your name so I know who I’m calling.'); fName.focus(); return; }
+    if (shop.length < 2) { fail('Type your shop name or Instagram.'); fShop.focus(); return; }
     if (!/^[2-9]\d{2}[2-9]\d{6}$/.test(d)) { fail('Use your 10 digit cell number.'); fPhone.focus(); return; }
-    err.hidden = true; sending = true; go.disabled = true; go.textContent = 'Sending';
-    let ok = false;
-    try {
-      const r = await fetch(FREE_API, { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ shop, phone: d, source: 'home-' + freeFrom }) });
-      const j = await r.json().catch(() => ({}));
-      ok = r.ok && j.ok === true;
-      if (!ok && r.status === 400 && j.error) { fail(String(j.error).slice(0, 120)); }
-    } catch (_) {}
-    sending = false; go.disabled = false; go.textContent = 'Send it';
-    if (!ok) {
-      if (err.hidden) {
-        const body = encodeURIComponent('Hey Elijah, set up my shop. It is ' + shop);
-        fail('That didn’t go through on my end. Text me instead and I’ll take it from there: <a href="sms:' + ELIJAH_SMS + '?&body=' + body + '">(916) 708-2759</a>');
-      }
-      track('FreeWeekError', { from: freeFrom });
-      return;
+    err.hidden = true; sending = true; go.disabled = true; go.textContent = 'Booking';
+    let r = null, j = {};
+    try { r = await fetch(CALL_API + '/book', { method: 'POST', credentials: 'omit', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ name, phone: d, shop, start: picked.key, from: 'site' }) }); j = await r.json().catch(() => ({})); } catch (_) {}
+    sending = false; go.disabled = false; go.textContent = 'Book my call';
+    if (!r || !r.ok || j.ok !== true) {
+      track('CallBookError', { from: freeFrom });
+      if (r && r.status === 409) { slots = null; await loadSlots(); bkErr.textContent = 'That time just got taken. Pick another one.'; bkErr.hidden = false; step(pick); return; }
+      if (r && (r.status === 400 || r.status === 429) && j.error) { err.textContent = String(j.error).slice(0, 120); err.hidden = false; return; }
+      fail('That didn’t go through on my end. ' + TEXT_ME); return;
     }
-    track('FreeWeekStart', { via: 'form', from: freeFrom });
-    try { window.fbq && window.fbq('track', 'Lead', { content_name: 'free week' }); } catch (_) {}
-    $('#freeDoneP').textContent = 'I have ' + shop + ' and I’ll text ' + pretty(d) + ' within 48 hours. You don’t pay anything until it’s finished and you like it. If I need your prices, I’ll ask you there.';
-    ask.hidden = true; done.hidden = false; done.focus({ preventScroll: true }); if (solo) scrollTo(0, 0);
+    bkErr.hidden = true; loadedAt = 0;
+    track('Schedule', { content_name: 'call', from: freeFrom });
+    track('Lead', { content_name: 'call booked', from: freeFrom });
+    // The form on the next page starts with what they just typed. This tab only.
+    try { sessionStorage.setItem('bsHandoff', JSON.stringify({ name, shop, phone: d })); } catch (_) {}
+    $('#bkDoneWhen').textContent = whenOf(picked.at);
+    $('#freeDoneP').textContent = 'I’ll call you at ' + pretty(d) + '. A text to confirm is on its way.';
+    step(done);
   });
   $$('[data-try]').forEach(n => n.addEventListener('click', () => track('DemoTap', { demo: n.dataset.try })));
 })();

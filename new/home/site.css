@@ -163,9 +163,9 @@ h1,h2,h3{font-weight:800;letter-spacing:-.035em;line-height:1.02;text-wrap:balan
 
 /* ---------- price ---------- */
 .deal{display:grid;gap:44px}
-.sum{margin-top:26px;display:grid;grid-template-columns:1fr 1fr;gap:16px}
-.sum p{display:grid;gap:8px;align-content:start;font-size:17px;line-height:1.35;font-weight:600}
-.sum b{font-size:clamp(58px,17.4vw,112px);font-weight:800;letter-spacing:-.055em;line-height:1}
+.sum{margin-top:26px}
+.sum p{display:flex;align-items:baseline;gap:12px;font-size:clamp(20px,5.4vw,28px);line-height:1.2;font-weight:600}
+.sum b{font-size:clamp(84px,25vw,150px);font-weight:800;letter-spacing:-.055em;line-height:1}
 .terms{list-style:none;margin-top:20px;display:grid;gap:10px;font-size:17px;line-height:1.42}
 .terms b{font-weight:700}
 .deal .btn-go{margin-top:26px;width:100%}
@@ -218,6 +218,23 @@ html.lock .bar{display:none}
 .free-alt{margin-top:16px;padding-top:16px;border-top:1px solid var(--line);font-size:15.5px;color:var(--soft)}
 .free-alt a{color:var(--ink);font-weight:600}
 #freeDone{outline:0}
+#freeDone h3{font-size:22px;letter-spacing:-.025em;margin-top:26px;padding-top:24px;border-top:1px solid var(--line)}
+.bk-days{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin-top:20px}
+.bk-days button{display:grid;gap:1px;padding:11px 4px;border:1.5px solid #b9c3e2;border-radius:14px;background:#fff;cursor:pointer;text-align:center;transition:transform .3s var(--spring)}
+.bk-days span{font-size:14px;color:var(--soft)}.bk-days b{font-size:18px;letter-spacing:-.02em}
+.bk-days [aria-pressed=true]{background:var(--ink);border-color:var(--ink);color:#fff}.bk-days [aria-pressed=true] span{color:#c9d3f5}
+.bk-row{display:flex;align-items:center;justify-content:space-between;gap:12px;margin-top:16px;min-height:44px}
+.bk-row b{font-size:18px}
+.bk-row select{font:inherit;font-size:16px;color:var(--ink);background:var(--wash);border:0;border-radius:12px;min-height:44px;padding:0 10px;max-width:60%}
+.bk-times{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin-top:8px}
+.bk-times button{display:grid;place-content:center;justify-items:center;min-height:52px;padding:4px;border:1.5px solid var(--paint);border-radius:13px;background:#fff;font-weight:700;font-size:16px;cursor:pointer;transition:transform .3s var(--spring)}
+.bk-days button:active,.bk-times button:active{transform:scale(.95)}
+.bk-times .off{border-color:var(--line);background:var(--wash);color:#5b6485;font-weight:500;cursor:default;transform:none}
+.bk-times small{font-size:12px;line-height:1.2}
+.bk-wait{grid-column:1/-1;color:var(--soft);padding:10px 0}.bk-wait a{color:var(--ink);font-weight:600}
+.bk-when{display:flex;align-items:center;justify-content:space-between;gap:12px;margin-top:14px;padding:12px 14px;border-radius:14px;background:var(--wash);font-size:16.5px;line-height:1.35}
+.bk-when button{border:0;background:none;font-weight:700;text-decoration:underline;text-underline-offset:3px;min-height:44px;padding:0 4px;cursor:pointer}
+@media (hover:hover){.bk-times button:not(.off):hover{background:var(--wash)}}
 .free-next{margin:18px 0 4px 20px;display:grid;gap:8px;color:var(--soft)}
 
 /* Phones: both open as the page itself, so Safari's bars keep the page color. */
@@ -252,7 +269,7 @@ html.lock .bar{display:none}
   .deal{grid-template-columns:1.15fr 1fr;gap:96px;align-items:start}
   .deal h2{min-height:1.02em}
   .steps{margin-top:44px;gap:34px}.steps b{font-size:25px}
-  .sum{margin-top:40px;gap:28px}
+  .sum{margin-top:40px}
   .qs{padding-top:112px;display:grid;grid-template-columns:1fr 1.5fr;gap:64px}.qs .more{margin-top:0}
   .end{padding:140px 0 44px}
   .foot{grid-template-columns:1fr auto;align-items:center;margin-top:110px}
@@ -260,7 +277,7 @@ html.lock .bar{display:none}
   .free,.sheet{position:fixed;inset:0}
   .free{align-items:flex-start;padding:20px;overflow-y:auto}
   .free-back{position:fixed;inset:0;background:rgba(4,12,80,.6);animation:fade .3s ease both}
-  .free-card{width:480px;margin:auto;border-radius:30px;padding:36px 34px 32px;animation:freeIn .5s var(--spring) both}
+  .free-card{width:500px;margin:auto;border-radius:30px;padding:36px 34px 32px;animation:freeIn .5s var(--spring) both}
   .free-x{top:30px;right:28px}
 }
 @keyframes fade{from{opacity:0}}
