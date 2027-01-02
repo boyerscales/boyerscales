@@ -390,7 +390,7 @@
     <h2 id="doneH">Got it. Your setup is in.</h2>
     <p class="sub" id="doneSub">I'll text you the link to your page. I aim for within 48 hours.</p>
     <div id="einAsk" hidden>
-      <a class="btn btn-ink ein-btn" id="einText" href="sms:+19167082759">Text me your EIN</a>
+      <a class="btn btn-ink ein-btn" id="einText" href="sms:+19165963697">Text me your EIN</a>
       <p class="contact-line" id="einSent" hidden>Already texted it? You're good.</p>
     </div>
     <div class="open-list" id="openList" hidden>
@@ -578,6 +578,8 @@
   var VIDEOS = DASH + '/media/blue-sms-videos.json';
   var VIDEO_FALLBACK = { 27: DASH + '/media/blue-sms-setup-ios27.mp4', 26: DASH + '/media/blue-sms-setup-ios26.mp4' };
   var ELIJAH = '+19167082759';
+  // BoyerScales' own texting number. It texts them right after this form, so the EIN lands in that same thread.
+  var TEXT_LINE = '+19165963697';
   // Short names that have been sent to clients.
   var ALIAS = { jody: 'jodysmobiledetailing' };
 
@@ -647,7 +649,8 @@
     return o;
   }
   var hoursKnown = false;
-  setHours({ mon: { open: '08:00', close: '18:00' }, tue: { open: '08:00', close: '18:00' }, wed: { open: '08:00', close: '18:00' }, thu: { open: '08:00', close: '18:00' }, fri: { open: '08:00', close: '18:00' }, sat: { open: '08:00', close: '18:00' }, sun: null });
+  function usualHours(){ setHours({ mon: { open: '08:00', close: '18:00' }, tue: { open: '08:00', close: '18:00' }, wed: { open: '08:00', close: '18:00' }, thu: { open: '08:00', close: '18:00' }, fri: { open: '08:00', close: '18:00' }, sat: { open: '08:00', close: '18:00' }, sun: null }); }
+  usualHours();
 
   /* ---------- Sizes, services, add-ons ---------- */
   function sizes(){
@@ -833,6 +836,7 @@
     $$('[data-show]').forEach(function(el){ el.hidden = !rule(el, 'data-show'); });
     $('#iosBlock').hidden = !iphone();
     $('#ios').disabled = $('#iosLater').checked;
+    if (!v('ios')){ $('#howIos').hidden = false; $('#iosLaterL').hidden = false; }
     var at = $('#pricesAtOn').checked; $('#pricesAtBox').hidden = !at; $('#svcBody').hidden = at; if (at && !v('pricesAt') && v('ig') && !refresh.seeded){ refresh.seeded = true; set('pricesAt', v('ig')); }
     var ent = radio('entity'), solo = ent === 'sole_prop';
     $('#legalLab').textContent = solo ? 'Your full legal name' : 'Exact legal business name';
@@ -1059,6 +1063,8 @@
     $('#lenAll').appendChild(b);
   });
   function drawLens(){
+    // A new service with no time yet: nothing stays lit as if it were answered.
+    if (radio('lenAll') && svcRows().some(function(r){ return r._askLen && $('.name', r).value.trim() && !$('.mins', r).value; })) setRadio('lenAll', '');
     var rows = svcRows().filter(function(r){ return $('.name', r).value.trim() && r._askLen; });
     var at = $('#pricesAtOn').checked;
     $('#lenF').hidden = !rows.length || at;
@@ -1119,16 +1125,17 @@
       if (radio('bySize') === 'yes'){
         var sz = $$('#sizeRows .row2');
         if (sz.filter(function(r){ return $('.name', r).value.trim(); }).length < 2) no('Add at least two sizes, or pick "No, one price".', $('#sizeRows .name') || $('#addSize'));
-        sz.slice(1).forEach(function(r){ var s = $('.name', r).value.trim(); if (s && num($('.add', r).value) == null) no('Put how much more a ' + s + ' costs. Put 0 if it\'s the same.', $('.add', r)); });
+        if (sz[0] && !$('.name', sz[0]).value.trim()) no('Name your base size, like Sedan.', $('.name', sz[0]));
+        sz.slice(1).forEach(function(r){ var s = $('.name', r).value.trim(); if (!s && $('.add', r).value.trim()) no('Name this size, or remove it.', $('.name', r)); if (s && num($('.add', r).value) == null) no('Put how much more a ' + s + ' costs. Put 0 if it\'s the same.', $('.add', r)); });
       }
       var rows = svcRows(), named = rows.filter(function(r){ return $('.name', r).value.trim(); });
       if (!named.length) no('Add at least one service.', $('#svcRows .name'));
       rows.forEach(function(r){
         var n = $('.name', r).value.trim();
-        if (!n){ if (named.length && $('.price', r).value.trim()) no('Add the name of this service, or remove it.', $('.name', r)); return; }
+        if (!n){ if (named.length && ($('.price', r).value.trim() || $('.mins', r).value || $('.inc', r).value.trim() || $('.from', r).checked)) no('Add the name of this service, or remove it.', $('.name', r)); return; }
         if (!(num($('.price', r).value) > 0)) no('Add a price for ' + n + '. If it changes, put the lowest and check "Starting price".', $('.price', r));
         // When I already have their services, the review screen asks for the time instead.
-        if (!$('.mins', r).value && r.dataset.book !== 'no' && !(editing && flow === SHORT && editing !== 'review')) no('Pick about how long ' + n + ' takes, so the calendar books the right amount of time.', $('.mins', r));
+        if (!$('.mins', r).value && r.dataset.book !== 'no' && !(r._askLen && editing && editing !== 'review')) no('Pick about how long ' + n + ' takes, so the calendar books the right amount of time.', $('.mins', r));
       });
       $$('#addonRows .row3').forEach(function(r){
         var n = $('.name', r).value.trim();
@@ -1196,6 +1203,7 @@
     var step = stepEl(k), here = list.filter(function(g){ return g.on === k; }), seen = [];
     here.forEach(function(g){
       if (!g.el) return;
+      var shut = g.el.closest('details'); if (shut) shut.open = true;
       if (!/^(radio|checkbox)$/.test(g.el.type)) g.el.classList.add('badin');
       var row = g.el.closest('.svc, .row2, .row3, .day'), box = row || g.el.closest('.f') || g.el.closest('label') || g.el;
       if (seen.indexOf(box) !== -1) return; seen.push(box);
@@ -1247,7 +1255,7 @@
   $('#extras').addEventListener('change', refresh);
   // Enter in a text box moves on instead of sending a half-done form.
   $('#form').addEventListener('keydown', function(e){
-    if (e.key !== 'Enter' || e.target.tagName === 'TEXTAREA' || e.target.tagName === 'BUTTON' || e.target.tagName === 'A') return;
+    if (e.key !== 'Enter' || e.target.tagName === 'TEXTAREA' || e.target.tagName === 'BUTTON' || e.target.tagName === 'A' || e.target.tagName === 'SUMMARY') return;
     e.preventDefault(); if (editing || cur < flow.length - 1) forward();
   });
 
@@ -1380,6 +1388,13 @@
     at = Math.max(0, at); for (var i = 0; i < at; i++) if (gaps(flow[i]).length) at = i;
     show(at, true);
   }
+  // Coming back to this page, the browser puts old answers back by position, which lands them in the wrong boxes.
+  // So wait for it to finish, clear the form, then fill it from what was saved here.
+  var settled = new Promise(function(res){
+    var go = function(){ setTimeout(res, 0); };
+    if (document.readyState === 'complete') return go();
+    window.addEventListener('pageshow', go, { once: true }); setTimeout(res, 2500);
+  });
   var sentBefore = null;
   try { sentBefore = JSON.parse(localStorage.getItem(SENT_KEY) || 'null'); } catch (_) {}
   // Came back after sending: say it's in, never a blank form.
@@ -1388,11 +1403,14 @@
     $('#doneH').textContent = 'Your setup is already in.';
     $('#doneSub').textContent = 'Nothing to fill in again. I\'ll text you the link to your page.';
     if (!slug) $('#newShop').hidden = false;
-    if (sentBefore.extrasSent) $('#extras').hidden = $('#extrasHead').hidden = true; else restoreExtras(sentBefore.extras);
+    if (sentBefore.extrasSent) $('#extras').hidden = $('#extrasHead').hidden = true; else settled.then(function(){ $('#extras').reset(); restoreExtras(sentBefore.extras); refresh(); });
     finish(sentBefore.row, true);
   } else {
     $('#prog').hidden = true;
-    (saved ? Promise.resolve(null) : loadPrefill()).then(function(pre){
+    Promise.all([saved ? null : loadPrefill(), settled]).then(function(got){
+      var pre = got[0];
+      $('#form').reset(); $('#extras').reset(); usualHours();
+      $('#svcRows').innerHTML = ''; $('#sizeRows').innerHTML = ''; $('#addonRows').innerHTML = '';
       begin(pre);
       // The bot saves the chat right around when it sends this link. If they were faster, look again, and only swap
       // the screens while they haven't touched anything.
@@ -1450,7 +1468,7 @@
       var also = d.legal.legal_name === '' ? ' and legal business name' : '';
       $('#doneH').textContent = 'One thing left: your EIN.';
       $('#doneSub').textContent = 'The rest is in, but I can\'t start your setup until I have your EIN' + also + '. It\'s the 9 digit number on your IRS letter.';
-      $('#einText').href = 'sms:' + ELIJAH + '?&body=' + encodeURIComponent('Hey Elijah, for ' + row.business_name + (also ? ', my legal business name and EIN: ' : ', my EIN: '));
+      $('#einText').href = 'sms:' + TEXT_LINE + '?&body=' + encodeURIComponent('Hey Elijah, for ' + row.business_name + (also ? ', my legal business name and EIN: ' : ', my EIN: '));
       $('#einSent').hidden = !again;
     }
     // Green numbers wait on the phone companies, so the 48 hours is never promised for those.
@@ -1468,9 +1486,10 @@
       localStorage.removeItem(SAVE_KEY);
       // Only what the extras need to land next to this one. Never the EIN, the legal name or the address.
       localStorage.setItem(SENT_KEY, JSON.stringify({ at: Date.now(), row: { business_name: row.business_name, owner_name: row.owner_name, mobile: row.mobile, source: row.source, sms_consent: row.sms_consent, timezone: row.timezone,
-        details: { slug: d.slug, lead_handle: d.lead_handle, owner: { first: d.owner.first, last: d.owner.last }, business: { name: d.business.name, instagram: d.business.instagram }, texts: { mode: d.texts.mode, ios_later: d.texts.ios_later }, legal: { ein_later: d.legal.ein_later, entity: d.legal.entity === 'unsure' ? 'unsure' : null }, upload_errors: [] } } }));
+        details: { slug: d.slug, lead_handle: d.lead_handle, owner: { first: d.owner.first, last: d.owner.last }, business: { name: d.business.name, instagram: d.business.instagram }, texts: { mode: d.texts.mode, ios_later: d.texts.ios_later }, legal: { ein_later: d.legal.ein_later, legal_name: d.legal.legal_name ? undefined : '', entity: d.legal.entity === 'unsure' ? 'unsure' : null }, upload_errors: [] } } }));
     } catch (_) {}
     ready = false; busy = false;
+    if (qs.has('again')) try { var clean = new URL(location.href); clean.searchParams.delete('again'); history.replaceState(null, '', clean); } catch (_) {}
     $('#form').hidden = true; $('#intro').hidden = true; $('#done').classList.add('on');
     refresh();
     window.scrollTo(0, 0); $('#done').focus({ preventScroll: true });
